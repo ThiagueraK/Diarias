@@ -489,6 +489,39 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
   .btn-del-row:hover{color:var(--danger);background:rgba(239,68,68,.1);}
 
   /* MODAL */
+  /* 03/12/2026: SAÚDE DIRETO (modal da aba Empenhos Saúde) */
+  .sd-fundo{position:fixed;inset:0;background:rgba(10,15,25,.55);z-index:120;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;padding:16px}
+  .sd-fundo.sd-aberto{opacity:1;pointer-events:auto}
+  .sd-caixa{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);transform:translateY(12px) scale(.98);transition:transform .25s}
+  .sd-aberto .sd-caixa{transform:none}
+  .sd-topo{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+  .sd-topo h3{margin:0;font-size:17px}.sd-topo small{display:block;font-weight:400;color:var(--text-muted);font-size:12px;margin-top:2px}
+  .sd-x{background:none;border:0;font-size:18px;cursor:pointer;color:var(--text-muted)}
+  .sd-corpo{overflow:auto;padding:14px 20px;flex:1}
+  .sd-dica{color:var(--text-muted);font-size:13px;margin:0 0 10px}
+  .sd-vazio{padding:30px;text-align:center;color:var(--text-dim)}
+  .sd-item{border:1px solid var(--border);border-radius:12px;margin-bottom:8px;transition:border-color .2s,background .2s}
+  .sd-item.sd-sel{border-color:var(--accent);background:var(--accent-light)}
+  .sd-linha{display:flex;gap:8px;align-items:center;padding:10px 12px;cursor:pointer;flex-wrap:wrap}
+  .sd-obj{color:var(--text-muted);font-size:13px;flex:1;min-width:140px}.sd-val{font-weight:600;font-variant-numeric:tabular-nums}
+  .sd-campos{display:none;padding:0 12px 12px}.sd-sel .sd-campos{display:block;animation:sdEntra .25s ease}
+  @keyframes sdEntra{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .sd-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sd-grade label{display:flex;flex-direction:column;font-size:11px;color:var(--text-muted);gap:3px}
+  .sd-grade input,.sd-grade textarea{font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text)}
+  .sd-largo{grid-column:span 3}.sd-inteiro{grid-column:1/-1}
+  .sd-aviso{background:#fff4e0;color:#8a5a00;border-radius:8px;padding:6px 10px;font-size:12px;margin-bottom:8px}
+  .sd-rodape{display:flex;gap:10px;align-items:center;padding:12px 20px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .sd-cont{flex:1;color:var(--text-muted);font-size:13px}
+  .sd-lc{opacity:.6}.sd-tag{font-size:11px;background:var(--surface2);border-radius:6px;padding:2px 8px;color:var(--text-muted)}
+  .sd-ir{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}.sd-ir:disabled{opacity:.5}
+  .sd-caixa label{text-transform:none;letter-spacing:0;font-family:inherit}
+  .sd-linha{font-size:14px}.sd-linha input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent)}
+  .sd-and-topo{font-size:14px;margin-bottom:8px}
+  .sd-barra{height:6px;background:var(--surface2);border-radius:6px;overflow:hidden;margin-bottom:12px}.sd-barra i{display:block;height:100%;background:var(--accent);transition:width .5s}
+  .sd-and{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-radius:10px;margin-bottom:6px;background:var(--surface2);font-size:13px}
+  .sd-and em{font-style:normal;color:var(--text-muted)}.sd-enviado em{color:var(--success)}.sd-erro em{color:#d64545}.sd-enviando em{color:var(--accent2)}
+  @media (max-width:640px){.sd-grade{grid-template-columns:1fr 1fr}.sd-largo{grid-column:1/-1}.sd-and{grid-template-columns:1fr}}
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;}
   .modal-overlay.open{display:flex;}
   .modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:420px;margin:16px;}
@@ -3144,6 +3177,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       <form class="es-busca" onsubmit="esBuscar();return false"><input id="esBuscaTxt" type="search" inputmode="numeric" placeholder="Nº do processo (abertos e arquivados)" aria-label="Pesquisar processo pelo número"><button class="es-btn" type="submit">🔍</button></form>
       <button class="es-btn" id="esCaixaBtn" onclick="esTrocarCaixa()">Ver arquivados</button>
       <button class="es-btn" onclick="esCarregar(true)">↻ Atualizar</button>
+      <button class="es-btn" onclick="sdAbrir()" title="Empenhar direto no CP, sem liquidação, e encaminhar ao LES">🏥 Empenhar direto no CP</button>
     </div>
     <!-- 12/11/2026 v2: CAIXA DE COMPRAS (SMS-SC, setor 193) - montada pelo bloco cx- do script (proposta D). Dados: rota compras-saude. -->
     <section id="cmp" aria-label="Caixa de Compras"></section>
@@ -13465,6 +13499,91 @@ document.getElementById('rel-status-pago').addEventListener('change', renderRela
 
 
 
+// ═══ 03/12/2026: SAÚDE DIRETO — empenho direto no CP (sem liquidação) + PDF no 1Doc + encaminhado à Shirvin (LES) ═══
+// Seleciona os processos da caixa SMS-SE, confere/edita credor, despesa, centro de custo, valor e histórico e dispara o
+// robô (cp-robo-disparar com saudeDireto). O andamento vem de saude-direto-estado (pendente → enviando → enviado/erro).
+var SD = { sel: {}, timer: null };
+function sdH(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function sdFmtValor(v) { var n = Number(v); return isFinite(n) && n > 0 ? n.toFixed(2).replace('.', ',') : ''; }
+function sdPrefill(p) {
+  var c = p.credorCP || p.credorCadastro || {}, epd = (p.empenhosPorDespesa || [])[0] || {}, cc = (p.centrosCusto || [])[0] || {};
+  var num = String(p.numero || p.documento || '').replace(/^Proc\.?\s*Administrativo\s*/i, '');
+  var assunto = String(p.assunto || '').trim(), objeto = String(p.objeto || '').replace(/\s+/g, ' ').trim();
+  var base = objeto.length > 20 ? objeto.slice(0, 160) : assunto;
+  return { numero: num, hash: p.hash, tipoDoc: 'proc', credor: c.codigo || '', credorNome: c.nome || p.fornecedor || '',
+    despesa: String(epd.despesa || (p.dotacao && p.dotacao.despesa) || ''), centroCusto: String(epd.centroCusto || cc.codigo || ''),
+    valor: sdFmtValor(epd.valor != null ? epd.valor : (p.dotacao && p.dotacao.valorTotal != null ? p.dotacao.valorTotal : p.somaItens)),
+    historico: (base ? base.replace(/[.;,\s]+$/, '') + ' - ' : '') + 'Proc. ' + num + '.', variasDespesas: (p.empenhosPorDespesa || []).length > 1 };
+}
+function sdModal() {
+  var m = document.getElementById('sdModal');
+  if (m) return m;
+  m = document.createElement('div'); m.id = 'sdModal'; m.className = 'sd-fundo'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Empenhar direto no CP');
+  m.innerHTML = '<div class="sd-caixa"><div class="sd-topo"><h3>🏥 Empenhar direto no CP <small>sem liquidação · PDF no 1Doc · encaminha ao LES</small></h3><button class="sd-x" onclick="sdFechar()" aria-label="Fechar">✕</button></div><div id="sdCorpo" class="sd-corpo"></div><div id="sdRodape" class="sd-rodape"></div></div>';
+  m.addEventListener('click', function(e) { if (e.target === m) sdFechar(); });
+  document.body.appendChild(m); return m;
+}
+function sdFechar() { var m = document.getElementById('sdModal'); if (m) m.classList.remove('sd-aberto'); clearTimeout(SD.timer); }
+function sdAbrir() {
+  var m = sdModal(); m.classList.add('sd-aberto');
+  var lista = (esDados && esDados.processos || []).filter(function(p) { return p.hash && !p.empenho && !p.empenhoExistente; });
+  SD.lista = lista; SD.sel = {};
+  var corpo = document.getElementById('sdCorpo');
+  if (!lista.length) { corpo.innerHTML = '<div class="sd-vazio">Nenhum processo sem empenho na caixa SMS-SE agora.</div>'; document.getElementById('sdRodape').innerHTML = '<button class="es-btn" onclick="sdVerAndamento()">Ver o último andamento</button>'; return; }
+  corpo.innerHTML = '<p class="sd-dica">Só para o caminho <b>CP direto</b> (nota fiscal antes / sem ata). Processos de ata ou pregão aparecem apagados: eles seguem pelo lote do LC, como sempre. Marque os processos e confira os dados: o robô usa exatamente o que estiver aqui.</p>' + lista.map(function(p, i) {
+    var f = sdPrefill(p), viaLC = !!(p.processoLC || p.ata || p.pregao);
+    if (viaLC) return '<div class="sd-item sd-lc"><div class="sd-linha"><b>' + sdH(f.numero) + '</b> <span class="sd-obj">' + sdH(String(p.assunto || p.objeto || '').slice(0, 70)) + '</span> <span class="sd-tag">vai pelo LC (ata/pregão)</span></div></div>';
+    return '<div class="sd-item" id="sdIt' + i + '"><label class="sd-linha"><input type="checkbox" onchange="sdMarcar(' + i + ',this.checked)"> <b>' + sdH(f.numero) + '</b> <span class="sd-obj">' + sdH(String(p.assunto || p.objeto || '').slice(0, 90)) + '</span> <span class="sd-val">R$ ' + sdH(f.valor || '—') + '</span></label>' +
+      '<div class="sd-campos">' + (f.variasDespesas ? '<div class="sd-aviso">Este processo tem ' + (p.empenhosPorDespesa || []).length + ' despesas: o robô empenha só a primeira. Os outros valores ficam para empenhar à mão.</div>' : '') +
+      '<div class="sd-grade"><label>Credor (cód.)<input data-c="credor" value="' + sdH(f.credor) + '" inputmode="numeric"></label><label class="sd-largo">Nome do credor<input data-c="credorNome" value="' + sdH(f.credorNome) + '"></label>' +
+      '<label>Despesa<input data-c="despesa" value="' + sdH(f.despesa) + '" inputmode="numeric"></label><label>Centro de custo<input data-c="centroCusto" value="' + sdH(f.centroCusto) + '" inputmode="numeric"></label><label>Valor (R$)<input data-c="valor" value="' + sdH(f.valor) + '" inputmode="decimal"></label>' +
+      '<label class="sd-inteiro">Histórico<textarea data-c="historico" rows="2">' + sdH(f.historico) + '</textarea></label></div></div></div>';
+  }).join('');
+  sdRodapeSelecao();
+}
+function sdMarcar(i, on) { var el = document.getElementById('sdIt' + i); if (on) { SD.sel[i] = true; el.classList.add('sd-sel'); } else { delete SD.sel[i]; el.classList.remove('sd-sel'); } sdRodapeSelecao(); }
+function sdRodapeSelecao() {
+  var n = Object.keys(SD.sel).length;
+  document.getElementById('sdRodape').innerHTML = '<button class="es-btn" onclick="sdVerAndamento()">Ver o último andamento</button><span class="sd-cont">' + n + ' selecionado(s)</span><button class="es-btn sd-ir" ' + (n ? '' : 'disabled') + ' onclick="sdEnviar()">Empenhar ' + (n || '') + ' no CP →</button>';
+}
+function sdColetar() {
+  var itens = [], erro = null;
+  Object.keys(SD.sel).forEach(function(i) {
+    var p = SD.lista[i], f = sdPrefill(p), el = document.getElementById('sdIt' + i);
+    el.querySelectorAll('[data-c]').forEach(function(inp) { f[inp.dataset.c] = inp.value.trim(); });
+    if (!erro && (!/^\d+$/.test(f.credor) || !/^\d+$/.test(f.despesa) || !/^\d+$/.test(f.centroCusto) || !/\d/.test(f.valor) || f.historico.length < 10)) erro = 'Confira o ' + f.numero + ': credor, despesa e centro de custo só com números, valor preenchido e histórico com pelo menos 10 letras.';
+    itens.push({ numero: f.numero, hash: f.hash, tipoDoc: 'proc', credor: f.credor, credorNome: f.credorNome, despesa: f.despesa, centroCusto: f.centroCusto, valor: f.valor, historico: f.historico });
+  });
+  return { itens: itens, erro: erro };
+}
+function sdEnviar() {
+  var c = sdColetar();
+  if (c.erro) { alert(c.erro); return; }
+  if (!c.itens.length) return;
+  var resumo = c.itens.map(function(x) { return '• ' + x.numero + ' — ' + (x.credorNome || 'credor ' + x.credor) + ' — R$ ' + x.valor + ' (desp. ' + x.despesa + ', CC ' + x.centroCusto + ')'; }).join('\n');
+  if (!confirm('Empenhar direto no CP (sem liquidação) e encaminhar ao LES?\n\n' + resumo + '\n\nO robô abre o CP no notebook, empenha cada um, anexa o PDF no 1Doc e encaminha para a Shirvin.')) return;
+  var bt = document.querySelector('#sdRodape .sd-ir'); if (bt) { bt.disabled = true; bt.textContent = 'Enviando…'; }
+  sgdFetch(SGD_WORKER_URL + '?action=cp-robo-disparar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saudeDireto: { itens: c.itens } }) })
+    .then(function(r) { return r.json(); })
+    .then(function(res) { if (!res.ok) { alert(res.error || 'O SGD não aceitou o pedido.'); sdRodapeSelecao(); return; } sdVerAndamento(); })
+    .catch(function(e) { alert('Erro: ' + e.message); sdRodapeSelecao(); });
+}
+var SD_TXT = { pendente: 'na fila do robô', enviando: 'empenhado — anexando no 1Doc…', enviado: 'encaminhado ao LES ✓', erro: 'erro' };
+var SD_DISP = { pedido: 'esperando o notebook pegar o pedido', iniciado: 'robô rodando no CP', terminou: 'robô terminou', parado: 'parado', recusado: 'recusado', expirado: 'expirado' };
+function sdVerAndamento() {
+  sdModal().classList.add('sd-aberto'); clearTimeout(SD.timer);
+  document.getElementById('sdRodape').innerHTML = '<button class="es-btn" onclick="sdAbrir()">← Selecionar processos</button><span class="sd-cont">atualiza a cada 10 s</span>';
+  sgdFetch(SGD_WORKER_URL + '?action=saude-direto-estado').then(function(r) { return r.json(); }).then(function(d) {
+    var e = d && d.estado, corpo = document.getElementById('sdCorpo');
+    if (!e || !e.itens) { corpo.innerHTML = '<div class="sd-vazio">Nenhum pedido de Saúde direto ainda.</div>'; return; }
+    var feitos = e.itens.filter(function(x) { return x.status === 'enviado'; }).length;
+    corpo.innerHTML = '<div class="sd-and-topo">Pedido de ' + new Date(e.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · <b>' + feitos + ' de ' + e.itens.length + '</b> no LES' + (d.disparo ? ' · ' + sdH(SD_DISP[d.disparo.status] || d.disparo.status) + (d.disparo.motivo && d.disparo.status === 'recusado' ? ': ' + sdH(d.disparo.motivo) : '') : '') + '</div>' +
+      '<div class="sd-barra"><i style="width:' + Math.round(100 * feitos / e.itens.length) + '%"></i></div>' +
+      e.itens.map(function(x) { return '<div class="sd-and sd-' + sdH(x.status) + '"><b>' + sdH(x.numero) + '</b><span>' + sdH(x.credorNome || '') + ' · R$ ' + sdH(x.valor || '') + '</span><em>' + (x.empenho ? 'emp. ' + sdH(x.empenho) + ' · ' : '') + sdH(SD_TXT[x.status] || x.status) + (x.erro ? ': ' + sdH(x.erro) : '') + '</em></div>'; }).join('');
+    var aberto = e.itens.some(function(x) { return x.status === 'pendente' || x.status === 'enviando'; });
+    if (aberto && document.getElementById('sdModal').classList.contains('sd-aberto')) SD.timer = setTimeout(sdVerAndamento, 10000);
+  }).catch(function(err) { document.getElementById('sdCorpo').innerHTML = '<div class="sd-vazio">Não consegui ler o andamento: ' + sdH(err.message) + '</div>'; });
+}
 </script>
 
 <!-- MODAL PRESTAÇÃO DE CONTAS -->
