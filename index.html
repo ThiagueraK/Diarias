@@ -13524,9 +13524,17 @@ function sdModal() {
   document.body.appendChild(m); return m;
 }
 function sdFechar() { var m = document.getElementById('sdModal'); if (m) m.classList.remove('sd-aberto'); clearTimeout(SD.timer); }
+// 03/12/2026: os dados da aba ficam num escopo fechado - o botao busca a caixa sozinho (mesma rota da aba)
 function sdAbrir() {
   var m = sdModal(); m.classList.add('sd-aberto');
-  var lista = (esDados && esDados.processos || []).filter(function(p) { return p.hash && !p.empenho && !p.empenhoExistente; });
+  document.getElementById('sdCorpo').innerHTML = '<div class="sd-vazio">Lendo a caixa SMS-SE…</div>'; document.getElementById('sdRodape').innerHTML = '';
+  sgdFetch(SGD_WORKER_URL + '?action=empenhos-saude&caixa=open').then(function(r) { return r.json(); }).then(function(d) {
+    if (!d || !d.ok) throw new Error(d && (d.error || d.erro) || 'falha na leitura');
+    sdMontar(d.processos || []);
+  }).catch(function(e) { document.getElementById('sdCorpo').innerHTML = '<div class="sd-vazio">Não consegui ler a caixa: ' + sdH(e.message) + '</div>'; });
+}
+function sdMontar(processos) {
+  var lista = (processos || []).filter(function(p) { return p.hash && !p.empenho && !p.empenhoExistente; });
   SD.lista = lista; SD.sel = {};
   var corpo = document.getElementById('sdCorpo');
   if (!lista.length) { corpo.innerHTML = '<div class="sd-vazio">Nenhum processo sem empenho na caixa SMS-SE agora.</div>'; document.getElementById('sdRodape').innerHTML = '<button class="es-btn" onclick="sdVerAndamento()">Ver o último andamento</button>'; return; }
