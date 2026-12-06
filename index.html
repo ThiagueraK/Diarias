@@ -2617,6 +2617,44 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 @keyframes sldEntra{ to{ opacity:1; transform:none; } }
 @media (max-width:640px){ .sld-linha{ grid-template-columns:52px 1fr 110px; } .sld-linha .sld-fonte{ display:none; } .sld-hero-valor{ font-size:26px; } }
 @media (prefers-reduced-motion: reduce){ .sld-entra{ animation:none; opacity:1; transform:none; } .sld-esq{ animation:none; } .sld-val .sld-enche{ transition:none; } }
+/* 06/12/2026: CAMADA 1 - Situacao da Saude hoje (livre por fonte) - prefixo sit- */
+.sit{ display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
+.sit-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+.sit-kpi{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow-sm); position:relative; overflow:hidden; }
+.sit-kpi b{ display:block; font-size:20px; font-family:var(--mono,monospace); font-variant-numeric:tabular-nums; margin-top:2px; }
+.sit-kpi span{ font-size:12px; color:var(--text-muted); }
+.sit-kpi small{ display:block; font-size:11px; color:var(--text-dim); margin-top:4px; line-height:1.35; }
+.sit-kpi.ok b{ color:var(--success); } .sit-kpi.alerta b{ color:var(--danger); } .sit-kpi.aviso b{ color:var(--warning,#c77d18); }
+.sit-kpi.alerta{ border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+.sit-mastigado{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; box-shadow:var(--shadow-sm); }
+.sit-mastigado h4{ margin:0 0 8px; font-size:14px; }
+.sit-frase{ display:flex; gap:10px; align-items:flex-start; padding:7px 0; font-size:13.5px; line-height:1.45; border-bottom:1px dashed var(--border); }
+.sit-frase:last-child{ border-bottom:none; }
+.sit-frase .ic{ flex:none; width:22px; text-align:center; }
+.sit-frase b{ font-family:var(--mono,monospace); font-variant-numeric:tabular-nums; }
+.sit-frase strong{ font-weight:700; color:var(--text); }
+.sit-tab{ background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-sm); overflow:hidden; }
+.sit-tab-cab, .sit-row{ display:grid; grid-template-columns: minmax(200px,1.6fr) repeat(4, minmax(92px,.8fr)) minmax(120px,1fr); gap:10px; align-items:center; padding:9px 16px; }
+.sit-tab-cab{ background:var(--surface2); font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.3px; position:sticky; top:0; z-index:1; }
+.sit-tab-cab span:not(:first-child), .sit-row .v{ text-align:right; }
+.sit-row{ border-top:1px solid var(--border); font-size:13px; cursor:pointer; transition: background 100ms; }
+.sit-row:hover{ background:var(--surface2); }
+.sit-row .rot b{ display:block; font-size:13px; }
+.sit-row .rot span{ font-size:11px; color:var(--text-muted); font-family:var(--mono,monospace); }
+.sit-row .v{ font-family:var(--mono,monospace); font-variant-numeric:tabular-nums; }
+.sit-row .v.zero{ color:var(--text-dim); }
+.sit-row .livre{ font-weight:700; }
+.sit-row .livre.pos{ color:var(--success); } .sit-row .livre.neg{ color:var(--danger); }
+.sit-barra{ height:6px; border-radius:3px; background: color-mix(in srgb, var(--success) 22%, var(--surface2)); overflow:hidden; margin-top:4px; position:relative; }
+.sit-barra i{ position:absolute; left:0; top:0; bottom:0; background: var(--warning,#c77d18); transform-origin:left; transform:scaleX(0); transition: transform 800ms cubic-bezier(.05,.7,.1,1); }
+.sit-barra.estoura{ background: color-mix(in srgb, var(--danger) 25%, var(--surface2)); } .sit-barra.estoura i{ background:var(--danger); }
+.sit-contas{ display:none; grid-column:1 / -1; padding:4px 0 2px 14px; font-size:12px; color:var(--text-muted); }
+.sit-row.aberto .sit-contas{ display:block; }
+.sit-contas div{ display:flex; justify-content:space-between; gap:12px; padding:2px 0; } .sit-contas div span:last-child{ font-family:var(--mono,monospace); white-space:nowrap; }
+.sit-row .v, .sit-kpi b, .sld-val, .sld-grupo-val{ white-space:nowrap; }
+.sit-legenda{ font-size:11.5px; color:var(--text-muted); padding:8px 16px 12px; border-top:1px solid var(--border); line-height:1.5; }
+.sit-tit{ font-size:15px; font-weight:700; margin:4px 2px 0; display:flex; align-items:center; gap:8px; }
+@media (max-width:760px){ .sit-tab-cab{ display:none; } .sit-row{ grid-template-columns:1fr auto; } .sit-row .v.liq, .sit-row .v.aliq, .sit-row .v.rest{ display:none; } .sit-row .v.saldo{ display:none; } }
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="assets/proc-comparar.js?v=20261108"></script>
@@ -13713,6 +13751,65 @@ function sdVerAndamento() {
 
 <div id="dashboard-print" style="display:none;"></div>
 <script>
+// 06/12/2026: CAMADA 1 - "Situacao da Saude hoje": livre por fonte = saldo - liquidado a pagar - a liquidar - restos (fontes do Worker)
+function sitBrl(c){ return 'R$ ' + (c/100).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function sitCurto(c){ var v = Math.abs(c)/100, s = c < 0 ? '−' : ''; if (v >= 1e6) return s + 'R$ ' + (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' mi'; if (v >= 1e3) return s + 'R$ ' + Math.round(v/1e3).toLocaleString('pt-BR') + ' mil'; return s + 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function sitEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+window.sitHtml = function(dados, anima){
+  var F = (dados && dados.fontes) || null;
+  if (!F || !F.length) return '';
+  var asps = F.filter(function(f){ return f.proprio; })[0];
+  var vinc = F.filter(function(f){ return !f.proprio; });
+  var livreVinc = vinc.reduce(function(a,f){ return a + Math.max(0, f.livreCent); }, 0);
+  var negs = vinc.filter(function(f){ return f.livreCent < -100; }).sort(function(a,b){ return a.livreCent - b.livreCent; });
+  var comp = F.reduce(function(a,f){ return a + f.comprometidoCent; }, 0);
+  var liqPg = F.reduce(function(a,f){ return a + f.liqPgCent; }, 0);
+  var folga = vinc.filter(function(f){ return f.livreCent > 0; }).sort(function(a,b){ return b.livreCent - a.livreCent; }).slice(0,3);
+  var h = '<div class="sit">';
+  h += '<div class="sit-tit">🩺 Situação financeira da Saúde hoje</div>';
+  h += '<div class="sit-kpis">';
+  h += '<div class="sit-kpi ok' + (anima?' sld-entra':'') + '" style="--i:0"><span>Livre nos recursos vinculados (SUS / Estado)</span><b>' + sitBrl(livreVinc) + '</b><small>soma do que sobra em cada fonte depois de tudo que já foi empenhado</small></div>';
+  if (asps) {
+    var falta = Math.max(0, -asps.livreCent);
+    h += '<div class="sit-kpi ' + (falta ? 'aviso' : 'ok') + (anima?' sld-entra':'') + '" style="--i:1"><span>ASPS (recurso próprio): ' + (falta ? 'precisa de repasse da Prefeitura' : 'livre') + '</span><b>' + sitBrl(falta || asps.livreCent) + '</b><small>' + sitCurto(asps.saldoCentavos) + ' nas contas · ' + sitCurto(asps.comprometidoCent) + ' já comprometidos</small></div>';
+  }
+  h += '<div class="sit-kpi' + (anima?' sld-entra':'') + '" style="--i:2"><span>Comprometido (a pagar + a liquidar + restos)</span><b>' + sitBrl(comp) + '</b><small>' + sitCurto(liqPg) + ' já liquidados esperando pagamento</small></div>';
+  h += '<div class="sit-kpi ' + (negs.length ? 'alerta' : 'ok') + (anima?' sld-entra':'') + '" style="--i:3"><span>Fontes a descoberto</span><b>' + negs.length + '</b><small>' + (negs.length ? 'empenhado acima do que há na conta' : 'nenhuma fonte com empenho acima do saldo') + '</small></div>';
+  h += '</div>';
+  // frases mastigadas
+  var fr = [];
+  if (asps) {
+    if (asps.livreCent < 0) fr.push(['🏛️', 'Para pagar o que já foi empenhado com <strong>recurso próprio (ASPS)</strong>, a Prefeitura ainda precisa repassar <b>' + sitBrl(-asps.livreCent) + '</b> ao FMS. Há ' + sitBrl(asps.saldoCentavos) + ' nas contas da ASPS e ' + sitBrl(asps.comprometidoCent) + ' comprometidos. É normal: a ASPS é coberta pelo caixa geral da Prefeitura conforme a necessidade.']);
+    else fr.push(['🏛️', 'O <strong>recurso próprio (ASPS)</strong> tem <b>' + sitBrl(asps.livreCent) + '</b> livres nas contas do FMS.']);
+  }
+  negs.forEach(function(f){ fr.push(['⚠️', '<strong>' + sitEsc(f.rotulo) + '</strong> (fonte ' + sitEsc(f.chave) + ') está <b>' + sitBrl(-f.livreCent) + '</b> a descoberto: ' + sitBrl(f.saldoCentavos) + ' na conta e ' + sitBrl(f.comprometidoCent) + ' empenhados. Novo empenho nessa fonte só com o próximo repasse ou suplementação.']); });
+  if (folga.length) fr.push(['💰', 'Onde há mais folga: ' + folga.map(function(f){ return '<strong>' + sitEsc(f.rotulo) + '</strong> (' + sitCurto(f.livreCent) + ')'; }).join(', ') + '.']);
+  var parado = vinc.filter(function(f){ return f.comprometidoCent === 0 && f.saldoCentavos >= 5000000; });
+  if (parado.length) fr.push(['🕰️', 'Dinheiro sem nenhum empenho em aberto: ' + parado.map(function(f){ return '<strong>' + sitEsc(f.rotulo) + '</strong> (' + sitCurto(f.saldoCentavos) + ')'; }).join(', ') + '. Vale conferir se há algo planejado para esses recursos.']);
+  fr.push(['🚑', '<strong>Emergência sem o Cassiano?</strong> Ache na tabela abaixo a fonte do recurso (o tipo de gasto). Se o <strong>Livre</strong> cobre o valor, dá para empenhar nela; se não cobre, é preciso repasse ou suplementação (pedido à Contabilidade).']);
+  h += '<div class="sit-mastigado' + (anima?' sld-entra':'') + '" style="--i:4"><h4>Em poucas palavras</h4>' + fr.map(function(x){ return '<div class="sit-frase"><span class="ic">' + x[0] + '</span><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
+  // tabela por fonte
+  h += '<div class="sit-tab' + (anima?' sld-entra':'') + '" style="--i:5"><div class="sit-tab-cab"><span>Fonte de recurso</span><span>Saldo nas contas</span><span>Liquidado a pagar</span><span>A liquidar</span><span>Restos</span><span>Livre</span></div>';
+  F.forEach(function(f, i){
+    var pct = f.saldoCentavos > 0 ? Math.min(1, f.comprometidoCent / f.saldoCentavos) : (f.comprometidoCent > 0 ? 1 : 0);
+    var estoura = f.comprometidoCent > f.saldoCentavos;
+    var v = function(c, cls){ return '<span class="v ' + cls + (c ? '' : ' zero') + '">' + (c ? sitBrl(c) : '—') + '</span>'; };
+    h += '<div class="sit-row" data-i="' + i + '"><span class="rot"><b>' + sitEsc(f.rotulo) + '</b><span title="' + sitEsc(f.nomeFonte) + '">fonte ' + sitEsc(f.chave) + ' · ' + f.contas.length + ' conta(s)</span></span>';
+    h += v(f.saldoCentavos, 'saldo') + v(f.liqPgCent, 'liq') + v(f.aLiqCent, 'aliq') + v(f.restosCent, 'rest');
+    h += '<span class="v livre ' + (f.livreCent < 0 ? 'neg' : 'pos') + '">' + sitBrl(f.livreCent) + '<div class="sit-barra' + (estoura ? ' estoura' : '') + '" title="parte laranja = já comprometido"><i data-p="' + pct.toFixed(4) + '"></i></div></span>';
+    h += '<div class="sit-contas">' + (f.contas.length ? f.contas.map(function(c){ return '<div><span>' + c.conta + ' · ' + sitEsc(c.nome) + '</span><span>' + sitBrl(c.saldoCentavos) + '</span></div>'; }).join('') : '<div><span>nenhuma conta bancária própria desta fonte</span><span></span></div>') + '</div>';
+    h += '</div>';
+  });
+  h += '<div class="sit-legenda"><b>Livre</b> = saldo nas contas − liquidado a pagar − a liquidar − restos a pagar da Saúde (órgão 22) naquela fonte. Fontes de exercícios anteriores (2xxx) entram junto com a do ano. Clique numa linha para ver as contas. Saldo contábil do CP, atualizado com os saldos (07:40 e 17:10).</div></div>';
+  h += '<div class="sit-tit" style="margin-top:6px">🏦 Contas bancárias</div>';
+  h += '</div>';
+  return h;
+};
+document.addEventListener('click', function(ev){
+  var r = ev.target.closest && ev.target.closest('#panel-saldos .sit-row');
+  if (r) r.classList.toggle('aberto');
+});
+window.sitAnimarBarras = function(cont){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ cont.querySelectorAll('.sit-barra i').forEach(function(e){ e.style.transform = 'scaleX(' + e.dataset.p + ')'; }); }); }); };
 // ═══════════════════════════════════════════════════════
 // 06/12/2026: ABA SALDOS - saldo CONTABIL das contas bancarias, lido direto do banco do CP pelo robo (tarefa SgdPcPendentes
 // 07:40/17:10) e gravado no Worker (cp_saldo_contas). Leitura: ?action=cp-saldo-contas-listar. Prefixo sld-.
@@ -13788,7 +13885,8 @@ function sldRender(anima){
   var neg = lista.filter(function(c){ return c.saldoCentavos < 0; }).length;
   if (neg) kpis += '<div class="sld-kpi"><b class="sld-neg">' + neg + '</b><span>conta(s) com saldo negativo</span></div>';
   if (!grupos.length) { document.getElementById('sldLista').innerHTML = '<div class="sld-resumo">' + kpis + '</div><div class="sld-vazio card">Nenhuma conta com esse filtro.</div>'; return; }
-  var h = '<div class="sld-resumo" style="margin-bottom:12px">' + kpis + '</div>';
+  var sit = (SLD.f === 'saude' && !SLD.q && window.sitHtml) ? sitHtml(SLD.dados, anima) : '';
+  var h = sit + '<div class="sld-resumo" style="margin-bottom:12px">' + kpis + '</div>';
   grupos.forEach(function(x, i){
     var aberto = SLD.abertos[x.k] || grupos.length <= 3 || !!SLD.q;
     var sig = SIGLA[x.banco] || x.banco, cls = (x.banco === '1' || x.banco === '41' || x.banco === '104') ? 'b' + x.banco : 'bx';
@@ -13805,7 +13903,7 @@ function sldRender(anima){
     });
     h += '</div></div>';
   });
-  var cont = document.getElementById('sldLista'); cont.innerHTML = h;
+  var cont = document.getElementById('sldLista'); cont.innerHTML = h; if (window.sitAnimarBarras) sitAnimarBarras(cont);
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ cont.querySelectorAll('.sld-grupo.aberto .sld-enche').forEach(function(e){ e.style.transform = 'scaleX(' + e.dataset.p + ')'; }); }); });
 }
 document.addEventListener('click', function(ev){
