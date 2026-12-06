@@ -2554,6 +2554,69 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
   .ec-aviso svg{width:18px;height:18px}
   .ec-aviso path{fill:none;stroke:#4ade80;stroke-width:2.6;stroke-dasharray:24;stroke-dashoffset:24;animation:ecRisca 200ms 150ms var(--ec-in) forwards}
   @keyframes ecRisca{to{stroke-dashoffset:0}}
+/* 06/12/2026: ABA SALDOS (contas bancarias, saldo contabil do CP) - prefixo sld- ; tokens do DESIGN.md */
+.sld{ --sld-dur:250ms; --sld-ease:cubic-bezier(.05,.7,.1,1); --sld-stag:50ms; display:flex; flex-direction:column; gap:12px; }
+.sld .card{ margin:0; }
+.sld-hero{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:22px 24px;
+  background: linear-gradient(135deg, var(--accent-light,#e7f2ec) 0%, var(--card) 62%); border:1px solid var(--border); position:relative; overflow:hidden; }
+.sld-hero::after{ content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px; border-radius:50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 70%); pointer-events:none; }
+.sld-hero-rot{ font-size:13px; color:var(--text-muted); font-weight:600; }
+.sld-hero-valor{ font-size:34px; font-weight:700; color:var(--brand-deep,var(--accent)); font-variant-numeric:tabular-nums; font-family:var(--mono, 'IBM Plex Mono', monospace); letter-spacing:-.5px; margin:2px 0 4px; }
+.sld-rs{ font-size:18px; color:var(--text-muted); font-weight:600; }
+.sld-hero-sub{ font-size:12px; color:var(--text-muted); }
+.sld-hero-lado{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; position:relative; z-index:1; }
+.sld-selo{ font-size:11px; color:var(--text-muted); background:var(--surface2); border:1px solid var(--border); padding:4px 10px; border-radius:999px; cursor:help; }
+.sld-btn{ background:var(--accent); color:#fff; border:none; border-radius:9px; padding:8px 14px; font-weight:600; font-size:13px; cursor:pointer;
+  transition: transform 60ms ease, filter 100ms ease; }
+.sld-btn:hover{ filter:brightness(1.07); } .sld-btn:active{ transform:scale(.97); } .sld-btn:disabled{ opacity:.6; cursor:wait; }
+.sld-btn:focus-visible, .sld-chip:focus-visible, .sld-grupo-cab:focus-visible{ outline:2px solid var(--accent2); outline-offset:2px; }
+.sld-barra{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 14px; }
+.sld-chips{ display:flex; gap:4px; background:var(--surface2); padding:3px; border-radius:10px; }
+.sld-chip{ border:none; background:transparent; padding:6px 12px; border-radius:8px; font-size:13px; font-weight:600; color:var(--text-muted); cursor:pointer;
+  transition: background 160ms cubic-bezier(.2,0,0,1), color 160ms; }
+.sld-chip.ativo{ background:var(--card); color:var(--text); box-shadow:var(--shadow-sm); }
+.sld-busca{ flex:1; width:auto; min-width:220px; padding:8px 12px; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text); font-size:13px; }
+.sld-ordem{ width:auto; flex:none; padding:8px 10px; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text); font-size:13px; }
+.sld-zero{ font-size:12px; color:var(--text-muted); display:flex; gap:6px; align-items:center; cursor:pointer; text-transform:none; letter-spacing:normal; font-family:inherit; font-weight:500; margin:0; }
+.sld-zero input{ width:auto; margin:0; }
+.sld-resumo{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+.sld-kpi{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; box-shadow:var(--shadow-sm); }
+.sld-kpi b{ display:block; font-size:18px; font-family:var(--mono,monospace); font-variant-numeric:tabular-nums; color:var(--text); }
+.sld-kpi span{ font-size:11px; color:var(--text-muted); }
+.sld-grupo{ background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-sm); overflow:hidden;
+  transition: box-shadow 160ms, transform 160ms cubic-bezier(.2,0,0,1); }
+.sld-grupo:hover{ box-shadow:var(--shadow-md); transform:translateY(-1px); }
+.sld-grupo-cab{ display:flex; align-items:center; gap:12px; padding:12px 16px; cursor:pointer; user-select:none; width:100%; border:none; background:transparent; text-align:left; color:var(--text); }
+.sld-banco{ width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-weight:800; font-size:12px; color:#fff; flex:none; }
+.sld-banco.b1{ background:#f2c200; color:#1b3a8c; } .sld-banco.b41{ background:#0a4ea2; } .sld-banco.b104{ background:#005ca9; } .sld-banco.bx{ background:var(--text-dim); }
+.sld-grupo-tit{ flex:1; min-width:0; }
+.sld-grupo-tit b{ font-size:14px; display:block; }
+.sld-grupo-tit span{ font-size:12px; color:var(--text-muted); font-family:var(--mono,monospace); }
+.sld-grupo-val{ font-family:var(--mono,monospace); font-variant-numeric:tabular-nums; font-weight:700; font-size:15px; text-align:right; }
+.sld-grupo-val small{ display:block; font-weight:500; font-size:11px; color:var(--text-muted); }
+.sld-seta{ color:var(--text-dim); transition: transform 200ms cubic-bezier(.2,0,0,1); }
+.sld-grupo.aberto .sld-seta{ transform:rotate(90deg); }
+.sld-linhas{ display:none; border-top:1px solid var(--border); }
+.sld-grupo.aberto .sld-linhas{ display:block; }
+.sld-linha{ display:grid; grid-template-columns:64px 1fr auto 150px; gap:12px; align-items:center; padding:9px 16px; border-bottom:1px solid var(--border); font-size:13px; }
+.sld-linha:last-child{ border-bottom:none; }
+.sld-linha:hover{ background:var(--surface2); }
+.sld-num{ font-family:var(--mono,monospace); color:var(--text-muted); font-size:12px; }
+.sld-nome{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sld-fonte{ font-size:11px; font-family:var(--mono,monospace); background:var(--surface2); border:1px solid var(--border); padding:2px 7px; border-radius:6px; color:var(--text-muted); }
+.sld-fonte.fed{ border-color: color-mix(in srgb, var(--accent2) 40%, var(--border)); color:var(--accent2); }
+.sld-val{ text-align:right; font-family:var(--mono,monospace); font-variant-numeric:tabular-nums; }
+.sld-val .sld-trilho{ height:4px; border-radius:2px; background:var(--surface2); margin-top:4px; overflow:hidden; }
+.sld-val .sld-enche{ height:100%; background:var(--accent); transform-origin:left; transform:scaleX(0); transition: transform 800ms cubic-bezier(.05,.7,.1,1); }
+.sld-neg{ color:var(--danger); }
+.sld-vazio{ text-align:center; padding:40px 16px; color:var(--text-muted); font-size:14px; }
+.sld-esq{ height:62px; border-radius:12px; background: linear-gradient(90deg, var(--surface2) 0%, color-mix(in srgb, var(--surface2) 40%, var(--card)) 50%, var(--surface2) 100%); background-size:200% 100%; animation: sldOnda 1.5s linear infinite; }
+@keyframes sldOnda{ from{ background-position:200% 0; } to{ background-position:-200% 0; } }
+.sld-entra{ opacity:0; transform:translateY(8px); animation: sldEntra var(--sld-dur) var(--sld-ease) forwards; animation-delay: calc(min(var(--i),8) * var(--sld-stag)); }
+@keyframes sldEntra{ to{ opacity:1; transform:none; } }
+@media (max-width:640px){ .sld-linha{ grid-template-columns:52px 1fr 110px; } .sld-linha .sld-fonte{ display:none; } .sld-hero-valor{ font-size:26px; } }
+@media (prefers-reduced-motion: reduce){ .sld-entra{ animation:none; opacity:1; transform:none; } .sld-esq{ animation:none; } .sld-val .sld-enche{ transition:none; } }
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="assets/proc-comparar.js?v=20261108"></script>
@@ -2627,6 +2690,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
     <button class="tab-btn" id="tabAcompCP">📡 Acompanhamento CP <span class="tab-badge" id="badgeAcompCP" style="display:none"></span></button>
     <button class="tab-btn" id="tabSolicitacoes">🎫 Solicitações do Bot/APP</button>
     <button class="tab-btn" id="tabPC">📄 Prestação de Contas <span class="tab-badge" id="badgePCCount">0</span></button>
+    <button class="tab-btn" id="tabSaldos">💰 Saldos</button>
   </div>
 
   <!-- ══════════════════════════════════════ -->
@@ -3359,6 +3423,37 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
     </div>
   </div>
 
+  <!-- 06/12/2026: SALDOS DAS CONTAS BANCARIAS - lidos direto do banco do CP (tarefa SgdPcPendentes 07:40/17:10, ?action=cp-saldo-contas-listar) -->
+  <div class="tab-panel" id="panel-saldos">
+    <div class="sld">
+      <div class="sld-hero card">
+        <div class="sld-hero-txt">
+          <div class="sld-hero-rot" id="sldHeroRot">Saldo das contas da Saúde</div>
+          <div class="sld-hero-valor"><span class="sld-rs">R$</span> <span id="sldTotal">—</span></div>
+          <div class="sld-hero-sub" id="sldSub">carregando…</div>
+        </div>
+        <div class="sld-hero-lado">
+          <span class="sld-selo" title="Soma de débito menos crédito de cada conta contábil no CP (abertura + meses). Não é o extrato do banco: lançamentos não conciliados podem fazer diferença.">📒 saldo contábil do CP · não é extrato</span>
+          <button class="sld-btn" id="sldRecarregar" type="button">↻ Atualizar</button>
+        </div>
+      </div>
+      <div class="sld-barra card">
+        <div class="sld-chips" role="tablist">
+          <button class="sld-chip ativo" data-f="saude" type="button">🏥 Saúde</button>
+          <button class="sld-chip" data-f="todas" type="button">🏛️ Todas</button>
+        </div>
+        <input class="sld-busca" id="sldBusca" type="search" placeholder="Buscar conta, nome, fonte ou nº da conta bancária…">
+        <select class="sld-ordem" id="sldOrdem">
+          <option value="saldo">Maior saldo</option>
+          <option value="conta">Nº da conta</option>
+          <option value="banco">Banco</option>
+        </select>
+        <label class="sld-zero"><input type="checkbox" id="sldZero"> mostrar zeradas</label>
+      </div>
+      <div id="sldLista"></div>
+    </div>
+  </div>
+
 </div>
 
 <!-- MODAL DETALHE DA SOLICITAÇÃO (PDF + fotos) -->
@@ -3726,8 +3821,8 @@ function formatarHora(s){ return s||''; }
 // ═══════════════════════════════════════════════════════
 // ABAS
 // ═══════════════════════════════════════════════════════
-var allPanels = ['panel-equipe','panel-gerador','panel-tabela','panel-relatorio','panel-processos','panel-empenhos','panel-acomp-cp','panel-solicitacoes','panel-pc'];
-var allTabs = ['tabEquipe','tabGerador','tabTabela','tabRelatorio','tabProcessos','tabEmpenhos','tabAcompCP','tabSolicitacoes','tabPC'];
+var allPanels = ['panel-equipe','panel-gerador','panel-tabela','panel-relatorio','panel-processos','panel-empenhos','panel-acomp-cp','panel-solicitacoes','panel-pc','panel-saldos'];
+var allTabs = ['tabEquipe','tabGerador','tabTabela','tabRelatorio','tabProcessos','tabEmpenhos','tabAcompCP','tabSolicitacoes','tabPC','tabSaldos'];
 function switchTab(panelId, tabId) {
   allPanels.forEach(function(p){ document.getElementById(p).classList.remove('active'); });
   allTabs.forEach(function(t){ document.getElementById(t).classList.remove('active'); });
@@ -3741,6 +3836,7 @@ document.getElementById('tabRelatorio').addEventListener('click', function() { s
 document.getElementById('tabProcessos').addEventListener('click', function() { switchTab('panel-processos','tabProcessos'); carregarProcessosCaixa(); carregarEmpenhosAndamento(); carregarResumoTriagemMarcos(); });
 document.getElementById('tabAcompCP').addEventListener('click', function() { switchTab('panel-acomp-cp','tabAcompCP'); cpaCarregar(); cpaCarregarCentral(); });
 document.getElementById('tabPC').addEventListener('click', function() { switchTab('panel-pc','tabPC'); renderPCFila(true); });
+document.getElementById('tabSaldos').addEventListener('click', function() { switchTab('panel-saldos','tabSaldos'); if (window.sldCarregar) sldCarregar(false); });
 document.getElementById('tabEmpenhos').addEventListener('click', function() { switchTab('panel-empenhos','tabEmpenhos'); esCarregar(false); csCarregar(false); });
 // ═══════════════════════════════════════════════════════
 // 12/11/2026: ABA USUÁRIOS - cadastro do app (motoristas, técnicos, gestores, admins), no lugar do site SaudeFrota.
@@ -13616,5 +13712,122 @@ function sdVerAndamento() {
 </div>
 
 <div id="dashboard-print" style="display:none;"></div>
+<script>
+// ═══════════════════════════════════════════════════════
+// 06/12/2026: ABA SALDOS - saldo CONTABIL das contas bancarias, lido direto do banco do CP pelo robo (tarefa SgdPcPendentes
+// 07:40/17:10) e gravado no Worker (cp_saldo_contas). Leitura: ?action=cp-saldo-contas-listar. Prefixo sld-.
+// ═══════════════════════════════════════════════════════
+(function(){
+var SLD = { dados:null, f:'saude', q:'', ordem:'saldo', zero:false, abertos:{} , carregando:false };
+var BANCOS = { '1':'Banco do Brasil', '41':'Banrisul', '104':'Caixa', '748':'Sicredi', '756':'Sicoob', '237':'Bradesco', '341':'Itaú', '33':'Santander' };
+var SIGLA = { '1':'BB', '41':'BRS', '104':'CEF', '748':'SIC', '756':'SCB', '237':'BRD', '341':'ITA', '33':'SAN' };
+function brl(c){ return (c/100).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+function semAcento(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function contar(el, fimCent){
+  if (reduz) { el.textContent = brl(fimCent); return; }
+  var ini = performance.now(), ms = 800, vez = (el._sldVez = (el._sldVez || 0) + 1);
+  (function passo(t){ if (el._sldVez !== vez) return; var p = Math.min(1,(t-ini)/ms), e = 1-Math.pow(1-p,3); el.textContent = brl(Math.round(fimCent*e)); if (p<1) requestAnimationFrame(passo); })(ini);
+  // aba em segundo plano pausa o requestAnimationFrame: garante o valor final
+  setTimeout(function(){ if (el._sldVez === vez) el.textContent = brl(fimCent); }, ms + 120);
+}
+function quando(ms){
+  if (!ms) return '—';
+  var d = new Date(ms), hoje = new Date(), m = Math.round((Date.now()-ms)/60000);
+  var hh = d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  var dia = d.toDateString() === hoje.toDateString() ? 'hoje' : d.toLocaleDateString('pt-BR');
+  return dia + ' às ' + hh + (m < 60 ? ' (há ' + Math.max(1,m) + ' min)' : '');
+}
+function esqueleto(){ var h=''; for (var i=0;i<5;i++) h += '<div class="sld-esq" style="margin-bottom:10px"></div>'; document.getElementById('sldLista').innerHTML = h; }
+window.sldCarregar = function(forcar){
+  if (SLD.carregando) return;
+  if (SLD.dados && !forcar) { sldRender(); return; }
+  SLD.carregando = true; esqueleto();
+  var bt = document.getElementById('sldRecarregar'); if (bt) bt.disabled = true;
+  sgdFetch(SGD_WORKER_URL + '?action=cp-saldo-contas-listar', { method:'GET' }).then(function(r){ return r.json(); }).then(function(res){
+    SLD.carregando = false; if (bt) bt.disabled = false;
+    if (!res || !res.ok) { document.getElementById('sldLista').innerHTML = '<div class="sld-vazio card">Não consegui ler os saldos agora (' + esc(res && res.error || 'erro') + ').</div>'; return; }
+    if (res.vazio) { document.getElementById('sldLista').innerHTML = '<div class="sld-vazio card">Ainda não há leitura dos saldos. O robô lê o CP às 07:40 e às 17:10.</div>'; document.getElementById('sldSub').textContent = 'sem leitura ainda'; return; }
+    SLD.dados = res; sldRender(true);
+  }).catch(function(e){ SLD.carregando = false; if (bt) bt.disabled = false; document.getElementById('sldLista').innerHTML = '<div class="sld-vazio card">Falha de rede ao ler os saldos.</div>'; });
+};
+function filtradas(){
+  var q = semAcento(SLD.q.trim());
+  return (SLD.dados.contas || []).filter(function(c){
+    if (SLD.f === 'saude' && !c.saude) return false;
+    if (!SLD.zero && !c.saldoCentavos) return false;
+    if (!q) return true;
+    return semAcento([c.conta, c.nome, 'fonte ' + c.fonte, c.cc + '-' + c.dg, c.cc, BANCOS[c.banco] || ''].join(' ')).indexOf(q) >= 0;
+  });
+}
+function sldRender(anima){
+  if (!SLD.dados) return;
+  var lista = filtradas();
+  var total = lista.reduce(function(a,c){ return a + c.saldoCentavos; }, 0);
+  document.getElementById('sldHeroRot').textContent = SLD.f === 'saude' ? 'Saldo das contas da Saúde' : 'Saldo de todas as contas da Prefeitura';
+  var elT = document.getElementById('sldTotal'); if (anima) contar(elT, total); else elT.textContent = brl(total);
+  document.getElementById('sldSub').textContent = lista.length + ' conta(s) contábil(eis) · lido do CP ' + quando(SLD.dados.em);
+  // agrupa por conta bancaria (banco + agencia + conta corrente)
+  var g = {}, ordemG = [];
+  lista.forEach(function(c){
+    var k = c.banco + '|' + c.agencia + '|' + c.cc + '-' + c.dg;
+    if (!g[k]) { g[k] = { k:k, banco:String(c.banco), agencia:c.agencia, cc:c.cc + (c.dg ? '-' + c.dg : ''), total:0, contas:[] }; ordemG.push(g[k]); }
+    g[k].total += c.saldoCentavos; g[k].contas.push(c);
+  });
+  var grupos = ordemG;
+  var porConta = function(a,b){ return a.conta - b.conta; }, porSaldo = function(a,b){ return b.saldoCentavos - a.saldoCentavos; };
+  grupos.forEach(function(x){ x.contas.sort(SLD.ordem === 'conta' ? porConta : porSaldo); });
+  if (SLD.ordem === 'saldo') grupos.sort(function(a,b){ return b.total - a.total; });
+  else if (SLD.ordem === 'banco') grupos.sort(function(a,b){ return (BANCOS[a.banco]||'').localeCompare(BANCOS[b.banco]||'') || b.total - a.total; });
+  else grupos.sort(function(a,b){ return a.contas[0].conta - b.contas[0].conta; });
+  var maxC = lista.reduce(function(a,c){ return Math.max(a, c.saldoCentavos); }, 1);
+  var porBanco = {}; lista.forEach(function(c){ porBanco[c.banco] = (porBanco[c.banco]||0) + c.saldoCentavos; });
+  var kpis = Object.keys(porBanco).sort(function(a,b){ return porBanco[b]-porBanco[a]; }).slice(0,4).map(function(b){
+    return '<div class="sld-kpi"><b>R$ ' + brl(porBanco[b]) + '</b><span>' + esc(BANCOS[b] || ('Banco ' + b)) + '</span></div>'; }).join('');
+  var neg = lista.filter(function(c){ return c.saldoCentavos < 0; }).length;
+  if (neg) kpis += '<div class="sld-kpi"><b class="sld-neg">' + neg + '</b><span>conta(s) com saldo negativo</span></div>';
+  if (!grupos.length) { document.getElementById('sldLista').innerHTML = '<div class="sld-resumo">' + kpis + '</div><div class="sld-vazio card">Nenhuma conta com esse filtro.</div>'; return; }
+  var h = '<div class="sld-resumo" style="margin-bottom:12px">' + kpis + '</div>';
+  grupos.forEach(function(x, i){
+    var aberto = SLD.abertos[x.k] || grupos.length <= 3 || !!SLD.q;
+    var sig = SIGLA[x.banco] || x.banco, cls = (x.banco === '1' || x.banco === '41' || x.banco === '104') ? 'b' + x.banco : 'bx';
+    h += '<div class="sld-grupo' + (aberto ? ' aberto' : '') + (anima ? ' sld-entra' : '') + '" style="--i:' + i + ';margin-bottom:10px" data-k="' + esc(x.k) + '">';
+    h += '<button class="sld-grupo-cab" type="button" aria-expanded="' + aberto + '"><span class="sld-banco ' + cls + '">' + esc(sig) + '</span>';
+    h += '<span class="sld-grupo-tit"><b>' + esc(BANCOS[x.banco] || ('Banco ' + x.banco)) + '</b><span>ag ' + esc(x.agencia) + ' · c/c ' + esc(x.cc) + '</span></span>';
+    h += '<span class="sld-grupo-val' + (x.total < 0 ? ' sld-neg' : '') + '">R$ ' + brl(x.total) + '<small>' + x.contas.length + ' conta(s) contábil(eis)</small></span><span class="sld-seta">▸</span></button>';
+    h += '<div class="sld-linhas">';
+    x.contas.forEach(function(c){
+      var pct = c.saldoCentavos > 0 ? Math.max(.01, c.saldoCentavos / maxC) : 0;
+      h += '<div class="sld-linha"><span class="sld-num">' + c.conta + '</span><span class="sld-nome" title="' + esc(c.nome) + '">' + esc(c.nome) + '</span>';
+      h += '<span class="sld-fonte' + (c.federal ? ' fed' : '') + '" title="fonte de recurso' + (c.federal ? ' · recurso federal' : '') + '">fonte ' + esc(c.fonte) + '</span>';
+      h += '<span class="sld-val' + (c.saldoCentavos < 0 ? ' sld-neg' : '') + '">R$ ' + brl(c.saldoCentavos) + '<div class="sld-trilho"><div class="sld-enche" data-p="' + pct.toFixed(4) + '"></div></div></span></div>';
+    });
+    h += '</div></div>';
+  });
+  var cont = document.getElementById('sldLista'); cont.innerHTML = h;
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ cont.querySelectorAll('.sld-grupo.aberto .sld-enche').forEach(function(e){ e.style.transform = 'scaleX(' + e.dataset.p + ')'; }); }); });
+}
+document.addEventListener('click', function(ev){
+  var cab = ev.target.closest && ev.target.closest('#panel-saldos .sld-grupo-cab');
+  if (cab) {
+    var gr = cab.parentNode, k = gr.dataset.k, abrir = !gr.classList.contains('aberto');
+    gr.classList.toggle('aberto', abrir); cab.setAttribute('aria-expanded', abrir); SLD.abertos[k] = abrir;
+    if (abrir) requestAnimationFrame(function(){ gr.querySelectorAll('.sld-enche').forEach(function(e){ e.style.transform = 'scaleX(' + e.dataset.p + ')'; }); });
+    return;
+  }
+  var chip = ev.target.closest && ev.target.closest('#panel-saldos .sld-chip');
+  if (chip) {
+    document.querySelectorAll('#panel-saldos .sld-chip').forEach(function(c){ c.classList.toggle('ativo', c === chip); });
+    SLD.f = chip.dataset.f; sldRender(true);
+  }
+});
+var tBusca = null;
+document.getElementById('sldBusca').addEventListener('input', function(e){ clearTimeout(tBusca); var v = e.target.value; tBusca = setTimeout(function(){ SLD.q = v; sldRender(false); }, 150); });
+document.getElementById('sldOrdem').addEventListener('change', function(e){ SLD.ordem = e.target.value; sldRender(true); });
+document.getElementById('sldZero').addEventListener('change', function(e){ SLD.zero = e.target.checked; sldRender(false); });
+document.getElementById('sldRecarregar').addEventListener('click', function(){ sldCarregar(true); });
+})();
+</script>
 </body>
 </html>
