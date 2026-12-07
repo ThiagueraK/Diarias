@@ -2939,7 +2939,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.32.1</span>
+    <span class="header-version">v1.32.2</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -3690,7 +3690,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
     </div>
   </div>
 
-  <!-- 06/12/2026: SALDOS DAS CONTAS BANCARIAS - lidos direto do banco do CP (tarefa SgdPcPendentes 07:40/17:10, ?action=cp-saldo-contas-listar) -->
+  <!-- 06/12/2026: SALDOS DAS CONTAS BANCARIAS - lidos direto do banco do CP (tarefa SgdPcPendentes 04:30, ?action=cp-saldo-contas-listar) -->
   <div class="tab-panel" id="panel-saldos">
     <div class="sld">
       <div class="sld-hero card">
@@ -14049,7 +14049,7 @@ window.sitHtml = function(dados, anima){
     h += '<div class="sit-contas">' + (f.contas.length ? f.contas.map(function(c){ return '<div><span>' + c.conta + ' · ' + sitEsc(c.nome) + '</span><span>' + sitBrl(c.saldoCentavos) + '</span></div>'; }).join('') : '<div><span>nenhuma conta bancária própria desta fonte</span><span></span></div>') + '</div>';
     h += '</div>';
   });
-  h += '<div class="sit-legenda"><b>Livre</b> = saldo nas contas − liquidado a pagar − a liquidar − restos a pagar da Saúde (órgão 22) naquela fonte. Fontes de exercícios anteriores (2xxx) entram junto com a do ano. Clique numa linha para ver as contas. Saldo contábil do CP, atualizado com os saldos (07:40 e 17:10).</div></div>';
+  h += '<div class="sit-legenda"><b>Livre</b> = saldo nas contas − liquidado a pagar − a liquidar − restos a pagar da Saúde (órgão 22) naquela fonte. Fontes de exercícios anteriores (2xxx) entram junto com a do ano. Clique numa linha para ver as contas. Saldo contábil do CP, atualizado com os saldos (leitura da madrugada, 04:30).</div></div>';
   h += '<div class="sit-tit" style="margin-top:6px">🏦 Contas bancárias</div>';
   h += '</div>';
   return h;
@@ -14061,7 +14061,7 @@ document.addEventListener('click', function(ev){
 window.sitAnimarBarras = function(cont){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ cont.querySelectorAll('.sit-barra i').forEach(function(e){ e.style.transform = 'scaleX(' + e.dataset.p + ')'; }); }); }); };
 // ═══════════════════════════════════════════════════════
 // 06/12/2026: ABA SALDOS - saldo CONTABIL das contas bancarias, lido direto do banco do CP pelo robo (tarefa SgdPcPendentes
-// 07:40/17:10) e gravado no Worker (cp_saldo_contas). Leitura: ?action=cp-saldo-contas-listar. Prefixo sld-.
+// 04:30) e gravado no Worker (cp_saldo_contas). Leitura: ?action=cp-saldo-contas-listar. Prefixo sld-.
 // ═══════════════════════════════════════════════════════
 (function(){
 var SLD = { dados:null, f:'saude', q:'', ordem:'saldo', zero:false, abertos:{} , carregando:false };
@@ -14095,7 +14095,7 @@ window.sldCarregar = function(forcar){
   sgdFetch(SGD_WORKER_URL + '?action=cp-saldo-contas-listar', { method:'GET' }).then(function(r){ return r.json(); }).then(function(res){
     SLD.carregando = false; if (bt) bt.disabled = false;
     if (!res || !res.ok) { document.getElementById('sldLista').innerHTML = '<div class="sld-vazio card">Não consegui ler os saldos agora (' + esc(res && res.error || 'erro') + ').</div>'; return; }
-    if (res.vazio) { document.getElementById('sldLista').innerHTML = '<div class="sld-vazio card">Ainda não há leitura dos saldos. O robô lê o CP às 07:40 e às 17:10.</div>'; document.getElementById('sldSub').textContent = 'sem leitura ainda'; return; }
+    if (res.vazio) { document.getElementById('sldLista').innerHTML = '<div class="sld-vazio card">Ainda não há leitura dos saldos. O robô lê o CP de madrugada, às 04:30.</div>'; document.getElementById('sldSub').textContent = 'sem leitura ainda'; return; }
     SLD.dados = res; sldRender(true);
   }).catch(function(e){ SLD.carregando = false; if (bt) bt.disabled = false; document.getElementById('sldLista').innerHTML = '<div class="sld-vazio card">Falha de rede ao ler os saldos.</div>'; });
 };
@@ -14217,15 +14217,15 @@ function montarCats(){
 function rodape(){
   var d = EMG.dados, t = [];
   t.push('Base: ' + (d.padroes||[]).length + ' despachos de dotação do Cassiano' + (d.padroesEm ? ' (último aprendido em ' + new Date(d.padroesEm).toLocaleDateString('pt-BR') + ')' : ''));
-  t.push(d.despesasEm ? 'saldo das despesas lido do CP em ' + new Date(d.despesasEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : 'saldo das despesas ainda não lido do CP (o robô lê às 07:40 e 17:10)');
+  t.push(d.despesasEm ? 'saldo das despesas lido do CP em ' + new Date(d.despesasEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : 'saldo das despesas ainda não lido do CP (o robô lê de madrugada, às 04:30)');
   document.getElementById('emgRodape').innerHTML = esc(t.join(' · ')) + '. É uma sugestão a partir do histórico: confira a despesa antes de empenhar.';
 }
 function ha(ms){ var h = (Date.now() - ms) / 36e5; return h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' dias'; }
 function avisos(){
   var d = EMG.dados, a = [];
   if (d.anoVazio && d.despesasAno && d.anoVazio > d.despesasAno) a.push('⏳ As despesas de ' + d.anoVazio + ' ainda não foram cadastradas no CP (costumam surgir no fim de janeiro). Os saldos abaixo são do fim de ' + d.despesasAno + ', só como referência: confira no CP antes de empenhar.');
-  else if (!d.despesasEm) a.push('⚠️ O saldo das despesas ainda não foi lido do CP. O robô lê às 07:40 e às 17:10.');
-  else if (Date.now() - d.despesasEm > 36 * 36e5) a.push('⚠️ Os saldos foram lidos do CP há ' + ha(d.despesasEm) + '. A leitura das 07:40/17:10 pode não ter rodado: confira o saldo no CP antes de empenhar.');
+  else if (!d.despesasEm) a.push('⚠️ O saldo das despesas ainda não foi lido do CP. O robô lê de madrugada, às 04:30.');
+  else if (Date.now() - d.despesasEm > 36 * 36e5) a.push('⚠️ Os saldos foram lidos do CP há ' + ha(d.despesasEm) + '. A leitura da madrugada (04:30) pode não ter rodado: confira o saldo no CP antes de empenhar.');
   var pv = d.padroesVerificadoEm || d.padroesEm;
   if (pv && Date.now() - pv > 10 * 864e5) a.push('⚠️ O aprendizado com os despachos do Cassiano não roda há ' + ha(pv) + ' (ele aprende quando a caixa de empenhos é lida e no reestudo de domingo).');
   document.getElementById('emgAviso').innerHTML = a.map(function(x){ return '<div>' + esc(x) + '</div>'; }).join('');
@@ -14590,7 +14590,7 @@ function imprimir(){
 </script>
 <script>
 // ═══════════════════════════════════════════════════════
-// 06/12/2026: SALDO DAS ATAS DO LC (aba Saldos). Lido do banco do LC pelo robo (SaldoAtasLcDireto, 07:40/17:45) e guardado no
+// 06/12/2026: SALDO DAS ATAS DO LC (aba Saldos). Lido do banco do LC pelo robo (SaldoAtasLcDireto, 04:30) e guardado no
 // Worker (lc_saldo_atas). Leitura: ?action=lc-saldo-atas-listar. Saldo = quantidade da ata - pedidos daquela ata + anulados.
 // ═══════════════════════════════════════════════════════
 (function(){
@@ -14608,7 +14608,7 @@ function carregar(){
   sgdFetch(SGD_WORKER_URL + '?action=lc-saldo-atas-listar', { method:'GET' }).then(function(r){ return r.json(); }).then(function(j){
     SAT.carregando = false;
     if (!j || !j.ok) { c.innerHTML = '<div class="emg-dica">Não consegui ler o saldo das atas (' + esc(j && j.error || 'erro') + ').</div>'; return; }
-    if (j.vazio) { c.innerHTML = '<div class="emg-dica">Ainda não há leitura do saldo das atas. O robô lê o LC às 07:40 e às 17:45.</div>'; return; }
+    if (j.vazio) { c.innerHTML = '<div class="emg-dica">Ainda não há leitura do saldo das atas. O robô lê o LC de madrugada, às 04:30.</div>'; return; }
     SAT.d = j; render(true);
   }).catch(function(){ SAT.carregando = false; c.innerHTML = '<div class="emg-dica">Falha de rede ao ler o saldo das atas.</div>'; });
 }
@@ -14834,7 +14834,7 @@ function secDotacoes(){
   return h + (!R.opc.dotTodas && L.length > mostra.length ? '<div class="meta">+ ' + (L.length - mostra.length) + ' dotações menores com saldo (ligue "todas" para listar).</div>' : '');
 }
 function secAtas(){
-  var S = R.D.sat; if (!S) return '<div class="meta">' + (R.carregou.sat ? 'Saldo das atas ainda não lido do LC (o robô lê às 07:40 e 17:45).' : 'Carregando…') + '</div>';
+  var S = R.D.sat; if (!S) return '<div class="meta">' + (R.carregou.sat ? 'Saldo das atas ainda não lido do LC (o robô lê de madrugada, às 04:30).' : 'Carregando…') + '</div>';
   var I = S.itens, uso = function(x){ return x.qtd > 0 ? (x.qtd - x.saldo)/x.qtd : 0; };
   var atas = {}; I.forEach(function(x){ (atas[x.ata + '|' + x.forn] = atas[x.ata + '|' + x.forn] || []).push(x); });
   var esg = I.filter(function(x){ return x.saldo <= 0; }), ac = I.filter(function(x){ return x.saldo > 0 && uso(x) >= .8; });
@@ -14866,7 +14866,7 @@ function secConferencia(){
   return '<table><tr><th>Dia</th><th>Origem</th><th class="n">Empenhos no CP</th><th class="n">Diárias conferidas</th><th class="n">Divergências</th><th class="n">No CP e não na Tabela</th><th class="n">Na Tabela e não no CP</th></tr>' + L.map(function(r){ var c = r.comparacao || {}, n = function(x){ return (x || []).length; };
     return '<tr><td style="white-space:nowrap">' + esc(r.data) + '</td><td class="meta">' + (String(r.fonte||'').indexOf('banco') === 0 ? 'banco do CP' : 'relatório') + '</td><td class="n">' + (r.totalCp || 0) + '</td><td class="n pos">' + n(c.conferem) + '</td><td class="n ' + (n(c.divergentes) ? 'neg' : '') + '">' + n(c.divergentes) + '</td><td class="n ' + (n(c.cpSemTabela) ? 'atn' : '') + '">' + n(c.cpSemTabela) + '</td><td class="n ' + (n(c.tabelaSemCp) ? 'neg' : '') + '">' + n(c.tabelaSemCp) + '</td></tr>'; }).join('') + '</table>';
 }
-function secMetodologia(){ return '<ul><li><b>Saldo das contas:</b> saldo contábil do CP (débito − crédito de cada conta contábil), não é extrato bancário.</li><li><b>Livre:</b> saldo das contas da fonte − liquidado a pagar − empenhado a liquidar − restos a pagar da Saúde (órgão 22). Fontes de anos anteriores (2xxx) entram junto com a do ano.</li><li><b>Dotação:</b> créditos (orçado + suplementado + créditos especiais − reduções) − empenhado − reservado − bloqueado, na despesa principal.</li><li><b>Atas:</b> quantidade do item na ata − pedidos de empenho daquela ata + anulados (mesma conta da tela do pedido do LC).</li><li><b>Fontes dos dados:</b> banco do CP e do LC, lidos automaticamente às 07:40 e às 17:45.</li></ul>'; }
+function secMetodologia(){ return '<ul><li><b>Saldo das contas:</b> saldo contábil do CP (débito − crédito de cada conta contábil), não é extrato bancário.</li><li><b>Livre:</b> saldo das contas da fonte − liquidado a pagar − empenhado a liquidar − restos a pagar da Saúde (órgão 22). Fontes de anos anteriores (2xxx) entram junto com a do ano.</li><li><b>Dotação:</b> créditos (orçado + suplementado + créditos especiais − reduções) − empenhado − reservado − bloqueado, na despesa principal.</li><li><b>Atas:</b> quantidade do item na ata − pedidos de empenho daquela ata + anulados (mesma conta da tela do pedido do LC).</li><li><b>Fontes dos dados:</b> banco do CP e do LC, lidos automaticamente de madrugada, às 04:30.</li></ul>'; }
 function secAssinatura(){ return '<div class="ass"><div>' + esc(R.resp || 'Responsável pelo relatório') + '</div><div>Secretária Municipal de Saúde</div></div>'; }
 // ---------------- 06/12/2026: GESTAO (cp-gestao-listar): ASPS, execucao, evolucao, diarias pagas, credores, restos ----------------
 var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -14876,7 +14876,7 @@ function noPer(m){ m = Number(m); return m >= R.per.de && m <= R.per.ate; }
 function ateFim(m){ m = Number(m); return m <= R.per.ate; }
 function mapa(lst, k, v){ var o = {}; (lst || []).forEach(function(r){ o[r[k]] = v == null ? r : r[v]; }); return o; }
 function baseF(f){ f = Number(f); return f >= 1000 ? 1000 + (f % 1000) : f; }
-function semGest(){ return '<div class="meta">' + (R.carregou.gest ? 'Relatórios de gestão ainda não lidos do CP (o robô lê às 07:40 e 17:45).' : 'Carregando…') + '</div>'; }
+function semGest(){ return '<div class="meta">' + (R.carregou.gest ? 'Relatórios de gestão ainda não lidos do CP (o robô lê de madrugada, às 04:30).' : 'Carregando…') + '</div>'; }
 function rs(v){ return 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function mi(v){ v = Number(v||0); return Math.abs(v) >= 1e6 ? (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' mi' : Math.abs(v) >= 1e3 ? Math.round(v/1e3).toLocaleString('pt-BR') + ' mil' : v.toLocaleString('pt-BR',{maximumFractionDigits:0}); }
 function pc(a, b){ return b ? (100*a/b) : 0; }
