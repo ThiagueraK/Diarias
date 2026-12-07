@@ -2836,6 +2836,14 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 @keyframes rptFolha{ from{ opacity:0; transform:translateY(16px) scale(.98); } }
 .rpt-blo{ overflow:hidden; }
 .rpt-blo.some{ display:none; }
+.rpt-per{ display:flex; gap:6px; align-items:center; } .rpt-per select{ flex:1; margin:0; padding:8px 10px; border:1px solid var(--border); border-radius:9px; background:var(--surface,var(--card)); color:var(--text); font-size:13px; } .rpt-per span{ font-size:12px; color:var(--text-muted); }
+.rpt-papel .rpt-graf .bar{ transform-box:fill-box; transform-origin:bottom; animation: rptBar 700ms cubic-bezier(.05,.7,.1,1) both; animation-delay: var(--d); }
+@keyframes rptBar{ from{ transform:scaleY(0); } }
+.rpt-papel .rpt-medidor .med{ stroke-dasharray: var(--len) 999; animation: rptMed 900ms cubic-bezier(.05,.7,.1,1) both; }
+@keyframes rptMed{ from{ stroke-dasharray: 0 999; } }
+.rpt-papel .cresce{ transform-origin:left; animation: rptCresce 800ms cubic-bezier(.05,.7,.1,1) both; }
+@keyframes rptCresce{ from{ transform:scaleX(0); } }
+@media (prefers-reduced-motion: reduce){ .rpt-papel .rpt-graf .bar, .rpt-papel .rpt-medidor .med, .rpt-papel .cresce{ animation:none; } }
 .rpt-esq{ height:120px; border-radius:8px; background: linear-gradient(90deg,#f1f3f6 0%,#f8f9fb 50%,#f1f3f6 100%); background-size:200% 100%; animation: sldOnda 1.5s linear infinite; margin:10px 0; }
 @media (prefers-reduced-motion: reduce){ .rpt-tela, .rpt-fundo, .rpt-sw, .rpt-sw::after{ transition:none; } .rpt-papel, .rpt-alvo{ animation:none; } }
 /* 06/12/2026: CAMADA 1 - Situacao da Saude hoje (livre por fonte) - prefixo sit- */
@@ -2931,7 +2939,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.31.0</span>
+    <span class="header-version">v1.32.0</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -14591,7 +14599,7 @@ function nf(n){ return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigit
 function brl(v){ return 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function dias(br){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br||''); if (!m) return null; return Math.round((new Date(m[3], m[2]-1, m[1]) - new Date()) / 864e5); }
 function pct(x){ return x.qtd > 0 ? Math.max(0, Math.min(1, (x.qtd - x.saldo) / x.qtd)) : 0; }
-function classe(x){ if (x.saldo <= 0) return 'esgotado'; if (pct(x) >= 0.8) return 'acabando'; return 'ok'; }
+function classe(x){ if (x.saldo < 0) return 'acima'; if (x.saldo <= 0) return 'esgotado'; if (pct(x) >= 0.8) return 'acabando'; return 'ok'; }
 function carregar(){
   if (SAT.carregando) return; SAT.carregando = true;
   var c = document.getElementById('satCorpo'); c.innerHTML = '<div class="sld-esq"></div><div class="sld-esq" style="margin-top:8px"></div>';
@@ -14632,7 +14640,7 @@ function render(anima){
       h += '<div class="sat-item"><span class="it">L' + esc(x.lote) + ' · ' + esc(x.item) + '</span><span class="ds" title="' + esc(x.ds) + ' (produto ' + esc(x.mat) + ')">' + esc(x.ds || 'produto ' + x.mat) + '</span>' +
         '<span class="barra"><div class="sat-trilho' + (x.saldo <= 0 ? ' cheio' : '') + '"><i data-p="' + p.toFixed(4) + '"></i></div><small>usado ' + Math.round(p*100) + '% de ' + nf(x.qtd) + (x.ult ? ' · último pedido ' + esc(x.ult) : '') + '</small></span>' +
         '<span class="sd vu"><small>valor unit.</small>R$ ' + Number(x.vu||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:x.vu < 1 ? 4 : 2}) + '</span>' +
-        '<span class="sd ' + (cl === 'esgotado' ? 'zero' : cl === 'acabando' ? 'pouco' : '') + '">' + nf(x.saldo) + '<small>' + brl(Math.max(0, x.saldo) * x.vu) + '</small></span></div>';
+        '<span class="sd ' + (cl === 'esgotado' || cl === 'acima' ? 'zero' : cl === 'acabando' ? 'pouco' : '') + '" title="' + (cl === 'acima' ? 'pedidos acima da quantidade registrada na ata: conferir aditivo de acréscimo no LC' : x.tipo === '2' ? 'item por valor: conferir o saldo no LC' : '') + '">' + nf(x.saldo) + '<small>' + (cl === 'acima' ? 'acima do registrado' : x.tipo === '2' ? 'item por valor' : brl(Math.max(0, x.saldo) * x.vu)) + '</small></span></div>';
     });
     h += '</div></div>';
   });
@@ -14688,6 +14696,8 @@ var DOC_CSS = [
 '.rdoc tr{break-inside:avoid}',
 '.rdoc td.n,.rdoc th.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}',
 '.rdoc tr.tot td{font-weight:700;background:#eef1f4;border-top:1.5px solid #1a2230}',
+'.rdoc tr.grupo td{background:#f3f6f4;border-top:1px solid #c9d0da}',
+'.rdoc thead{display:table-header-group}',
 '.rdoc .pos{color:#1f7a45}.rdoc .neg{color:#c23a3a}.rdoc .atn{color:#a8650f}',
 '.rdoc .meta{font-size:10.5px;color:#5b6675}',
 '.rdoc ul{margin:4px 0 8px;padding-left:18px}.rdoc li{margin:3px 0}',
@@ -14713,14 +14723,20 @@ function nf(n){ return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigit
 function cls(v){ return v < 0 ? 'neg' : 'pos'; }
 function quando(ms){ return ms ? new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—'; }
 function diasAte(br){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br||''); return m ? Math.round((new Date(m[3],m[2]-1,m[1]) - new Date())/864e5) : null; }
-var R = { D:{}, carregou:{}, on:{}, opc:{ zeradas:false, atasTodas:false, dotTodas:false }, alvo:null, titulo:'Relatório Financeiro da Saúde', resp:'' };
+var R = { per:{ de:1, ate:new Date().getMonth() + 1 }, D:{}, carregou:{}, on:{}, opc:{ zeradas:false, atasTodas:false, dotTodas:false }, alvo:null, titulo:'Relatório Financeiro da Saúde', resp:'' };
 var SECS = [
   { k:'resumo', ic:'🩺', t:'Resumo executivo', s:'indicadores e o essencial em frases', fonte:'sld' },
+  { k:'asps', ic:'🏛️', t:'Índice constitucional da Saúde (ASPS)', s:'aplicado em saúde × mínimo de 15%', fonte:'gest' },
+  { k:'execucao', ic:'📈', t:'Execução orçamentária', s:'orçado, empenhado, liquidado e pago por programa e ação', fonte:'gest' },
   { k:'graficos', ic:'📊', t:'Gráficos', s:'onde está o dinheiro e livre × comprometido', fonte:'sld' },
+  { k:'evolucao', ic:'📉', t:'Evolução mês a mês', s:'despesa e movimento das contas por mês', fonte:'gest' },
   { k:'fontes', ic:'🧾', t:'Fontes de recurso', s:'saldo, comprometido e livre por fonte', fonte:'sld' },
   { k:'contas', ic:'🏦', t:'Contas bancárias', s:'agrupadas por banco, com subtotal', fonte:'sld', opc:[['zeradas','incluir contas zeradas']] },
   { k:'dotacoes', ic:'📑', t:'Dotações orçamentárias', s:'saldo das despesas principais', fonte:'emg', opc:[['dotTodas','todas (senão: as 25 maiores e as sem saldo)']] },
   { k:'atas', ic:'📦', t:'Atas de registro de preço', s:'itens acabando, sem saldo e atas vencendo', fonte:'sat', opc:[['atasTodas','listar todos os itens']] },
+  { k:'credores', ic:'🏷️', t:'Maiores credores', s:'os 20 que mais receberam empenhos no ano', fonte:'gest' },
+  { k:'restos', ic:'🗂️', t:'Restos a pagar', s:'empenhos de anos anteriores ainda em aberto', fonte:'gest' },
+  { k:'diariasPagas', ic:'💸', t:'Diárias pagas', s:'total no período, por mês e por servidor', fonte:'gest' },
   { k:'prestacoes', ic:'🧳', t:'Prestação de contas de diárias', s:'pendentes, vencidas e a vencer', fonte:'pc' },
   { k:'conferencia', ic:'✅', t:'Conferência CP × Tabela', s:'empenhos de diárias dos últimos dias', fonte:'conf' },
   { k:'metodologia', ic:'📐', t:'Notas e metodologia', s:'como cada número é calculado' },
@@ -14728,9 +14744,9 @@ var SECS = [
 ];
 var MODELOS = {
   completo: { t:'Completo', s:'todas as seções', on:SECS.map(function(x){ return x.k; }) },
-  secretaria: { t:'Para a Secretária', s:'visão executiva', on:['resumo','graficos','fontes','atas','prestacoes','assinatura'] },
-  compras: { t:'Compras e atas', s:'dotações e atas', on:['resumo','dotacoes','atas','metodologia'] },
-  dinheiro: { t:'Só dinheiro', s:'contas e fontes', on:['resumo','graficos','fontes','contas','metodologia'] }
+  secretaria: { t:'Para a Secretária', s:'visão executiva', on:['resumo','asps','execucao','graficos','evolucao','fontes','atas','prestacoes','assinatura'] },
+  compras: { t:'Compras e atas', s:'dotações, atas e credores', on:['resumo','dotacoes','atas','credores','metodologia'] },
+  dinheiro: { t:'Só dinheiro', s:'contas, fontes e evolução', on:['resumo','graficos','fontes','contas','evolucao','restos','metodologia'] }
 };
 // ---------------- dados ----------------
 function busca(acao){ return sgdFetch(SGD_WORKER_URL + '?action=' + acao, { method:'GET' }).then(function(r){ return r.json(); }).catch(function(){ return null; }); }
@@ -14741,7 +14757,8 @@ function carregar(){
     busca('cp-emergencia-dados').then(function(j){ R.D.emg = j && j.ok ? j : null; pronto('emg'); }),
     ((window.satDadosAtual && window.satDadosAtual()) ? Promise.resolve(window.satDadosAtual()) : busca('lc-saldo-atas-listar')).then(function(j){ R.D.sat = j && j.ok !== false && !j.vazio ? j : null; pronto('sat'); }),
     busca('pc-pendentes-listar').then(function(j){ R.D.pc = j && j.ok ? j : null; pronto('pc'); }),
-    busca('cp-relatorio-empenhos').then(function(j){ R.D.conf = j && j.ok ? j : null; pronto('conf'); })
+    busca('cp-relatorio-empenhos').then(function(j){ R.D.conf = j && j.ok ? j : null; pronto('conf'); }),
+    busca('cp-gestao-listar').then(function(j){ R.D.gest = j && j.ok && j.gestao ? j.gestao : null; pronto('gest'); })
   ];
   return Promise.all(p);
 }
@@ -14761,6 +14778,7 @@ function secResumo(){
   negs.forEach(function(x){ h += '<li><b>' + esc(x.rotulo) + '</b> (fonte ' + esc(x.chave) + ') está <b class="neg">' + brl(-x.livreCent) + '</b> a descoberto: novo empenho só com repasse ou suplementação.</li>'; });
   var folga = vinc.filter(function(x){ return x.livreCent > 0; }).sort(function(a,b){ return b.livreCent - a.livreCent; }).slice(0,3);
   if (folga.length) h += '<li>Maior folga: ' + folga.map(function(x){ return '<b>' + esc(x.rotulo) + '</b> (' + brl(x.livreCent) + ')'; }).join(', ') + '.</li>';
+  if (G()) { var aa = aspsCalc(), pp = pc(aa.liqAno, aa.recAno); h += '<li>Índice constitucional da Saúde: <b class="' + (pp >= 15 ? 'pos' : 'neg') + '">' + pp.toFixed(2).replace('.', ',') + '%</b> da receita de impostos aplicados (liquidado), ' + (pp >= 15 ? 'acima' : 'abaixo') + ' do mínimo de 15%.</li>'; }
   var sat = R.D.sat; if (sat) { var esg = sat.itens.filter(function(x){ return x.saldo <= 0; }).length, ac = sat.itens.filter(function(x){ return x.saldo > 0 && x.qtd > 0 && (x.qtd - x.saldo)/x.qtd >= .8; }).length; if (esg || ac) h += '<li>Atas de registro de preço: <b>' + ac + '</b> itens acabando e <b>' + esg + '</b> sem saldo.</li>'; }
   var pc = R.D.pc; if (pc && pc.itens) { var venc = pc.itens.filter(function(x){ return x.diasParaVencer != null && x.diasParaVencer < 0; }).length; h += '<li>Prestação de contas de diárias: <b>' + pc.itens.length + '</b> pendentes' + (venc ? ', <b class="neg">' + venc + ' com prazo vencido</b>' : '') + '.</li>'; }
   return h + '</ul>';
@@ -14848,7 +14866,98 @@ function secConferencia(){
 }
 function secMetodologia(){ return '<ul><li><b>Saldo das contas:</b> saldo contábil do CP (débito − crédito de cada conta contábil), não é extrato bancário.</li><li><b>Livre:</b> saldo das contas da fonte − liquidado a pagar − empenhado a liquidar − restos a pagar da Saúde (órgão 22). Fontes de anos anteriores (2xxx) entram junto com a do ano.</li><li><b>Dotação:</b> créditos (orçado + suplementado + créditos especiais − reduções) − empenhado − reservado − bloqueado, na despesa principal.</li><li><b>Atas:</b> quantidade do item na ata − pedidos de empenho daquela ata + anulados (mesma conta da tela do pedido do LC).</li><li><b>Fontes dos dados:</b> banco do CP e do LC, lidos automaticamente às 07:40 e às 17:45.</li></ul>'; }
 function secAssinatura(){ return '<div class="ass"><div>' + esc(R.resp || 'Responsável pelo relatório') + '</div><div>Secretária Municipal de Saúde</div></div>'; }
-var FUN = { resumo:secResumo, graficos:secGraficos, fontes:secFontes, contas:secContas, dotacoes:secDotacoes, atas:secAtas, prestacoes:secPrestacoes, conferencia:secConferencia, metodologia:secMetodologia, assinatura:secAssinatura };
+// ---------------- 06/12/2026: GESTAO (cp-gestao-listar): ASPS, execucao, evolucao, diarias pagas, credores, restos ----------------
+var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function G(){ return R.D.gest || null; }
+function perTxt(){ var p = R.per; return p.de === 1 && p.ate === 12 ? 'ano ' + (G() ? G().ano : '') : p.de === p.ate ? MESES[p.de-1] + '/' + (G() ? G().ano : '') : MESES[p.de-1] + ' a ' + MESES[p.ate-1] + '/' + (G() ? G().ano : ''); }
+function noPer(m){ m = Number(m); return m >= R.per.de && m <= R.per.ate; }
+function ateFim(m){ m = Number(m); return m <= R.per.ate; }
+function mapa(lst, k, v){ var o = {}; (lst || []).forEach(function(r){ o[r[k]] = v == null ? r : r[v]; }); return o; }
+function baseF(f){ f = Number(f); return f >= 1000 ? 1000 + (f % 1000) : f; }
+function semGest(){ return '<div class="meta">' + (R.carregou.gest ? 'Relatórios de gestão ainda não lidos do CP (o robô lê às 07:40 e 17:45).' : 'Carregando…') + '</div>'; }
+function rs(v){ return 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function mi(v){ v = Number(v||0); return Math.abs(v) >= 1e6 ? (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' mi' : Math.abs(v) >= 1e3 ? Math.round(v/1e3).toLocaleString('pt-BR') + ' mil' : v.toLocaleString('pt-BR',{maximumFractionDigits:0}); }
+function pc(a, b){ return b ? (100*a/b) : 0; }
+function svgBarras(rot, series, alt){
+  alt = alt || 190; var W = 700, H = alt, pl = 46, pb = 22, pt = 8, n = rot.length, gw = (W - pl - 8) / Math.max(1, n), bw = Math.min(16, (gw - 6) / series.length);
+  var mx = 1; series.forEach(function(s){ s.v.forEach(function(x){ mx = Math.max(mx, x || 0); }); });
+  var h = '<svg class="rpt-graf" viewBox="0 0 ' + W + ' ' + H + '" width="100%" preserveAspectRatio="xMidYMid meet" font-family="IBM Plex Sans" font-size="9">';
+  for (var g = 0; g <= 4; g++) { var y = pt + (H - pt - pb) * (1 - g/4); h += '<line x1="' + pl + '" x2="' + W + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#e6e9ee"/><text x="' + (pl - 4) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="#5b6675">' + mi(mx * g/4) + '</text>'; }
+  rot.forEach(function(r, i){
+    var x0 = pl + i * gw + (gw - bw * series.length) / 2;
+    series.forEach(function(s, j){ var v = s.v[i] || 0, bh = (H - pt - pb) * v / mx; h += '<rect class="bar" style="--d:' + (i*35 + j*60) + 'ms" x="' + (x0 + j*bw).toFixed(1) + '" y="' + (H - pb - bh).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + Math.max(0, bh).toFixed(1) + '" rx="2" fill="' + s.cor + '"><title>' + esc(s.nome + ' · ' + r + ': ' + rs(v)) + '</title></rect>'; });
+    h += '<text x="' + (pl + i*gw + gw/2).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" fill="#3b4555">' + esc(r) + '</text>';
+  });
+  h += '</svg><div class="leg" style="display:flex;gap:14px;margin-top:2px">' + series.map(function(s){ return '<div style="display:flex;gap:5px;align-items:center"><i style="background:' + s.cor + ';width:10px;height:10px;border-radius:2px;display:inline-block"></i><span>' + esc(s.nome) + '</span></div>'; }).join('') + '</div>';
+  return h;
+}
+function svgMedidor(p, meta){
+  var R0 = 80, cx = 100, cy = 92, ang = function(x){ var a = Math.PI * (1 - Math.min(1, x / 40)); return [cx + R0*Math.cos(a), cy - R0*Math.sin(a)]; };
+  var arco = function(de, ate, cor, w){ var a = ang(de), b = ang(ate); return '<path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' A' + R0 + ' ' + R0 + ' 0 0 1 ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" stroke="' + cor + '" stroke-width="' + w + '" fill="none" stroke-linecap="round"/>'; };
+  var m = ang(meta), pp = Math.min(40, p);
+  return '<svg viewBox="0 0 200 110" width="210" class="rpt-medidor">' + arco(0, 40, '#e6e9ee', 16) + '<path class="med" style="--len:' + (Math.PI*R0*pp/40).toFixed(1) + '" d="M' + ang(0)[0] + ' ' + ang(0)[1] + ' A' + R0 + ' ' + R0 + ' 0 0 1 ' + ang(pp)[0].toFixed(1) + ' ' + ang(pp)[1].toFixed(1) + '" stroke="' + (p >= meta ? '#1f9d57' : '#d64545') + '" stroke-width="16" fill="none" stroke-linecap="round"/>' +
+    '<line x1="' + m[0].toFixed(1) + '" y1="' + (m[1]-12).toFixed(1) + '" x2="' + m[0].toFixed(1) + '" y2="' + (m[1]+12).toFixed(1) + '" stroke="#1a2230" stroke-width="2"/><text x="' + m[0].toFixed(1) + '" y="' + (m[1]-15).toFixed(1) + '" text-anchor="middle" font-size="8" fill="#1a2230">mínimo ' + meta + '%</text>' +
+    '<text x="100" y="88" text-anchor="middle" font-size="24" font-weight="700" font-family="IBM Plex Mono" fill="' + (p >= meta ? '#1f7a45' : '#c23a3a') + '">' + p.toFixed(2).replace('.', ',') + '%</text><text x="100" y="104" text-anchor="middle" font-size="8.5" fill="#5b6675">aplicado em saúde (liquidado)</text></svg>';
+}
+function aspsCalc(){
+  var g = G(); var meta = mapa(g.desp, 0); var r = { rec:0, recAno:0, emp:0, liq:0, pag:0, liqAno:0, empAno:0, mes:{} };
+  (g.aspsRec || []).forEach(function(x){ var m = Number(x[0]), v = Number(x[1]||0); if (ateFim(m)) r.recAno += v; if (noPer(m)) r.rec += v; (r.mes[m] = r.mes[m] || { rec:0, liq:0, emp:0 }).rec += v; });
+  (g.exec || []).forEach(function(x){ var md = meta[x[0]]; if (!md || baseF(md[3]) !== 1500 || Number(md[4]) !== 426) return; var m = Number(x[1]), e = Number(x[5]||0), l = Number(x[6]||0), p = Number(x[7]||0);
+    if (ateFim(m)) { r.liqAno += l; r.empAno += e; } if (noPer(m)) { r.emp += e; r.liq += l; r.pag += p; } var o = (r.mes[m] = r.mes[m] || { rec:0, liq:0, emp:0 }); o.liq += l; o.emp += e; });
+  return r;
+}
+function secAsps(){
+  if (!G()) return semGest(); var a = aspsCalc(), pLiq = pc(a.liqAno, a.recAno), pEmp = pc(a.empAno, a.recAno);
+  var h = '<div class="graf" style="grid-template-columns:auto 1fr"><div>' + svgMedidor(pLiq, 15) + '</div><div><div class="kp" style="grid-template-columns:repeat(2,1fr)"><div><span>Receita base (impostos e transferências) até ' + MESES[R.per.ate-1] + '</span><b>' + rs(a.recAno) + '</b></div><div><span>Aplicado em saúde com recursos próprios (liquidado)</span><b>' + rs(a.liqAno) + '</b></div><div><span>Percentual liquidado</span><b class="' + (pLiq >= 15 ? 'pos' : 'neg') + '">' + pLiq.toFixed(2).replace('.', ',') + '%</b></div><div><span>Percentual empenhado</span><b class="' + (pEmp >= 15 ? 'pos' : 'neg') + '">' + pEmp.toFixed(2).replace('.', ',') + '%</b></div></div>' +
+    '<div class="meta">' + (pLiq >= 15 ? 'Acima do mínimo constitucional de 15% (LC 141/2012). Folga de ' + rs(a.liqAno - a.recAno*0.15) + ' sobre o mínimo.' : 'Abaixo do mínimo de 15%: faltam ' + rs(a.recAno*0.15 - a.liqAno) + ' liquidados para atingir o mínimo.') + '</div></div></div>';
+  var ms = Object.keys(a.mes).map(Number).filter(function(m){ return m >= 1 && m <= R.per.ate; }).sort(function(x,y){ return x-y; }), acR = 0, acL = 0;
+  h += '<table><tr><th>Mês</th><th class="n">Receita base</th><th class="n">Saúde (próprio, liquidado)</th><th class="n">% no mês</th><th class="n">% acumulado</th></tr>' + ms.map(function(m){ var o = a.mes[m]; acR += o.rec; acL += o.liq; return '<tr><td>' + MESES[m-1] + '</td><td class="n">' + rs(o.rec) + '</td><td class="n">' + rs(o.liq) + '</td><td class="n">' + pc(o.liq, o.rec).toFixed(1).replace('.', ',') + '%</td><td class="n ' + (pc(acL, acR) >= 15 ? 'pos' : 'neg') + '"><b>' + pc(acL, acR).toFixed(2).replace('.', ',') + '%</b></td></tr>'; }).join('') + '</table>';
+  return h + '<div class="meta">Estimativa pelo cadastro do Demonstrativo de Gastos com Saúde do CP: receita = itens de receita marcados como base (impostos e transferências constitucionais); despesa = Saúde (órgão 22) na fonte 1500 / aplicação ASPS. Não aplica as deduções do RREO (restos sem disponibilidade etc.): use o demonstrativo oficial para a prestação de contas.</div>';
+}
+function secExecucao(){
+  if (!G()) return semGest(); var g = G(), meta = mapa(g.desp, 0), ac = mapa(g.acoes, 0, 1), pr = mapa(g.progs, 0, 1);
+  var P = {}; var tot = { ini:0, atu:0, emp:0, liq:0, pag:0 };
+  (g.exec || []).forEach(function(x){ var md = meta[x[0]]; if (!md) return; var m = Number(x[1]);
+    var p = P[md[1]] || (P[md[1]] = { ini:0, atu:0, emp:0, liq:0, pag:0, ac:{} }), a = p.ac[md[2]] || (p.ac[md[2]] = { ini:0, atu:0, emp:0, liq:0, pag:0 });
+    [p, a, tot].forEach(function(o){ if (ateFim(m)) { o.ini += Number(x[2]||0); o.atu += Number(x[2]||0) + Number(x[3]||0) - Number(x[4]||0); } if (noPer(m)) { o.emp += Number(x[5]||0); o.liq += Number(x[6]||0); o.pag += Number(x[7]||0); } }); });
+  var linha = function(nome, o, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + nome + '</td><td class="n">' + rs(o.ini) + '</td><td class="n">' + rs(o.atu) + '</td><td class="n">' + rs(o.emp) + '</td><td class="n">' + rs(o.liq) + '</td><td class="n">' + rs(o.pag) + '</td><td class="n"><b>' + pc(o.emp, o.atu).toFixed(1).replace('.', ',') + '%</b></td></tr>'; };
+  var h = '<div class="kp"><div><span>Dotação atualizada</span><b>' + rs(tot.atu) + '</b></div><div><span>Empenhado (' + esc(perTxt()) + ')</span><b>' + rs(tot.emp) + '</b></div><div><span>Liquidado</span><b>' + rs(tot.liq) + '</b></div><div><span>Pago</span><b>' + rs(tot.pag) + '</b></div></div>';
+  var ks = Object.keys(P).sort(function(a,b){ return P[b].atu - P[a].atu; });
+  h += '<h3>Execução por programa (% empenhado da dotação)</h3>' + ks.map(function(k){ var o = P[k], p = Math.min(100, pc(o.emp, o.atu)); return '<div class="barra"><span>' + esc(pr[k] || 'Programa ' + k) + '</span><span class="tr"><i class="cresce" style="width:' + p.toFixed(1) + '%;background:#2f7d5d"></i></span><b style="text-align:right;font-family:IBM Plex Mono">' + p.toFixed(1).replace('.', ',') + '%</b></div>'; }).join('');
+  h += '<table><tr><th>Programa / ação</th><th class="n">Orçado inicial</th><th class="n">Atualizado</th><th class="n">Empenhado</th><th class="n">Liquidado</th><th class="n">Pago</th><th class="n">% emp.</th></tr>';
+  ks.forEach(function(k){ var o = P[k]; h += linha('<b>' + k + ' · ' + esc(pr[k] || 'Programa ' + k) + '</b>', o, 'grupo'); Object.keys(o.ac).sort(function(a,b){ return o.ac[b].atu - o.ac[a].atu; }).forEach(function(a){ var x = o.ac[a]; if (!x.atu && !x.emp) return; h += linha('<span style="padding-left:12px;display:inline-block">' + a + ' · ' + esc(ac[a] || 'Ação ' + a) + '</span>', x); }); });
+  return h + linha('Total da Saúde', tot, 'tot') + '</table><div class="meta">Créditos acumulados até ' + MESES[R.per.ate-1] + '; empenhado, liquidado e pago no período (' + esc(perTxt()) + '). Fonte: saldo das despesas do CP (órgão 22).</div>';
+}
+function secEvolucao(){
+  if (!G()) return semGest(); var g = G(), rot = [], E = [], L = [], Pg = [], ent = [], sai = [];
+  var porM = {}; (g.exec || []).forEach(function(x){ var m = Number(x[1]); var o = porM[m] || (porM[m] = { e:0, l:0, p:0 }); o.e += Number(x[5]||0); o.l += Number(x[6]||0); o.p += Number(x[7]||0); });
+  var sau = {}; ((R.D.sld && R.D.sld.contas) || []).forEach(function(c){ if (c.saude) sau[c.conta] = 1; });
+  var cm = {}; (g.contasMes || []).forEach(function(x){ if (!sau[x[0]]) return; var m = Number(x[1]); if (m < 1) return; var o = cm[m] || (cm[m] = { d:0, c:0 }); o.d += Number(x[2]||0); o.c += Number(x[3]||0); });
+  for (var m = R.per.de; m <= R.per.ate; m++) { rot.push(MESES[m-1]); var o = porM[m] || {}; E.push(o.e || 0); L.push(o.l || 0); Pg.push(o.p || 0); var c = cm[m] || {}; ent.push(c.d || 0); sai.push(c.c || 0); }
+  var h = '<h3>Despesa da Saúde por mês</h3>' + svgBarras(rot, [{ nome:'Empenhado', cor:'#2563eb', v:E }, { nome:'Liquidado', cor:'#c77d18', v:L }, { nome:'Pago', cor:'#2f7d5d', v:Pg }]);
+  if (Object.keys(sau).length) h += '<h3>Movimento das contas bancárias da Saúde</h3>' + svgBarras(rot, [{ nome:'Entradas', cor:'#1f9d57', v:ent }, { nome:'Saídas', cor:'#d64545', v:sai }], 170);
+  h += '<table><tr><th>Mês</th><th class="n">Empenhado</th><th class="n">Liquidado</th><th class="n">Pago</th>' + (Object.keys(sau).length ? '<th class="n">Entradas nas contas</th><th class="n">Saídas das contas</th>' : '') + '</tr>' + rot.map(function(r, i){ return '<tr><td>' + r + '</td><td class="n">' + rs(E[i]) + '</td><td class="n">' + rs(L[i]) + '</td><td class="n">' + rs(Pg[i]) + '</td>' + (Object.keys(sau).length ? '<td class="n pos">' + rs(ent[i]) + '</td><td class="n neg">' + rs(sai[i]) + '</td>' : '') + '</tr>'; }).join('') + '</table>';
+  return h + '<div class="meta">Entradas = débitos nas contas contábeis do banco (dinheiro que entrou); saídas = créditos (pagamentos e transferências). Valores contábeis do CP.</div>';
+}
+function secDiariasPagas(){
+  if (!G()) return semGest(); var g = G(), nm = mapa(g.nomes, 0, 1), porM = {}, porC = {}, tot = 0, n = 0;
+  (g.diarias || []).forEach(function(x){ var m = Number(x[0]); if (!noPer(m)) return; var v = Number(x[3]||0); tot += v; n += Number(x[2]||0); porM[m] = (porM[m]||0) + v; var c = porC[x[1]] || (porC[x[1]] = { v:0, n:0 }); c.v += v; c.n += Number(x[2]||0); });
+  var rot = [], vs = []; for (var m = R.per.de; m <= R.per.ate; m++) { rot.push(MESES[m-1]); vs.push(porM[m] || 0); }
+  var top = Object.keys(porC).sort(function(a,b){ return porC[b].v - porC[a].v; }).slice(0, 15);
+  return '<div class="kp"><div><span>Diárias pagas (' + esc(perTxt()) + ')</span><b>' + rs(tot) + '</b></div><div><span>Pagamentos</span><b>' + n + '</b></div><div><span>Servidores</span><b>' + Object.keys(porC).length + '</b></div><div><span>Média por pagamento</span><b>' + rs(n ? tot/n : 0) + '</b></div></div>' + svgBarras(rot, [{ nome:'Diárias pagas', cor:'#2f7d5d', v:vs }], 150) +
+    '<h3>Quem mais recebeu diárias no período</h3><table><tr><th>Servidor</th><th class="n">Pagamentos</th><th class="n">Valor</th></tr>' + top.map(function(c){ return '<tr><td>' + esc(nm[c] || 'credor ' + c) + '</td><td class="n">' + porC[c].n + '</td><td class="n">' + rs(porC[c].v) + '</td></tr>'; }).join('') + '</table>';
+}
+function secCredores(){
+  if (!G()) return semGest(); var g = G(), nm = mapa(g.nomes, 0, 1), L = (g.credores || []).slice().sort(function(a,b){ return Number(b[2]||0) - Number(a[2]||0); }), tot = L.reduce(function(a,x){ return a + Number(x[2]||0); }, 0), top = L.slice(0, 20);
+  var t20 = top.reduce(function(a,x){ return a + Number(x[2]||0); }, 0);
+  return '<div class="meta">Empenhos da Saúde no ano ' + g.ano + '. Os 20 maiores credores somam ' + rs(t20) + ' (' + pc(t20, tot).toFixed(1).replace('.', ',') + '% do total empenhado).</div><table><tr><th>#</th><th>Credor</th><th class="n">Empenhos</th><th class="n">Empenhado</th><th class="n">Liquidado</th><th class="n">Pago</th><th class="n">% do total</th></tr>' + top.map(function(x, i){ return '<tr><td class="n" style="text-align:left">' + (i+1) + '</td><td>' + esc(nm[x[0]] || 'credor ' + x[0]) + '</td><td class="n">' + x[1] + '</td><td class="n">' + rs(x[2]) + '</td><td class="n">' + rs(x[3]) + '</td><td class="n">' + rs(x[4]) + '</td><td class="n">' + pc(Number(x[2]||0), tot).toFixed(1).replace('.', ',') + '%</td></tr>'; }).join('') + '</table>';
+}
+function secRestos(){
+  if (!G()) return semGest(); var g = G(), nm = mapa(g.nomes, 0, 1), L = (g.restos || []).slice().sort(function(a,b){ return Number(b[5]||0) - Number(a[5]||0); }), tot = L.reduce(function(a,x){ return a + Number(x[5]||0); }, 0);
+  if (!L.length) return '<div class="meta">Nenhum resto a pagar de anos anteriores em aberto na Saúde.</div>';
+  return '<div class="kp"><div><span>Restos a pagar em aberto</span><b>' + rs(tot) + '</b></div><div><span>Empenhos</span><b>' + L.length + '</b></div><div><span>Processados (já liquidados)</span><b>' + rs(L.reduce(function(a,x){ return a + Number(x[6]||0); }, 0)) + '</b></div><div><span>Mais antigo</span><b>' + Math.min.apply(null, L.map(function(x){ return Number(x[0]); })) + '</b></div></div><table><tr><th>Empenho</th><th>Credor</th><th>Despesa · fonte</th><th class="n">A pagar</th><th class="n">Já liquidado</th></tr>' + L.slice(0, 40).map(function(x){ return '<tr><td class="n" style="text-align:left">' + esc(x[1]) + '/' + x[0] + '</td><td>' + esc(nm[x[2]] || 'credor ' + x[2]) + '</td><td>' + esc(x[3]) + ' · ' + esc(x[4]) + '</td><td class="n">' + rs(x[5]) + '</td><td class="n">' + rs(x[6]) + '</td></tr>'; }).join('') + '</table>';
+}
+var FUN = { asps:secAsps, execucao:secExecucao, evolucao:secEvolucao, diariasPagas:secDiariasPagas, credores:secCredores, restos:secRestos, resumo:secResumo, graficos:secGraficos, fontes:secFontes, contas:secContas, dotacoes:secDotacoes, atas:secAtas, prestacoes:secPrestacoes, conferencia:secConferencia, metodologia:secMetodologia, assinatura:secAssinatura };
 // assunto especifico (fonte/conta/banco/despesa do relatorio rapido + ATA)
 function secAlvo(){
   var a = R.alvo; if (!a) return '';
@@ -14869,7 +14978,7 @@ function conteudo(k){ if (k === 'alvo') return R.alvo ? h2('alvo', R.alvo.rot) +
 function desenhar(k){ var b = document.querySelector('#rptFolha .rpt-blo[data-k="' + k + '"]'); if (!b) return; numerar(); b.innerHTML = conteudo(k); }
 function cabecalho(){
   return '<div class="cab"><div class="selo">FMS</div><div class="org"><b>PREFEITURA MUNICIPAL DE TUPANCIRETÃ</b><span>Estado do Rio Grande do Sul · Secretaria Municipal de Saúde · Fundo Municipal de Saúde</span></div><div class="emi">Emissão: ' + quando(Date.now()) + '<br>Saldos do CP: <span id="rptEmSld">' + quando(R.D.sld && R.D.sld.em) + '</span></div></div>' +
-    '<div class="tit"><h1 id="rptTitH1">' + esc(R.titulo) + '</h1><div>Exercício ' + new Date().getFullYear() + ' · gerado pelo SGD a partir dos bancos do CP e do LC</div></div>';
+    '<div class="tit"><h1 id="rptTitH1">' + esc(R.titulo) + '</h1><div>Exercício ' + new Date().getFullYear() + ' · período: <span id="rptPerTx">' + esc(perTxt()) + '</span> · gerado pelo SGD a partir dos bancos do CP e do LC</div></div>';
 }
 function montarFolha(){
   numerar();
@@ -14897,7 +15006,7 @@ function mostrar(k, on){
 }
 function status(){
   var n = SECS.filter(function(s){ return R.on[s.k]; }).length + (R.alvo ? 1 : 0);
-  var falta = ['sld','emg','sat','pc','conf'].filter(function(f){ return !R.carregou[f]; }).length;
+  var falta = ['sld','emg','sat','pc','conf','gest'].filter(function(f){ return !R.carregou[f]; }).length;
   var el = document.getElementById('rptStatus'); if (el) el.innerHTML = '<b>' + n + '</b>&nbsp;seção(ões) no relatório' + (falta ? ' · carregando ' + falta + ' fonte(s) de dados…' : ' · dados prontos');
 }
 // ---------------- tela ----------------
@@ -14910,6 +15019,8 @@ function montarTela(){
     '<div class="rpt-rot">Título</div><input type="text" id="rptTit" value="' + esc(R.titulo) + '">' +
     '<div class="rpt-rot">Responsável (assinatura)</div><input type="text" id="rptResp" placeholder="Nome e cargo" value="' + esc(R.resp) + '">' +
     '<div class="rpt-rot">Modelos</div><div class="rpt-modelos">' + Object.keys(MODELOS).map(function(m){ return '<button type="button" data-mod="' + m + '"><b>' + MODELOS[m].t + '</b><span>' + MODELOS[m].s + '</span></button>'; }).join('') + '</div>' +
+    '<div class="rpt-rot">Período</div><div class="rpt-per"><select id="rptDe">' + MESES.map(function(m, i){ return '<option value="' + (i+1) + '"' + (R.per.de === i+1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><span>até</span><select id="rptAte">' + MESES.map(function(m, i){ return '<option value="' + (i+1) + '"' + (R.per.ate === i+1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
+    '<div class="rpt-sug" style="margin-top:6px"><button type="button" data-per="ano">Ano até hoje</button><button type="button" data-per="tri">Trimestre</button><button type="button" data-per="mes">Mês atual</button><button type="button" data-per="ant">Mês anterior</button></div>' +
     '<div class="rpt-rot">Assunto específico (opcional)</div><input type="search" id="rptQ" placeholder="Fonte, conta, banco, despesa, ata, produto…" autocomplete="off"><div class="rpt-sug" id="rptSug"></div><div id="rptAlvoBox"></div>' +
     '<div class="rpt-rot">Seções</div>' + secs + '</div>' +
     '<div class="rpt-rodape"><button type="button" class="forte" id="rptImp">🖨️ Imprimir / salvar PDF</button><button type="button" id="rptFechar">Fechar</button></div></aside>' +
@@ -14921,13 +15032,20 @@ function montarTela(){
     var opc = ev.target.closest('[data-opc]'); if (opc) { var o = opc.dataset.opc; R.opc[o] = !R.opc[o]; opc.setAttribute('aria-checked', R.opc[o]); pulo(opc); if (R.on[opc.dataset.of]) recruzar(opc.dataset.of); return; }
     var sec = ev.target.closest('[data-sec]'); if (sec) { var k = sec.dataset.sec; R.on[k] = !R.on[k]; var b = sec.querySelector('[data-sw]'); b.setAttribute('aria-checked', R.on[k]); pulo(b); marcaModelo(null); mostrar(k, R.on[k]); return; }
     var mod = ev.target.closest('[data-mod]'); if (mod) return aplicarModelo(mod.dataset.mod);
+    var pe = ev.target.closest('[data-per]'); if (pe) { var hj = new Date().getMonth() + 1, t = pe.dataset.per; if (t === 'ano') R.per = { de:1, ate:hj }; else if (t === 'mes') R.per = { de:hj, ate:hj }; else if (t === 'ant') R.per = { de:Math.max(1, hj-1), ate:Math.max(1, hj-1) }; else { var q0 = Math.floor((hj-1)/3)*3 + 1; R.per = { de:q0, ate:hj }; } trocaPeriodo(); return; }
     var sg = ev.target.closest('[data-sg]'); if (sg) { var a = R.sug[Number(sg.dataset.sg)]; R.alvo = a; document.getElementById('rptSug').innerHTML = ''; document.getElementById('rptQ').value = ''; alvoBox(); mostrar('alvo', true); desenhar('alvo'); return; }
     if (ev.target.closest('#rptAlvoX')) { R.alvo = null; alvoBox(); mostrar('alvo', false); }
   });
+  ['rptDe','rptAte'].forEach(function(id){ f.querySelector('#' + id).addEventListener('change', function(){ var de = Number(f.querySelector('#rptDe').value), ate = Number(f.querySelector('#rptAte').value); R.per = { de:Math.min(de, ate), ate:Math.max(de, ate) }; trocaPeriodo(); }); });
   f.querySelector('#rptTit').addEventListener('input', function(e){ R.titulo = e.target.value || 'Relatório'; var h = document.getElementById('rptTitH1'); if (h) h.textContent = R.titulo; });
   f.querySelector('#rptResp').addEventListener('input', function(e){ R.resp = e.target.value; if (R.on.assinatura) desenhar('assinatura'); });
   var tq = null; f.querySelector('#rptQ').addEventListener('input', function(e){ clearTimeout(tq); var v = e.target.value; tq = setTimeout(function(){ sugerir(v); }, 160); });
   document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && f.classList.contains('on')) fechar(); });
+}
+function trocaPeriodo(){
+  var d = document.getElementById('rptDe'), a = document.getElementById('rptAte'); if (d) d.value = R.per.de; if (a) a.value = R.per.ate;
+  var t = document.getElementById('rptPerTx'); if (t) t.textContent = perTxt();
+  SECS.forEach(function(s){ if (s.fonte === 'gest' && R.on[s.k]) recruzar(s.k); }); if (R.on.resumo) recruzar('resumo');
 }
 function pulo(b){ b.classList.remove('pulo'); void b.offsetWidth; b.classList.add('pulo'); }
 function recruzar(k){ var b = document.querySelector('#rptFolha .rpt-blo[data-k="' + k + '"]'); if (!b) return; if (reduz || !b.animate) { desenhar(k); return; }
@@ -14957,6 +15075,8 @@ window.srlAbrir = function(){
 function imprimir(){
   var folha = document.querySelector('#rptFolha .rdoc'); if (!folha) return;
   var clone = folha.cloneNode(true); clone.querySelectorAll('.rpt-blo.some').forEach(function(e){ e.remove(); }); clone.querySelectorAll('.rpt-esq').forEach(function(e){ e.remove(); });
+  // cabecalho da tabela repete em cada pagina: a 1a linha (th) vira <thead>
+  clone.querySelectorAll('table').forEach(function(t){ var tb = t.tBodies[0], tr = tb && tb.rows[0]; if (tr && tr.querySelector('th') && !t.tHead) { var th = t.createTHead(); th.appendChild(tr); } });
   var srlCss = ''; document.querySelectorAll('style').forEach(function(s){ var m = s.textContent.match(/\.srl-doc[^{]*\{[^}]*\}/g); if (m) srlCss += m.join('\n'); });
   var fr = document.getElementById('rptMoldura'); if (fr) fr.remove();
   fr = document.createElement('iframe'); fr.id = 'rptMoldura'; fr.setAttribute('aria-hidden', 'true'); fr.title = 'impressão';
@@ -14965,7 +15085,7 @@ function imprimir(){
   document.body.appendChild(fr);
   var w = fr.contentWindow;
   w.document.open();
-  w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + esc(R.titulo) + '</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>@page{size:A4;margin:12mm 12mm 14mm}html,body{background:#fff;margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+  w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + esc(R.titulo) + '</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>@page{size:A4;margin:14mm 12mm 16mm;@bottom-right{content:"Página " counter(page) " de " counter(pages);font:9px Arial;color:#5b6675}@bottom-left{content:"Prefeitura Municipal de Tupanciretã · Secretaria Municipal de Saúde · SGD";font:9px Arial;color:#97a1b0}}html,body{background:#fff;margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     DOC_CSS + '\n.rdoc .kp{grid-template-columns:repeat(4,1fr)}.rdoc .srl-doc,.rdoc .srl-doc *{animation:none!important}.rdoc .kp b.neg,.rdoc b.neg{color:#c23a3a}' + '</style></head><body>' + clone.outerHTML + '</body></html>');
   w.document.close();
   var foi = false, vai = function(){ if (foi) return; foi = true; try { w.focus(); w.print(); } catch (e) { alert('Não consegui abrir a impressão: ' + e.message); } };
