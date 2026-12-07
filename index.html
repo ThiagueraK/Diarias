@@ -2658,6 +2658,9 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 .emg-btn.ok{ background:var(--success); color:#fff; border-color:var(--success); }
 .emg-txt{ display:none; margin-top:8px; white-space:pre-wrap; font-family:var(--mono,monospace); font-size:12px; background:var(--surface2); border-radius:9px; padding:10px 12px; line-height:1.5; }
 .emg-txt.aberto{ display:block; animation: sldEntra 220ms ease forwards; }
+.emg-aviso{ margin:4px 18px 6px; padding:9px 12px; border-radius:10px; font-size:12.5px; line-height:1.45; background: color-mix(in srgb, var(--warning,#c77d18) 13%, var(--card)); border:1px solid color-mix(in srgb, var(--warning,#c77d18) 40%, var(--border)); animation: sldEntra 300ms ease forwards; }
+.emg-aviso:empty{ display:none; }
+.emg-aviso div + div{ margin-top:4px; }
 .emg-rodape{ font-size:11.5px; color:var(--text-dim); padding:0 18px 14px; line-height:1.5; }
 .emg-card.emg-entra{ opacity:0; transform:translateY(8px); animation: sldEntra 360ms cubic-bezier(.05,.7,.1,1) forwards; animation-delay: calc(min(var(--i),6) * 50ms); }
 @media (prefers-reduced-motion: reduce){ .emg-ic{ animation:none; } .emg-card.emg-entra{ animation:none; opacity:1; transform:none; } }
@@ -3535,6 +3538,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       <!-- 06/12/2026: MODO EMERGENCIA - o que vai empenhar? -> despesa, saldo da dotacao, dinheiro na fonte e texto pronto -->
       <div class="emg" id="emg">
         <div class="emg-cab"><span class="emg-ic">🚑</span><div><b>Modo emergência: o que vai empenhar?</b><span>Mostra a despesa que o Cassiano usaria (pelos despachos dele de 2026), o saldo dela no CP e o texto pronto.</span></div></div>
+        <div class="emg-aviso" id="emgAviso"></div>
         <div class="emg-form">
           <input class="emg-q" id="emgQ" type="search" placeholder="Ex.: pneu, medicamento, oxigênio, locação de van, consórcio, gasolina…" autocomplete="off">
           <input class="emg-v" id="emgV" type="text" inputmode="decimal" placeholder="Valor R$ (opcional)" autocomplete="off">
@@ -14008,7 +14012,7 @@ function carregar(){
   sgdFetch(SGD_WORKER_URL + '?action=cp-emergencia-dados', { method:'GET' }).then(function(r){ return r.json(); }).then(function(res){
     EMG.carregando = false;
     if (!res || !res.ok) { document.getElementById('emgRes').innerHTML = '<div class="emg-dica">Não consegui ler os dados agora (' + esc(res && res.error || 'erro') + ').</div>'; return; }
-    EMG.dados = res; montarCats(); rodape(); buscar();
+    EMG.dados = res; montarCats(); rodape(); avisos(); buscar();
   }).catch(function(){ EMG.carregando = false; document.getElementById('emgRes').innerHTML = '<div class="emg-dica">Falha de rede ao ler os dados do modo emergência.</div>'; });
 }
 function montarCats(){
@@ -14018,9 +14022,19 @@ function montarCats(){
 }
 function rodape(){
   var d = EMG.dados, t = [];
-  t.push('Base: ' + (d.padroes||[]).length + ' despachos de dotação do Cassiano em 2026');
+  t.push('Base: ' + (d.padroes||[]).length + ' despachos de dotação do Cassiano' + (d.padroesEm ? ' (último aprendido em ' + new Date(d.padroesEm).toLocaleDateString('pt-BR') + ')' : ''));
   t.push(d.despesasEm ? 'saldo das despesas lido do CP em ' + new Date(d.despesasEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : 'saldo das despesas ainda não lido do CP (o robô lê às 07:40 e 17:10)');
   document.getElementById('emgRodape').innerHTML = esc(t.join(' · ')) + '. É uma sugestão a partir do histórico: confira a despesa antes de empenhar.';
+}
+function ha(ms){ var h = (Date.now() - ms) / 36e5; return h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' dias'; }
+function avisos(){
+  var d = EMG.dados, a = [];
+  if (d.anoVazio && d.despesasAno && d.anoVazio > d.despesasAno) a.push('⏳ As despesas de ' + d.anoVazio + ' ainda não foram cadastradas no CP (costumam surgir no fim de janeiro). Os saldos abaixo são do fim de ' + d.despesasAno + ', só como referência: confira no CP antes de empenhar.');
+  else if (!d.despesasEm) a.push('⚠️ O saldo das despesas ainda não foi lido do CP. O robô lê às 07:40 e às 17:10.');
+  else if (Date.now() - d.despesasEm > 36 * 36e5) a.push('⚠️ Os saldos foram lidos do CP há ' + ha(d.despesasEm) + '. A leitura das 07:40/17:10 pode não ter rodado: confira o saldo no CP antes de empenhar.');
+  var pv = d.padroesVerificadoEm || d.padroesEm;
+  if (pv && Date.now() - pv > 10 * 864e5) a.push('⚠️ O aprendizado com os despachos do Cassiano não roda há ' + ha(pv) + ' (ele aprende quando a caixa de empenhos é lida e no reestudo de domingo).');
+  document.getElementById('emgAviso').innerHTML = a.map(function(x){ return '<div>' + esc(x) + '</div>'; }).join('');
 }
 function livreFonte(cad){
   var sd = window.sldDadosAtual && window.sldDadosAtual();
@@ -14033,7 +14047,7 @@ function buscar(){
   if (!EMG.dados) return;
   var tk = tokens(EMG.q);
   if (!tk.length && !EMG.cat) { box.innerHTML = '<div class="emg-dica">Digite o que vai comprar ou contratar, ou escolha um tipo acima.</div>'; return; }
-  var agg = {}, desp = EMG.dados.despesas || {};
+  var agg = {}, desp = EMG.dados.despesas || {}, equiv = EMG.dados.equivalentes || {}, temCad = Object.keys(desp).length > 0;
   (EMG.dados.padroes || []).forEach(function(r){
     var sc = 0;
     if (EMG.cat && r.c !== EMG.cat) return;
@@ -14043,8 +14057,12 @@ function buscar(){
       if (!hit || hit / tk.length < (tk.length >= 3 ? 0.6 : 0.5)) return;
       sc = hit / tk.length;
     } else sc = 1;
-    (r.d || []).forEach(function(d, i){
-      var g = agg[d] || (agg[d] = { d:d, sc:0, n:0, ult:'', reg:null, ex:[] });
+    (r.d || []).forEach(function(d0, i){
+      // virada do ano: codigo antigo -> despesa equivalente do ano novo; codigo sem cadastro (ano velho) fica de fora
+      var d = desp[d0] ? d0 : (equiv[d0] ? String(equiv[d0]) : (temCad ? null : d0));
+      if (!d) return;
+      var g = agg[d] || (agg[d] = { d:d, sc:0, n:0, ult:'', reg:null, ex:[], antigos:{} });
+      if (d !== d0) g.antigos[d0] = 1;
       g.sc += sc * (i ? 0.5 : 1); g.n++;
       if (r.dt > g.ult) { g.ult = r.dt; g.reg = r; }
       if (g.ex.length < 40) g.ex.push(r);
@@ -14097,6 +14115,8 @@ function cartao(g, i){
   if (lf) h += '<div class="emg-num" title="' + esc(lf.rotulo) + ': saldo nas contas menos tudo o que já foi empenhado"><span>Dinheiro livre na fonte ' + esc(lf.chave) + '</span><b class="' + (lf.livreCent >= (v||1) ? 'pos' : 'neg') + '">' + brl(lf.livreCent) + '</b></div>';
   h += '</div>';
   if (lf && v && lf.livreCent < v) h += '<div class="emg-uso" style="color:var(--danger)">' + (lf.proprio ? '🏛️ Recurso próprio (ASPS): o FMS depende de repasse da Prefeitura para pagar.' : '⚠️ O dinheiro livre nesta fonte não cobre o valor: só com o próximo repasse.') + '</div>';
+  var ant = Object.keys(g.antigos || {});
+  if (ant.length) h += '<div class="emg-uso">🔁 No ano passado o Cassiano usava a despesa <em>' + esc(ant.join(', ')) + '</em>; esta é a equivalente de agora (mesma natureza, fonte e detalhamento).</div>';
   h += '<div class="emg-uso">O Cassiano usou esta despesa <em>' + g.n + 'x</em> para coisas parecidas · última em <em>' + dataBr(g.ult) + '</em> (proc. ' + esc(r.p || '') + ')</div>';
   h += '<div class="emg-ex">' + g.ex.slice().sort(function(a,b){ return a.dt < b.dt ? 1 : -1; }).slice(0, 3).map(function(x){ return '<div title="' + esc(x.o) + '">' + dataBr(x.dt).slice(0,5) + ' · ' + esc(x.p) + ' · ' + esc(x.fo || x.o) + (x.v ? ' · R$ ' + esc(x.v) : '') + '</div>'; }).join('') + '</div>';
   h += '<div class="emg-acoes"><button type="button" class="emg-btn forte" data-a="desp">📋 Despacho de dotação</button>';
