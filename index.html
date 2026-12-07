@@ -2939,7 +2939,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.32.0</span>
+    <span class="header-version">v1.32.1</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -6625,8 +6625,8 @@ function aplicarSituacaoNosCards() {
     if (!s) { el.textContent = '…'; el.removeAttribute('data-s'); return; }
     el.dataset.s = s.situacao;
     // 16/10/2026: 'a empenhar' diz se vai no próximo lote ou por que fica fora (motivoFila do Worker)
-    el.textContent = (SIT_ROTULO[s.situacao] || s.situacao) + (s.situacao === 'a-empenhar' ? (s.prontoLote ? ' · pronto p/ lote' : (s.motivoFila ? ' · fora do lote' : '')) : '');
-    el.title = s.motivo || s.motivoFila || '';
+    el.textContent = (SIT_ROTULO[s.situacao] || s.situacao) + (s.situacao === 'a-empenhar' ? (s.prontoLote ? ' · pronto p/ lote' : (s.motivoFila ? ' · fora do lote' : '')) : '') + (s.avisoFila ? ' · ⚠️' : '');
+    el.title = [s.motivo || s.motivoFila || '', s.avisoFila || ''].filter(Boolean).join(' | ');
   });
   document.querySelectorAll('.proc-motivo-bloq[data-hash-motivo]').forEach(function(el) {
     var s = mapa[el.dataset.hashMotivo];
@@ -6635,7 +6635,9 @@ function aplicarSituacaoNosCards() {
       el.textContent = '⛔ Bloqueado: ' + s.motivo; el.hidden = false;
       if (/desdobramento/.test(s.motivo)) { var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'proc-btn-liberar-desd'; lb.dataset.hash = el.dataset.hashMotivo; lb.textContent = '🔓 Liberar com justificativa'; lb.style.cssText = 'margin-left:8px;padding:3px 10px;border-radius:8px;border:1px solid #dc2626;background:transparent;color:#dc2626;font-weight:700;font-size:11px;cursor:pointer;'; el.appendChild(lb); }
     }
-    else if (s && (s.situacao === 'a-empenhar' || s.situacao === 'fora-do-script') && s.motivoFila) { el.textContent = '⏸ ' + (s.situacao === 'fora-do-script' ? '' : 'Fora do lote: ') + s.motivoFila; el.hidden = false; }
+    else if (s && (s.situacao === 'a-empenhar' || s.situacao === 'fora-do-script') && s.motivoFila) { el.textContent = '⏸ ' + (s.situacao === 'fora-do-script' ? '' : 'Fora do lote: ') + s.motivoFila + (s.avisoFila ? ' · ⚠️ ' + s.avisoFila : ''); el.hidden = false; }
+    // 07/12/2026: aviso sem tirar do lote (prestação de contas vencida no CP, despesa 3049 quando a 10331 acabou)
+    else if (s && s.situacao === 'a-empenhar' && s.avisoFila) { el.textContent = '⚠️ ' + s.avisoFila; el.hidden = false; }
     else el.hidden = true;
   });
   procAplicarFiltro();
@@ -8151,7 +8153,7 @@ function atualizarResumoSituacaoCaixa() {
     var visiveis = res.itens.filter(function(p){ return !empenhoJaLancado(p.hash); });
     if (!visiveis.some(function(p){ return p.situacao; })) return;
     window._situacaoCaixa = {};
-    res.itens.forEach(function(p){ if (p.hash) window._situacaoCaixa[p.hash] = { situacao: p.situacao, motivo: p.motivoBloqueio || '', motivoFila: p.motivoFila || '', prontoLote: p.prontoLote === true }; });
+    res.itens.forEach(function(p){ if (p.hash) window._situacaoCaixa[p.hash] = { situacao: p.situacao, motivo: p.motivoBloqueio || '', motivoFila: p.motivoFila || '', avisoFila: p.avisoFila || '', prontoLote: p.prontoLote === true }; });
     aplicarSituacaoNosCards();
   })
   .catch(function(){});
