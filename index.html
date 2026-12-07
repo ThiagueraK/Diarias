@@ -1504,6 +1504,12 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
   .container:has(#panel-processos.active){max-width:min(1500px,100%);}
   .container:has(#panel-equipe.active){max-width:min(1760px,100%);}
   .container:has(#panel-empenhos.active){max-width:min(1760px,100%);}
+  /* 06/12/2026 (Thiago: "da aba Empenhos Saude para a direita ficam bugadas e nao estao tela inteira"): todas as abas em tela cheia */
+  .container:has(#panel-usuarios.active),.container:has(#panel-acomp-cp.active),.container:has(#panel-solicitacoes.active),
+  .container:has(#panel-pc.active),.container:has(#panel-saldos.active),.container:has(#panel-gerador.active){max-width:min(1760px,100%);}
+  /* barra de abas: cada aba do tamanho do nome, numa linha so (antes: largura igual e "Tabela de Controle" em 3 linhas); tela estreita rola */
+  .tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;}
+  .tab-btn{flex:1 1 auto;white-space:nowrap;padding:9px 10px;gap:6px;font-size:13.5px;}
   .eqx .x-pr{display:grid; grid-template-columns:minmax(0,1fr) minmax(310px,380px); gap:12px; align-items:start; margin-bottom:16px;}
   .eqx #eq-bots[hidden]{display:none !important;}
   .eqx .x-pr.sem-cena{display:block;}
@@ -2626,7 +2632,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 .emg-cab b{ display:block; font-size:15px; } .emg-cab span{ font-size:12px; color:var(--text-muted); }
 .emg-form{ display:flex; gap:8px; flex-wrap:wrap; padding:8px 18px 4px; }
 .emg-form input{ margin:0; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface,var(--card)); color:var(--text); font-size:14px; }
-.emg-q{ flex:1; min-width:240px; width:auto; } .emg-v{ width:150px; flex:none; font-family:var(--mono,monospace); }
+.emg-q{ flex:1; min-width:240px; width:auto; } .emg-v{ width:180px; flex:none; font-family:var(--mono,monospace); }
 .emg-form input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .emg-cats{ display:flex; gap:6px; flex-wrap:wrap; padding:6px 18px 12px; }
 .emg-cat{ border:1px solid var(--border); background:var(--surface2); color:var(--text-muted); border-radius:999px; padding:4px 10px; font-size:12px; cursor:pointer; transition: all 140ms; }
@@ -3918,8 +3924,8 @@ function formatarHora(s){ return s||''; }
 // ═══════════════════════════════════════════════════════
 // ABAS
 // ═══════════════════════════════════════════════════════
-var allPanels = ['panel-equipe','panel-gerador','panel-tabela','panel-relatorio','panel-processos','panel-empenhos','panel-acomp-cp','panel-solicitacoes','panel-pc','panel-saldos'];
-var allTabs = ['tabEquipe','tabGerador','tabTabela','tabRelatorio','tabProcessos','tabEmpenhos','tabAcompCP','tabSolicitacoes','tabPC','tabSaldos'];
+var allPanels = ['panel-equipe','panel-gerador','panel-tabela','panel-relatorio','panel-processos','panel-empenhos','panel-usuarios','panel-acomp-cp','panel-solicitacoes','panel-pc','panel-saldos'];
+var allTabs = ['tabEquipe','tabGerador','tabTabela','tabRelatorio','tabProcessos','tabEmpenhos','tabUsuarios','tabAcompCP','tabSolicitacoes','tabPC','tabSaldos'];
 function switchTab(panelId, tabId) {
   allPanels.forEach(function(p){ document.getElementById(p).classList.remove('active'); });
   allTabs.forEach(function(t){ document.getElementById(t).classList.remove('active'); });
