@@ -2751,6 +2751,93 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 .srl-doc ul{ margin:4px 0; padding-left:18px; } .srl-doc li{ margin:3px 0; }
 .srl-doc .nota{ font-size:11px; color:var(--text-muted); margin-top:16px; border-top:1px dashed var(--border); padding-top:8px; }
 @media (prefers-reduced-motion: reduce){ .sgf-anel circle.seg, .sgf-trilho i{ transition:none; } .srl-caixa, .srl-fundo{ transition:none; } }
+/* 06/12/2026: SALDO DAS ATAS DO LC (aba Saldos) - prefixo sat- */
+.sat{ background:var(--card); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow-sm); margin-bottom:14px; overflow:hidden; }
+.sat-cab{ display:flex; gap:12px; align-items:center; padding:14px 18px; cursor:pointer; user-select:none; }
+.sat-cab .ic{ font-size:24px; } .sat-cab b{ display:block; font-size:15px; } .sat-cab span{ font-size:12px; color:var(--text-muted); }
+.sat-cab .seta{ margin-left:auto; transition: transform 200ms cubic-bezier(.2,0,0,1); color:var(--text-muted); }
+.sat.aberto .sat-cab .seta{ transform:rotate(90deg); }
+.sat-corpo{ display:none; padding:0 18px 16px; }
+.sat.aberto .sat-corpo{ display:block; }
+.sat-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; margin-bottom:10px; }
+.sat-kpi{ border:1px solid var(--border); border-radius:10px; padding:8px 12px; cursor:pointer; transition: border-color 100ms, transform 160ms; }
+.sat-kpi:hover{ border-color:var(--accent); transform:translateY(-1px); }
+.sat-kpi.ativo{ border-color:var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.sat-kpi span{ display:block; font-size:11px; color:var(--text-muted); } .sat-kpi b{ font-family:var(--mono); font-size:18px; font-variant-numeric:tabular-nums; }
+.sat-kpi.alerta b{ color:var(--danger); } .sat-kpi.aviso b{ color:var(--warning,#c77d18); }
+.sat-busca{ width:100%; margin:0 0 10px; padding:9px 12px; border:1px solid var(--border); border-radius:10px; font-size:13.5px; background:var(--surface,var(--card)); color:var(--text); }
+.sat-busca:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.sat-ata{ border:1px solid var(--border); border-radius:12px; margin-bottom:8px; overflow:hidden; }
+.sat-ata-cab{ display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:9px 12px; background:var(--surface2); cursor:pointer; }
+.sat-ata-cab .n{ font-family:var(--mono); font-weight:600; font-size:13px; }
+.sat-ata-cab .f{ font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sat-ata-cab .f small{ color:var(--text-muted); }
+.sat-vig{ font-size:11.5px; border-radius:999px; padding:2px 9px; white-space:nowrap; background:var(--card); border:1px solid var(--border); }
+.sat-vig.perto{ color:var(--warning,#c77d18); border-color: color-mix(in srgb, var(--warning,#c77d18) 40%, var(--border)); }
+.sat-itens{ display:none; } .sat-ata.aberto .sat-itens{ display:block; }
+.sat-item{ display:grid; grid-template-columns:54px minmax(160px,1.6fr) minmax(160px,1fr) minmax(110px,auto) minmax(100px,auto); gap:10px; align-items:center; padding:7px 12px; border-top:1px solid var(--border); font-size:12.5px; }
+.sat-item .it{ font-family:var(--mono); color:var(--text-muted); font-size:11.5px; }
+.sat-item .ds{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sat-item .sd{ text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:600; }
+.sat-item .sd small{ display:block; font-weight:400; color:var(--text-muted); font-size:11px; }
+.sat-item .sd.zero{ color:var(--danger); } .sat-item .sd.pouco{ color:var(--warning,#c77d18); }
+.sat-trilho{ position:relative; height:8px; border-radius:4px; background: color-mix(in srgb, var(--success) 22%, var(--surface2)); overflow:hidden; }
+.sat-trilho i{ position:absolute; left:0; right:0; top:0; bottom:0; background:var(--warning,#c77d18); transform-origin:left; transform:scaleX(0); transition: transform 800ms cubic-bezier(.05,.7,.1,1); }
+.sat-trilho.cheio i{ background:var(--danger); }
+.sat-trilho + small{ display:block; font-size:10.5px; color:var(--text-muted); margin-top:2px; }
+.sat-mais{ text-align:center; padding:8px; font-size:12px; color:var(--text-muted); }
+.sat-mais button{ border:1px solid var(--border); background:var(--surface2); border-radius:999px; padding:5px 12px; cursor:pointer; font-size:12px; }
+@media (max-width:760px){ .sat-item{ grid-template-columns:44px 1fr auto; } .sat-item .barra, .sat-item .vu{ display:none; } }
+@media (prefers-reduced-motion: reduce){ .sat-trilho i{ transition:none; } }
+/* 06/12/2026: CENTRAL DE RELATORIOS (aba Saldos) - prefixo rpt-. Folha no padrao formal dos relatorios do CP. */
+.rpt-fundo{ position:fixed; inset:0; z-index:9991; background:rgba(15,23,36,.55); display:none; opacity:0; transition: opacity 220ms cubic-bezier(.2,0,0,1); }
+.rpt-fundo.on{ opacity:1; }
+.rpt-tela{ position:absolute; inset:2.5vh 2vw; background:var(--bg); border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.35); display:grid; grid-template-columns:340px 1fr; overflow:hidden; transform:translateY(14px) scale(.985); opacity:0; transition: transform 320ms cubic-bezier(.05,.7,.1,1) 40ms, opacity 320ms 40ms; }
+.rpt-fundo.on .rpt-tela{ transform:none; opacity:1; }
+@media (max-width:900px){ .rpt-tela{ grid-template-columns:1fr; inset:0; border-radius:0; } .rpt-lado{ max-height:44vh; } }
+.rpt-lado{ background:var(--card); border-right:1px solid var(--border); display:flex; flex-direction:column; min-height:0; }
+.rpt-lado-cab{ padding:16px 18px 10px; border-bottom:1px solid var(--border); }
+.rpt-lado-cab b{ font-size:16px; display:block; } .rpt-lado-cab span{ font-size:12px; color:var(--text-muted); }
+.rpt-rol{ overflow:auto; padding:12px 18px 18px; flex:1; }
+.rpt-rot{ font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.4px; margin:14px 0 6px; }
+.rpt-rol input[type=text], .rpt-rol input[type=search]{ width:100%; margin:0; padding:9px 11px; border:1px solid var(--border); border-radius:9px; font-size:13.5px; background:var(--surface,var(--card)); color:var(--text); }
+.rpt-rol input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.rpt-modelos{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.rpt-modelos button{ border:1px solid var(--border); background:var(--surface2); border-radius:10px; padding:8px 8px; font-size:12px; text-align:left; cursor:pointer; transition: border-color 100ms, transform 160ms cubic-bezier(.2,0,0,1), background 160ms; }
+.rpt-modelos button:hover{ border-color:var(--accent); transform:translateY(-1px); }
+.rpt-modelos button:active{ transform:scale(.97); }
+.rpt-modelos button.ativo{ border-color:var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--card)); }
+.rpt-modelos b{ display:block; font-size:12.5px; } .rpt-modelos span{ color:var(--text-muted); font-size:11px; }
+.rpt-sec{ display:flex; align-items:center; gap:10px; padding:7px 6px; border-radius:9px; cursor:pointer; transition: background 100ms; }
+.rpt-sec:hover{ background:var(--surface2); }
+.rpt-sec .ic{ width:22px; text-align:center; } .rpt-sec .tx{ flex:1; font-size:13px; } .rpt-sec .tx small{ display:block; color:var(--text-muted); font-size:11px; }
+.rpt-sw{ position:relative; width:38px; height:22px; border-radius:999px; border:none; background:var(--border-strong,#d4dae3); flex:none; cursor:pointer; transition: background 200ms cubic-bezier(.2,0,0,1); padding:0; }
+.rpt-sw::after{ content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition: transform 220ms cubic-bezier(.175,.885,.32,1.275); }
+.rpt-sw[aria-checked="true"]{ background:var(--accent); }
+.rpt-sw[aria-checked="true"]::after{ transform:translateX(16px); }
+.rpt-sw.pulo::after{ animation: rptPulo 260ms cubic-bezier(.175,.885,.32,1.275); }
+@keyframes rptPulo{ 40%{ width:20px; } }
+.rpt-sw:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.rpt-opc.off{ display:none; }
+.rpt-opc{ display:flex; align-items:center; gap:8px; font-size:12.5px; padding:4px 6px 4px 38px; color:var(--text-muted); }
+.rpt-opc .rpt-sw{ width:30px; height:18px; } .rpt-opc .rpt-sw::after{ width:12px; height:12px; } .rpt-opc .rpt-sw[aria-checked="true"]::after{ transform:translateX(12px); }
+.rpt-sug{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.rpt-sug button{ border:1px solid var(--border); background:var(--surface2); border-radius:999px; padding:4px 10px; font-size:11.5px; cursor:pointer; }
+.rpt-sug button:hover{ border-color:var(--accent); }
+.rpt-alvo{ display:flex; align-items:center; gap:8px; margin-top:8px; padding:7px 10px; border-radius:9px; background: color-mix(in srgb, var(--accent) 8%, var(--card)); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); font-size:12.5px; animation: sldEntra 220ms cubic-bezier(.05,.7,.1,1); }
+.rpt-alvo button{ margin-left:auto; border:none; background:none; cursor:pointer; font-size:14px; color:var(--text-muted); }
+.rpt-rodape{ padding:12px 18px; border-top:1px solid var(--border); display:flex; gap:8px; background:var(--surface2); }
+.rpt-rodape button{ border:1px solid var(--border); background:var(--card); border-radius:10px; padding:9px 14px; font-size:13px; cursor:pointer; transition: transform 60ms; }
+.rpt-rodape button:active{ transform:scale(.97); }
+.rpt-rodape .forte{ flex:1; background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+.rpt-mesa{ overflow:auto; padding:28px; background: radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 40%), var(--surface2); position:relative; }
+.rpt-status{ position:sticky; top:-28px; z-index:2; display:flex; justify-content:center; margin:-28px -28px 14px; padding:8px; font-size:12px; color:var(--text-muted); background: color-mix(in srgb, var(--surface2) 85%, transparent); backdrop-filter: blur(6px); }
+.rpt-status b{ color:var(--text); font-family:var(--mono); font-weight:600; }
+.rpt-papel{ background:#fff; color:#1a2230; width:min(820px,100%); margin:0 auto; border-radius:4px; box-shadow:0 1px 2px rgba(0,0,0,.06), 0 12px 40px rgba(20,30,48,.14); padding:40px 48px 36px; transform-origin:top center; animation: rptFolha 420ms cubic-bezier(.05,.7,.1,1); }
+@keyframes rptFolha{ from{ opacity:0; transform:translateY(16px) scale(.98); } }
+.rpt-blo{ overflow:hidden; }
+.rpt-blo.some{ display:none; }
+.rpt-esq{ height:120px; border-radius:8px; background: linear-gradient(90deg,#f1f3f6 0%,#f8f9fb 50%,#f1f3f6 100%); background-size:200% 100%; animation: sldOnda 1.5s linear infinite; margin:10px 0; }
+@media (prefers-reduced-motion: reduce){ .rpt-tela, .rpt-fundo, .rpt-sw, .rpt-sw::after{ transition:none; } .rpt-papel, .rpt-alvo{ animation:none; } }
 /* 06/12/2026: CAMADA 1 - Situacao da Saude hoje (livre por fonte) - prefixo sit- */
 .sit{ display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
 .sit-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
@@ -2844,7 +2931,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.30.0</span>
+    <span class="header-version">v1.31.0</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -3621,6 +3708,11 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
           <option value="banco">Banco</option>
         </select>
         <label class="sld-zero"><input type="checkbox" id="sldZero"> mostrar zeradas</label>
+      </div>
+      <!-- 06/12/2026: SALDO DAS ATAS DO LC (quantidade de cada item que ainda da para pedir) -->
+      <div class="sat" id="sat">
+        <div class="sat-cab" role="button" tabindex="0"><span class="ic">📦</span><div><b>Saldo das atas de registro de preço (LC)</b><span id="satResumo">quanto ainda dá para pedir de cada item · clique para abrir</span></div><span class="seta">▸</span></div>
+        <div class="sat-corpo" id="satCorpo"></div>
       </div>
       <!-- 06/12/2026: MODO EMERGENCIA - o que vai empenhar? -> despesa, saldo da dotacao, dinheiro na fonte e texto pronto -->
       <div class="emg" id="emg">
@@ -14427,6 +14519,7 @@ function relDespesa(id){
 }
 function nota(){ return '<div class="nota">Saldo contábil do CP (débito − crédito de cada conta), não é extrato bancário. Livre = saldo das contas − liquidado a pagar − a liquidar − restos a pagar da Saúde (órgão 22) na fonte. Dotação = créditos (orçado + suplementado + especiais − reduções) − empenhado − reservado. Gerado pelo SGD.</div>'; }
 var SRL = { alvo:null, html:'' };
+window.srlParte = { fonte:relFonte, conta:relConta, banco:relBanco, despesa:relDespesa, alvos:alvos, emg:emgDados };
 function gerar(a){
   SRL.alvo = a; var p = document.getElementById('srlPrevia');
   var html = a.t === 'geral' ? relGeral() : a.t === 'fonte' ? relFonte(a.id) : a.t === 'conta' ? relConta(a.id) : a.t === 'banco' ? relBanco(a.id) : relDespesa(a.id);
@@ -14482,6 +14575,402 @@ function imprimir(){
   w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório SGD</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>:root{--bg:#fff;--card:#fff;--surface:#fff;--surface2:#f1f3f6;--border:#e3e7ed;--accent:#2f7d5d;--success:#1f9d57;--warning:#c77d18;--danger:#d64545;--text:#1a2230;--text-muted:#5b6675;--text-dim:#97a1b0;--mono:"IBM Plex Mono",monospace;--shadow-sm:none;--shadow-md:none}body{font-family:"IBM Plex Sans",sans-serif;margin:24px;color:#1a2230}@keyframes sldEntra{to{opacity:1;transform:none}}' + css + '.srl-doc{animation:none}.sgf-card:hover{transform:none}@page{margin:14mm}@media print{body{margin:0}.sgf{break-inside:avoid}tr{break-inside:avoid}}</style></head><body>' + SRL.html + '</body></html>');
   w.document.close();
   setTimeout(function(){ try { w.focus(); w.print(); } catch (e) { alert('Não consegui abrir a impressão: ' + e.message); } }, 700);
+}
+})();
+</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// 06/12/2026: SALDO DAS ATAS DO LC (aba Saldos). Lido do banco do LC pelo robo (SaldoAtasLcDireto, 07:40/17:45) e guardado no
+// Worker (lc_saldo_atas). Leitura: ?action=lc-saldo-atas-listar. Saldo = quantidade da ata - pedidos daquela ata + anulados.
+// ═══════════════════════════════════════════════════════
+(function(){
+var SAT = { d:null, carregando:false, f:'alertas', q:'', abertas:{}, lim:40 };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+function sa(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+function nf(n){ return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:3}); }
+function brl(v){ return 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function dias(br){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br||''); if (!m) return null; return Math.round((new Date(m[3], m[2]-1, m[1]) - new Date()) / 864e5); }
+function pct(x){ return x.qtd > 0 ? Math.max(0, Math.min(1, (x.qtd - x.saldo) / x.qtd)) : 0; }
+function classe(x){ if (x.saldo <= 0) return 'esgotado'; if (pct(x) >= 0.8) return 'acabando'; return 'ok'; }
+function carregar(){
+  if (SAT.carregando) return; SAT.carregando = true;
+  var c = document.getElementById('satCorpo'); c.innerHTML = '<div class="sld-esq"></div><div class="sld-esq" style="margin-top:8px"></div>';
+  sgdFetch(SGD_WORKER_URL + '?action=lc-saldo-atas-listar', { method:'GET' }).then(function(r){ return r.json(); }).then(function(j){
+    SAT.carregando = false;
+    if (!j || !j.ok) { c.innerHTML = '<div class="emg-dica">Não consegui ler o saldo das atas (' + esc(j && j.error || 'erro') + ').</div>'; return; }
+    if (j.vazio) { c.innerHTML = '<div class="emg-dica">Ainda não há leitura do saldo das atas. O robô lê o LC às 07:40 e às 17:45.</div>'; return; }
+    SAT.d = j; render(true);
+  }).catch(function(){ SAT.carregando = false; c.innerHTML = '<div class="emg-dica">Falha de rede ao ler o saldo das atas.</div>'; });
+}
+function render(anima){
+  var d = SAT.d, I = d.itens || [];
+  var atas = {}; I.forEach(function(x){ (atas[x.ata + '|' + x.forn] = atas[x.ata + '|' + x.forn] || []).push(x); });
+  var nAtas = Object.keys(atas).length, acab = I.filter(function(x){ return classe(x) === 'acabando'; }).length, esg = I.filter(function(x){ return x.saldo <= 0; }).length;
+  var venc = Object.keys(atas).filter(function(k){ var dd = dias(atas[k][0].fim); return dd != null && dd <= 60; }).length;
+  var kp = function(f, rot, val, cls){ return '<div class="sat-kpi ' + (cls||'') + (SAT.f === f ? ' ativo' : '') + '" data-f="' + f + '"><span>' + rot + '</span><b>' + val + '</b></div>'; };
+  var h = '<div class="sat-kpis">' + kp('todas', 'Atas vigentes', nAtas) + kp('alertas', 'Itens acabando (80%+ usado)', acab, acab ? 'aviso' : '') + kp('esgotados', 'Itens sem saldo', esg, esg ? 'alerta' : '') + kp('vencendo', 'Atas vencendo em 60 dias', venc, venc ? 'aviso' : '') + '</div>';
+  h += '<input class="sat-busca" id="satQ" type="search" placeholder="Buscar produto, nº da ata, processo ou fornecedor…" value="' + esc(SAT.q) + '" autocomplete="off">';
+  var q = sa(SAT.q).trim();
+  var grupos = Object.keys(atas).map(function(k){ var its = atas[k]; return { k:k, its:its, a:its[0] }; });
+  grupos = grupos.map(function(g){
+    var its = g.its.filter(function(x){
+      if (q && sa([x.ds, x.ata, x.proc, x.fornNome, 'item ' + x.item, x.mat].join(' ')).indexOf(q) < 0) return false;
+      if (SAT.f === 'alertas') return classe(x) === 'acabando';
+      if (SAT.f === 'esgotados') return x.saldo <= 0;
+      return true;
+    });
+    if (SAT.f === 'vencendo') { var dd = dias(g.a.fim); if (dd == null || dd > 60) its = []; }
+    return { k:g.k, a:g.a, its:its.sort(function(a,b){ return pct(b) - pct(a); }) };
+  }).filter(function(g){ return g.its.length; });
+  grupos.sort(function(a,b){ return (dias(a.a.fim)||9999) - (dias(b.a.fim)||9999); });
+  if (!grupos.length) h += '<div class="emg-dica">Nenhum item com esse filtro.</div>';
+  grupos.slice(0, SAT.lim).forEach(function(g, gi){
+    var dd = dias(g.a.fim), aberto = SAT.abertas[g.k] || !!q || grupos.length <= 4;
+    h += '<div class="sat-ata' + (aberto ? ' aberto' : '') + (anima ? ' sld-entra' : '') + '" style="--i:' + gi + '" data-k="' + esc(g.k) + '"><div class="sat-ata-cab"><span class="n">Ata ' + esc(g.a.ata) + '</span><span class="f">' + esc(g.a.fornNome || 'fornecedor ' + g.a.forn) + ' <small>· processo ' + esc(g.a.proc) + ' · ' + g.its.length + ' item(ns)</small></span><span class="sat-vig' + (dd != null && dd <= 60 ? ' perto' : '') + '">até ' + esc(g.a.fim) + (dd != null ? ' · ' + dd + ' dias' : '') + '</span></div><div class="sat-itens">';
+    g.its.forEach(function(x){
+      var p = pct(x), cl = classe(x);
+      h += '<div class="sat-item"><span class="it">L' + esc(x.lote) + ' · ' + esc(x.item) + '</span><span class="ds" title="' + esc(x.ds) + ' (produto ' + esc(x.mat) + ')">' + esc(x.ds || 'produto ' + x.mat) + '</span>' +
+        '<span class="barra"><div class="sat-trilho' + (x.saldo <= 0 ? ' cheio' : '') + '"><i data-p="' + p.toFixed(4) + '"></i></div><small>usado ' + Math.round(p*100) + '% de ' + nf(x.qtd) + (x.ult ? ' · último pedido ' + esc(x.ult) : '') + '</small></span>' +
+        '<span class="sd vu"><small>valor unit.</small>R$ ' + Number(x.vu||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:x.vu < 1 ? 4 : 2}) + '</span>' +
+        '<span class="sd ' + (cl === 'esgotado' ? 'zero' : cl === 'acabando' ? 'pouco' : '') + '">' + nf(x.saldo) + '<small>' + brl(Math.max(0, x.saldo) * x.vu) + '</small></span></div>';
+    });
+    h += '</div></div>';
+  });
+  if (grupos.length > SAT.lim) h += '<div class="sat-mais">+ ' + (grupos.length - SAT.lim) + ' atas <button type="button" id="satMais">mostrar mais</button></div>';
+  h += '<div class="emg-dica" style="margin-top:6px">Lido do banco do LC em ' + new Date(d.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) + '. Saldo = quantidade da ata − pedidos daquela ata + anulados (a mesma conta da tela do pedido do LC).</div>';
+  var c = document.getElementById('satCorpo'); var foco = document.activeElement && document.activeElement.id === 'satQ';
+  c.innerHTML = h;
+  if (foco) { var qi = document.getElementById('satQ'); qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
+  document.getElementById('satResumo').textContent = nAtas + ' atas vigentes · ' + acab + ' itens acabando · ' + esg + ' sem saldo';
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.querySelectorAll('.sat-ata.aberto .sat-trilho i').forEach(function(e){ e.style.transform = 'scaleX(' + e.dataset.p + ')'; }); }); });
+}
+document.addEventListener('click', function(ev){
+  var cab = ev.target.closest && ev.target.closest('#sat .sat-cab');
+  if (cab) { var s = document.getElementById('sat'); s.classList.toggle('aberto'); if (s.classList.contains('aberto') && !SAT.d) carregar(); return; }
+  var k = ev.target.closest && ev.target.closest('#sat .sat-kpi'); if (k) { SAT.f = k.dataset.f; SAT.lim = 40; render(true); return; }
+  var ac = ev.target.closest && ev.target.closest('#sat .sat-ata-cab');
+  if (ac) { var a = ac.parentNode, kk = a.dataset.k, ab = !a.classList.contains('aberto'); a.classList.toggle('aberto', ab); SAT.abertas[kk] = ab; if (ab) requestAnimationFrame(function(){ a.querySelectorAll('.sat-trilho i').forEach(function(e){ e.style.transform = 'scaleX(' + e.dataset.p + ')'; }); }); return; }
+  if (ev.target.id === 'satMais') { SAT.lim += 40; render(false); }
+});
+var tS = null;
+document.addEventListener('input', function(ev){ if (ev.target.id !== 'satQ') return; clearTimeout(tS); var v = ev.target.value; tS = setTimeout(function(){ SAT.q = v; render(false); }, 200); });
+window.satDadosAtual = function(){ return SAT.d; };
+})();
+</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// 06/12/2026: CENTRAL DE RELATORIOS (aba Saldos) - prefixo rpt-. Tela cheia: modelos, chaves (toggles) por secao e
+// assunto especifico a esquerda; folha ao vivo a direita (padrao formal dos relatorios do CP). Impressao/PDF com CSS
+// PROPRIO (o CSS do site tem @media print que esconde tudo menos o #dashboard-print = PDF vazio, bug de 06/12).
+// Dados: saldos/fontes (cp-saldo-contas-listar), dotacoes (cp-emergencia-dados), atas (lc-saldo-atas-listar),
+// prestacoes (pc-pendentes-listar), conferencia CP x Tabela (cp-relatorio-empenhos).
+// ═══════════════════════════════════════════════════════
+(function(){
+var DOC_CSS = [
+'.rdoc{font-family:"IBM Plex Sans",Arial,sans-serif;font-size:12.5px;line-height:1.5;color:#1a2230}',
+'.rdoc .cab{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border:1.5px solid #1a2230;padding:10px 14px}',
+'.rdoc .selo{width:46px;height:46px;border-radius:50%;border:2px solid #2f7d5d;display:flex;align-items:center;justify-content:center;font-weight:700;color:#2f7d5d;font-size:13px}',
+'.rdoc .cab .org b{display:block;font-size:13.5px;letter-spacing:.3px}.rdoc .cab .org span{display:block;font-size:11px;color:#5b6675}',
+'.rdoc .cab .emi{text-align:right;font-size:10.5px;color:#5b6675;font-family:"IBM Plex Mono",monospace}',
+'.rdoc .tit{border:1.5px solid #1a2230;border-top:none;padding:10px 14px;margin-bottom:18px}',
+'.rdoc .tit h1{font-size:18px;margin:0}.rdoc .tit div{font-size:11.5px;color:#5b6675}',
+'.rdoc h2{font-size:14px;margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid #2f7d5d;display:flex;gap:8px;align-items:baseline;break-after:avoid}',
+'.rdoc h2 .num{font-family:"IBM Plex Mono",monospace;color:#2f7d5d}',
+'.rdoc h3{font-size:12.5px;margin:12px 0 6px}',
+'.rdoc .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}',
+'.rdoc .kp div{border:1px solid #d4dae3;border-radius:6px;padding:8px 10px;break-inside:avoid}',
+'.rdoc .kp span{display:block;font-size:9.5px;color:#5b6675;text-transform:uppercase;letter-spacing:.3px}',
+'.rdoc .kp b{font-family:"IBM Plex Mono",monospace;font-size:14px;font-variant-numeric:tabular-nums}',
+'.rdoc table{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0 10px}',
+'.rdoc th{text-align:left;background:#eef1f4;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;color:#3b4555;padding:6px 7px;border-bottom:1px solid #c9d0da}',
+'.rdoc td{padding:5px 7px;border-bottom:1px solid #e6e9ee;vertical-align:top}',
+'.rdoc tr:nth-child(even) td{background:#fafbfc}',
+'.rdoc tr{break-inside:avoid}',
+'.rdoc td.n,.rdoc th.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}',
+'.rdoc tr.tot td{font-weight:700;background:#eef1f4;border-top:1.5px solid #1a2230}',
+'.rdoc .pos{color:#1f7a45}.rdoc .neg{color:#c23a3a}.rdoc .atn{color:#a8650f}',
+'.rdoc .meta{font-size:10.5px;color:#5b6675}',
+'.rdoc ul{margin:4px 0 8px;padding-left:18px}.rdoc li{margin:3px 0}',
+'.rdoc .tag{display:inline-block;font-size:9.5px;border-radius:999px;padding:1px 7px;border:1px solid currentColor;margin-left:4px}',
+'.rdoc .graf{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;align-items:center;break-inside:avoid}',
+'.rdoc .leg div{display:grid;grid-template-columns:10px 1fr auto;gap:6px;align-items:center;font-size:11px;margin:2px 0}',
+'.rdoc .leg i{width:10px;height:10px;border-radius:2px}',
+'.rdoc .barra{display:grid;grid-template-columns:150px 1fr 84px;gap:8px;align-items:center;font-size:11px;margin:3px 0}',
+'.rdoc .barra .tr{height:11px;background:#e9f5ee;border-radius:3px;position:relative;overflow:hidden}',
+'.rdoc .barra .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}',
+'.rdoc .nota{font-size:10px;color:#5b6675;border-top:1px dashed #c9d0da;margin-top:16px;padding-top:8px}',
+'.rdoc .ass{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px;break-inside:avoid}',
+'.rdoc .ass div{border-top:1px solid #1a2230;text-align:center;font-size:11px;padding-top:4px}',
+'.rdoc .rod{margin-top:18px;font-size:9.5px;color:#97a1b0;text-align:center}'
+].join('\n');
+(function(){ var st = document.createElement('style'); st.textContent = DOC_CSS; document.head.appendChild(st); })();
+var COR = ['#2f7d5d','#2563eb','#c77d18','#0d9488','#7c3aed','#d64545','#64748b'];
+var BANCO = { '1':'Banco do Brasil', '41':'Banrisul', '104':'Caixa', '748':'Sicredi', '756':'Sicoob' };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+function brl(c){ return 'R$ ' + (c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function brlR(v){ return 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function nf(n){ return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:3}); }
+function cls(v){ return v < 0 ? 'neg' : 'pos'; }
+function quando(ms){ return ms ? new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—'; }
+function diasAte(br){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br||''); return m ? Math.round((new Date(m[3],m[2]-1,m[1]) - new Date())/864e5) : null; }
+var R = { D:{}, carregou:{}, on:{}, opc:{ zeradas:false, atasTodas:false, dotTodas:false }, alvo:null, titulo:'Relatório Financeiro da Saúde', resp:'' };
+var SECS = [
+  { k:'resumo', ic:'🩺', t:'Resumo executivo', s:'indicadores e o essencial em frases', fonte:'sld' },
+  { k:'graficos', ic:'📊', t:'Gráficos', s:'onde está o dinheiro e livre × comprometido', fonte:'sld' },
+  { k:'fontes', ic:'🧾', t:'Fontes de recurso', s:'saldo, comprometido e livre por fonte', fonte:'sld' },
+  { k:'contas', ic:'🏦', t:'Contas bancárias', s:'agrupadas por banco, com subtotal', fonte:'sld', opc:[['zeradas','incluir contas zeradas']] },
+  { k:'dotacoes', ic:'📑', t:'Dotações orçamentárias', s:'saldo das despesas principais', fonte:'emg', opc:[['dotTodas','todas (senão: as 25 maiores e as sem saldo)']] },
+  { k:'atas', ic:'📦', t:'Atas de registro de preço', s:'itens acabando, sem saldo e atas vencendo', fonte:'sat', opc:[['atasTodas','listar todos os itens']] },
+  { k:'prestacoes', ic:'🧳', t:'Prestação de contas de diárias', s:'pendentes, vencidas e a vencer', fonte:'pc' },
+  { k:'conferencia', ic:'✅', t:'Conferência CP × Tabela', s:'empenhos de diárias dos últimos dias', fonte:'conf' },
+  { k:'metodologia', ic:'📐', t:'Notas e metodologia', s:'como cada número é calculado' },
+  { k:'assinatura', ic:'✍️', t:'Campo de assinatura', s:'responsável e secretária' }
+];
+var MODELOS = {
+  completo: { t:'Completo', s:'todas as seções', on:SECS.map(function(x){ return x.k; }) },
+  secretaria: { t:'Para a Secretária', s:'visão executiva', on:['resumo','graficos','fontes','atas','prestacoes','assinatura'] },
+  compras: { t:'Compras e atas', s:'dotações e atas', on:['resumo','dotacoes','atas','metodologia'] },
+  dinheiro: { t:'Só dinheiro', s:'contas e fontes', on:['resumo','graficos','fontes','contas','metodologia'] }
+};
+// ---------------- dados ----------------
+function busca(acao){ return sgdFetch(SGD_WORKER_URL + '?action=' + acao, { method:'GET' }).then(function(r){ return r.json(); }).catch(function(){ return null; }); }
+function carregar(){
+  var sld = window.sldDadosAtual && window.sldDadosAtual();
+  var p = [
+    (sld ? Promise.resolve(sld) : busca('cp-saldo-contas-listar')).then(function(j){ R.D.sld = j && j.ok !== false ? j : null; pronto('sld'); }),
+    busca('cp-emergencia-dados').then(function(j){ R.D.emg = j && j.ok ? j : null; pronto('emg'); }),
+    ((window.satDadosAtual && window.satDadosAtual()) ? Promise.resolve(window.satDadosAtual()) : busca('lc-saldo-atas-listar')).then(function(j){ R.D.sat = j && j.ok !== false && !j.vazio ? j : null; pronto('sat'); }),
+    busca('pc-pendentes-listar').then(function(j){ R.D.pc = j && j.ok ? j : null; pronto('pc'); }),
+    busca('cp-relatorio-empenhos').then(function(j){ R.D.conf = j && j.ok ? j : null; pronto('conf'); })
+  ];
+  return Promise.all(p);
+}
+function pronto(f){ R.carregou[f] = true; if (f === 'sld') { var e = document.getElementById('rptEmSld'); if (e) e.textContent = quando(R.D.sld && R.D.sld.em); } SECS.forEach(function(s){ if (s.fonte === f) desenhar(s.k); }); if (R.alvo) desenhar('alvo'); status(); }
+// ---------------- secoes ----------------
+function F(){ return (R.D.sld && R.D.sld.fontes) || []; }
+function contasSaude(){ return ((R.D.sld && R.D.sld.contas) || []).filter(function(c){ return c.saude; }); }
+var NUM = {};
+function h2(k, t){ return '<h2><span class="num">' + (NUM[k] || '') + '.</span> ' + esc(t) + '</h2>'; }
+function secResumo(){
+  var f = F(), cs = contasSaude(); if (!f.length) return '<div class="meta">Sem leitura dos saldos.</div>';
+  var tot = cs.reduce(function(a,c){ return a + c.saldoCentavos; }, 0), comp = f.reduce(function(a,x){ return a + x.comprometidoCent; }, 0);
+  var asps = f.filter(function(x){ return x.proprio; })[0], vinc = f.filter(function(x){ return !x.proprio; });
+  var livreV = vinc.reduce(function(a,x){ return a + Math.max(0, x.livreCent); }, 0), negs = vinc.filter(function(x){ return x.livreCent < -100; });
+  var h = '<div class="kp"><div><span>Saldo nas contas da Saúde</span><b>' + brl(tot) + '</b></div><div><span>Comprometido</span><b>' + brl(comp) + '</b></div><div><span>Livre nos vinculados</span><b class="pos">' + brl(livreV) + '</b></div><div><span>Fontes a descoberto</span><b class="' + (negs.length ? 'neg' : 'pos') + '">' + negs.length + '</b></div></div><ul>';
+  if (asps) h += '<li>' + (asps.livreCent < 0 ? 'O recurso próprio (<b>ASPS</b>) depende de repasse da Prefeitura de <b>' + brl(-asps.livreCent) + '</b> para pagar o que já foi empenhado (' + brl(asps.saldoCentavos) + ' nas contas e ' + brl(asps.comprometidoCent) + ' comprometidos).' : 'O recurso próprio (<b>ASPS</b>) tem <b>' + brl(asps.livreCent) + '</b> livres.') + '</li>';
+  negs.forEach(function(x){ h += '<li><b>' + esc(x.rotulo) + '</b> (fonte ' + esc(x.chave) + ') está <b class="neg">' + brl(-x.livreCent) + '</b> a descoberto: novo empenho só com repasse ou suplementação.</li>'; });
+  var folga = vinc.filter(function(x){ return x.livreCent > 0; }).sort(function(a,b){ return b.livreCent - a.livreCent; }).slice(0,3);
+  if (folga.length) h += '<li>Maior folga: ' + folga.map(function(x){ return '<b>' + esc(x.rotulo) + '</b> (' + brl(x.livreCent) + ')'; }).join(', ') + '.</li>';
+  var sat = R.D.sat; if (sat) { var esg = sat.itens.filter(function(x){ return x.saldo <= 0; }).length, ac = sat.itens.filter(function(x){ return x.saldo > 0 && x.qtd > 0 && (x.qtd - x.saldo)/x.qtd >= .8; }).length; if (esg || ac) h += '<li>Atas de registro de preço: <b>' + ac + '</b> itens acabando e <b>' + esg + '</b> sem saldo.</li>'; }
+  var pc = R.D.pc; if (pc && pc.itens) { var venc = pc.itens.filter(function(x){ return x.diasParaVencer != null && x.diasParaVencer < 0; }).length; h += '<li>Prestação de contas de diárias: <b>' + pc.itens.length + '</b> pendentes' + (venc ? ', <b class="neg">' + venc + ' com prazo vencido</b>' : '') + '.</li>'; }
+  return h + '</ul>';
+}
+function svgAnel(f){
+  var pos = f.filter(function(x){ return x.saldoCentavos > 0; }).sort(function(a,b){ return b.saldoCentavos - a.saldoCentavos; }); var tot = pos.reduce(function(a,x){ return a + x.saldoCentavos; }, 0); if (!tot) return '';
+  var fat = pos.slice(0,6), resto = pos.slice(6).reduce(function(a,x){ return a + x.saldoCentavos; }, 0); if (resto) fat.push({ rotulo:'Outras fontes', saldoCentavos:resto });
+  var r = 54, C = 2*Math.PI*r, acc = 0, seg = '', leg = '';
+  fat.forEach(function(x, i){ var len = C*x.saldoCentavos/tot; seg += '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + COR[i%COR.length] + '" stroke-width="22" stroke-dasharray="' + len.toFixed(2) + ' ' + (C-len).toFixed(2) + '" stroke-dashoffset="' + (-acc).toFixed(2) + '" transform="rotate(-90 70 70)"/>'; acc += len;
+    leg += '<div><i style="background:' + COR[i%COR.length] + '"></i><span>' + esc(x.rotulo) + '</span><b>' + Math.round(100*x.saldoCentavos/tot) + '%</b></div>'; });
+  return '<div style="display:flex;gap:12px;align-items:center"><svg width="140" height="140" viewBox="0 0 140 140">' + seg + '<text x="70" y="68" text-anchor="middle" font-size="11" font-family="IBM Plex Mono" font-weight="600">' + (tot/1e8).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' mi</text><text x="70" y="82" text-anchor="middle" font-size="8" fill="#5b6675">nas contas</text></svg><div class="leg" style="flex:1">' + leg + '</div></div>';
+}
+function barrasLivre(f){
+  var L = f.slice().sort(function(a,b){ return Math.max(b.saldoCentavos,b.comprometidoCent) - Math.max(a.saldoCentavos,a.comprometidoCent); }).slice(0,8);
+  var mx = L.reduce(function(a,x){ return Math.max(a, x.saldoCentavos, x.comprometidoCent); }, 1);
+  return L.map(function(x){ var ps = Math.max(0,x.saldoCentavos)/mx*100, pc = Math.min(x.comprometidoCent, Math.max(0,x.saldoCentavos))/mx*100, pe = x.comprometidoCent > x.saldoCentavos ? x.comprometidoCent/mx*100 : 0;
+    return '<div class="barra"><span>' + esc(x.rotulo) + '</span><span class="tr">' + (pe ? '<i style="width:' + pe.toFixed(1) + '%;background:#d64545"></i>' : '') + '<i style="width:' + ps.toFixed(1) + '%;background:#b9e0c9"></i><i style="width:' + pc.toFixed(1) + '%;background:#c77d18"></i></span><b class="' + cls(x.livreCent) + '" style="text-align:right;font-family:IBM Plex Mono">' + brl(x.livreCent).replace('R$ ','') + '</b></div>'; }).join('') +
+    '<div class="meta">verde claro = saldo nas contas · laranja = comprometido · vermelho = comprometido acima do saldo · à direita: livre</div>';
+}
+function secGraficos(){ var f = F(); if (!f.length) return '<div class="meta">Sem leitura dos saldos.</div>'; return '<div class="graf"><div><h3>Onde está o dinheiro</h3>' + svgAnel(f) + '</div><div><h3>Livre × comprometido por fonte</h3>' + barrasLivre(f) + '</div></div>'; }
+function secFontes(){
+  var f = F(); if (!f.length) return '<div class="meta">Sem leitura dos saldos.</div>';
+  var t = { s:0, l:0, a:0, r:0, v:0 };
+  var h = '<table><tr><th>Fonte de recurso</th><th class="n">Saldo nas contas</th><th class="n">Liquidado a pagar</th><th class="n">A liquidar</th><th class="n">Restos</th><th class="n">Livre</th></tr>';
+  f.forEach(function(x){ t.s += x.saldoCentavos; t.l += x.liqPgCent; t.a += x.aLiqCent; t.r += x.restosCent; t.v += x.livreCent;
+    h += '<tr><td>' + esc(x.rotulo) + '<div class="meta">fonte ' + esc(x.chave) + (x.proprio ? ' · recurso próprio' : '') + '</div></td><td class="n">' + brl(x.saldoCentavos) + '</td><td class="n">' + brl(x.liqPgCent) + '</td><td class="n">' + brl(x.aLiqCent) + '</td><td class="n">' + brl(x.restosCent) + '</td><td class="n ' + cls(x.livreCent) + '"><b>' + brl(x.livreCent) + '</b></td></tr>'; });
+  return h + '<tr class="tot"><td>Total</td><td class="n">' + brl(t.s) + '</td><td class="n">' + brl(t.l) + '</td><td class="n">' + brl(t.a) + '</td><td class="n">' + brl(t.r) + '</td><td class="n">' + brl(t.v) + '</td></tr></table>';
+}
+function secContas(){
+  var cs = contasSaude().filter(function(c){ return R.opc.zeradas || c.saldoCentavos; }); if (!cs.length) return '<div class="meta">Sem contas.</div>';
+  var g = {}; cs.forEach(function(c){ (g[c.banco] = g[c.banco] || []).push(c); });
+  var h = '<table><tr><th>Conta</th><th>Nome</th><th>Agência · c/c</th><th>Fonte</th><th class="n">Saldo</th></tr>', tot = 0;
+  Object.keys(g).sort(function(a,b){ return g[b].reduce(function(s,c){ return s + c.saldoCentavos; },0) - g[a].reduce(function(s,c){ return s + c.saldoCentavos; },0); }).forEach(function(b){
+    var sub = 0; h += '<tr><td colspan="5" style="background:#eef1f4;font-weight:700">' + esc(BANCO[b] || 'Banco ' + b) + '</td></tr>';
+    g[b].sort(function(x,y){ return y.saldoCentavos - x.saldoCentavos; }).forEach(function(c){ sub += c.saldoCentavos; h += '<tr><td class="n" style="text-align:left">' + c.conta + '</td><td>' + esc(c.nome) + '</td><td>' + esc(c.agencia + ' · ' + c.cc + (c.dg ? '-' + c.dg : '')) + '</td><td>' + esc(c.fonte) + '</td><td class="n ' + (c.saldoCentavos < 0 ? 'neg' : '') + '">' + brl(c.saldoCentavos) + '</td></tr>'; });
+    tot += sub; h += '<tr><td colspan="4" class="meta" style="text-align:right">subtotal ' + esc(BANCO[b] || b) + '</td><td class="n"><b>' + brl(sub) + '</b></td></tr>';
+  });
+  return h + '<tr class="tot"><td colspan="4">Total das contas da Saúde</td><td class="n">' + brl(tot) + '</td></tr></table><div class="meta">Saldo contábil do CP (não é extrato bancário).</div>';
+}
+function secDotacoes(){
+  var E = R.D.emg; if (!E) return '<div class="meta">' + (R.carregou.emg ? 'Saldo das dotações ainda não lido do CP.' : 'Carregando…') + '</div>';
+  var vis = {}, L = [];
+  Object.keys(E.despesas || {}).forEach(function(k){ var c = E.despesas[k]; var p = c.principal || c.d; if (vis[p] || !c.saldoPrincipal) return; vis[p] = 1; var pr = E.despesas[p] || c; L.push({ p:p, nat:pr.nat || c.nat, fonte:pr.fonte || c.fonte, ap:pr.nmAplic || c.nmAplic, s:c.saldoPrincipal }); });
+  L = L.filter(function(x){ return x.s.cred > 0; }).sort(function(a,b){ return b.s.cred - a.s.cred; });
+  var sem = L.filter(function(x){ return x.s.disp <= 0; });
+  var mostra = R.opc.dotTodas ? L : L.slice(0, 25).concat(sem.filter(function(x){ return L.indexOf(x) >= 25; }));
+  var tc = L.reduce(function(a,x){ return a + x.s.cred; }, 0), te = L.reduce(function(a,x){ return a + x.s.emp; }, 0);
+  var h = '<div class="kp"><div><span>Dotações da Saúde</span><b>' + L.length + '</b></div><div><span>Créditos</span><b>' + brl(tc) + '</b></div><div><span>Empenhado</span><b>' + brl(te) + '</b></div><div><span>Sem saldo</span><b class="' + (sem.length ? 'neg' : 'pos') + '">' + sem.length + '</b></div></div>';
+  h += '<table><tr><th>Despesa</th><th>Natureza</th><th>Fonte</th><th class="n">Créditos</th><th class="n">Empenhado</th><th class="n">Saldo</th></tr>' + mostra.map(function(x){ var pc = x.s.cred ? Math.round(100*x.s.emp/x.s.cred) : 0;
+    return '<tr><td class="n" style="text-align:left">' + x.p + '</td><td>' + esc(x.nat) + '</td><td>' + esc(x.fonte) + ' <span class="meta">' + esc(x.ap || '') + '</span></td><td class="n">' + brl(x.s.cred) + '</td><td class="n">' + brl(x.s.emp) + ' <span class="meta">' + pc + '%</span></td><td class="n ' + (x.s.disp > 0 ? 'pos' : 'neg') + '"><b>' + brl(x.s.disp) + '</b></td></tr>'; }).join('') + '</table>';
+  return h + (!R.opc.dotTodas && L.length > mostra.length ? '<div class="meta">+ ' + (L.length - mostra.length) + ' dotações menores com saldo (ligue "todas" para listar).</div>' : '');
+}
+function secAtas(){
+  var S = R.D.sat; if (!S) return '<div class="meta">' + (R.carregou.sat ? 'Saldo das atas ainda não lido do LC (o robô lê às 07:40 e 17:45).' : 'Carregando…') + '</div>';
+  var I = S.itens, uso = function(x){ return x.qtd > 0 ? (x.qtd - x.saldo)/x.qtd : 0; };
+  var atas = {}; I.forEach(function(x){ (atas[x.ata + '|' + x.forn] = atas[x.ata + '|' + x.forn] || []).push(x); });
+  var esg = I.filter(function(x){ return x.saldo <= 0; }), ac = I.filter(function(x){ return x.saldo > 0 && uso(x) >= .8; });
+  var venc = Object.keys(atas).filter(function(k){ var d = diasAte(atas[k][0].fim); return d != null && d <= 60; });
+  var h = '<div class="kp"><div><span>Atas vigentes</span><b>' + Object.keys(atas).length + '</b></div><div><span>Itens acabando (80%+)</span><b class="atn">' + ac.length + '</b></div><div><span>Itens sem saldo</span><b class="' + (esg.length ? 'neg' : 'pos') + '">' + esg.length + '</b></div><div><span>Atas vencendo em 60 dias</span><b class="atn">' + venc.length + '</b></div></div>';
+  var linha = function(x){ return '<tr><td>' + esc(x.ata) + '<div class="meta">' + esc(x.fornNome || 'fornecedor ' + x.forn) + '</div></td><td class="n" style="text-align:left">L' + esc(x.lote) + '·' + esc(x.item) + '</td><td>' + esc(x.ds) + '</td><td class="n">' + nf(x.qtd) + '</td><td class="n">' + Math.round(uso(x)*100) + '%</td><td class="n ' + (x.saldo <= 0 ? 'neg' : uso(x) >= .8 ? 'atn' : '') + '"><b>' + nf(x.saldo) + '</b></td><td class="n">' + esc(x.fim) + '</td></tr>'; };
+  var cab = '<table><tr><th>Ata · fornecedor</th><th>Item</th><th>Produto</th><th class="n">Qtd. ata</th><th class="n">Usado</th><th class="n">Saldo</th><th class="n">Vigência</th></tr>';
+  if (R.opc.atasTodas) return h + cab + I.slice().sort(function(a,b){ return uso(b) - uso(a); }).map(linha).join('') + '</table>';
+  if (esg.length) h += '<h3>Itens sem saldo</h3>' + cab + esg.map(linha).join('') + '</table>';
+  if (ac.length) h += '<h3>Itens acabando (80% ou mais já pedido)</h3>' + cab + ac.sort(function(a,b){ return uso(b) - uso(a); }).map(linha).join('') + '</table>';
+  if (venc.length) h += '<h3>Atas vencendo em até 60 dias</h3><table><tr><th>Ata</th><th>Fornecedor</th><th>Processo</th><th class="n">Itens</th><th class="n">Vigência</th></tr>' + venc.map(function(k){ var a = atas[k][0]; return '<tr><td>' + esc(a.ata) + '</td><td>' + esc(a.fornNome || a.forn) + '</td><td>' + esc(a.proc) + '</td><td class="n">' + atas[k].length + '</td><td class="n atn">' + esc(a.fim) + ' (' + diasAte(a.fim) + ' dias)</td></tr>'; }).join('') + '</table>';
+  if (!esg.length && !ac.length && !venc.length) h += '<div class="meta">Nenhum item acabando, sem saldo ou ata vencendo.</div>';
+  return h;
+}
+function secPrestacoes(){
+  var P = R.D.pc; if (!P) return '<div class="meta">' + (R.carregou.pc ? 'Não consegui ler as prestações pendentes.' : 'Carregando…') + '</div>';
+  var I = P.itens || [], val = function(x){ var v = String(x.valor || '0'); return Number(v.indexOf(',') >= 0 ? v.replace(/\./g,'').replace(',','.') : v) || 0; };
+  var venc = I.filter(function(x){ return x.diasParaVencer != null && x.diasParaVencer < 0; }), prox = I.filter(function(x){ return x.diasParaVencer != null && x.diasParaVencer >= 0 && x.diasParaVencer <= 7; });
+  var tot = I.reduce(function(a,x){ return a + val(x); }, 0);
+  var h = '<div class="kp"><div><span>Pendentes</span><b>' + I.length + '</b></div><div><span>Valor em aberto</span><b>' + brlR(tot) + '</b></div><div><span>Prazo vencido</span><b class="' + (venc.length ? 'neg' : 'pos') + '">' + venc.length + '</b></div><div><span>Vencem em 7 dias</span><b class="atn">' + prox.length + '</b></div></div>';
+  var L = venc.concat(prox).slice(0, 40);
+  if (L.length) h += '<table><tr><th>Servidor</th><th>Empenho</th><th>Processo</th><th class="n">Valor</th><th class="n">Prazo</th></tr>' + L.map(function(x){ return '<tr><td>' + esc(x.servidor || x.credor || '') + '</td><td class="n" style="text-align:left">' + esc(x.empenho || '') + '</td><td>' + esc(x.numProcesso || '') + '</td><td class="n">' + brlR(val(x)) + '</td><td class="n ' + (x.diasParaVencer < 0 ? 'neg' : 'atn') + '">' + esc(x.limitePC || '') + (x.diasParaVencer != null ? ' (' + (x.diasParaVencer < 0 ? Math.abs(x.diasParaVencer) + ' dias atrás' : 'em ' + x.diasParaVencer + ' dias') + ')' : '') + '</td></tr>'; }).join('') + '</table>';
+  else h += '<div class="meta">Nenhuma prestação vencida ou vencendo nos próximos 7 dias.</div>';
+  return h;
+}
+function secConferencia(){
+  var C = R.D.conf; if (!C) return '<div class="meta">' + (R.carregou.conf ? 'Sem conferência registrada.' : 'Carregando…') + '</div>';
+  var L = (C.itens || []).slice(0, 7); if (!L.length) return '<div class="meta">Sem conferência registrada.</div>';
+  return '<table><tr><th>Dia</th><th>Origem</th><th class="n">Empenhos no CP</th><th class="n">Diárias conferidas</th><th class="n">Divergências</th><th class="n">No CP e não na Tabela</th><th class="n">Na Tabela e não no CP</th></tr>' + L.map(function(r){ var c = r.comparacao || {}, n = function(x){ return (x || []).length; };
+    return '<tr><td style="white-space:nowrap">' + esc(r.data) + '</td><td class="meta">' + (String(r.fonte||'').indexOf('banco') === 0 ? 'banco do CP' : 'relatório') + '</td><td class="n">' + (r.totalCp || 0) + '</td><td class="n pos">' + n(c.conferem) + '</td><td class="n ' + (n(c.divergentes) ? 'neg' : '') + '">' + n(c.divergentes) + '</td><td class="n ' + (n(c.cpSemTabela) ? 'atn' : '') + '">' + n(c.cpSemTabela) + '</td><td class="n ' + (n(c.tabelaSemCp) ? 'neg' : '') + '">' + n(c.tabelaSemCp) + '</td></tr>'; }).join('') + '</table>';
+}
+function secMetodologia(){ return '<ul><li><b>Saldo das contas:</b> saldo contábil do CP (débito − crédito de cada conta contábil), não é extrato bancário.</li><li><b>Livre:</b> saldo das contas da fonte − liquidado a pagar − empenhado a liquidar − restos a pagar da Saúde (órgão 22). Fontes de anos anteriores (2xxx) entram junto com a do ano.</li><li><b>Dotação:</b> créditos (orçado + suplementado + créditos especiais − reduções) − empenhado − reservado − bloqueado, na despesa principal.</li><li><b>Atas:</b> quantidade do item na ata − pedidos de empenho daquela ata + anulados (mesma conta da tela do pedido do LC).</li><li><b>Fontes dos dados:</b> banco do CP e do LC, lidos automaticamente às 07:40 e às 17:45.</li></ul>'; }
+function secAssinatura(){ return '<div class="ass"><div>' + esc(R.resp || 'Responsável pelo relatório') + '</div><div>Secretária Municipal de Saúde</div></div>'; }
+var FUN = { resumo:secResumo, graficos:secGraficos, fontes:secFontes, contas:secContas, dotacoes:secDotacoes, atas:secAtas, prestacoes:secPrestacoes, conferencia:secConferencia, metodologia:secMetodologia, assinatura:secAssinatura };
+// assunto especifico (fonte/conta/banco/despesa do relatorio rapido + ATA)
+function secAlvo(){
+  var a = R.alvo; if (!a) return '';
+  if (a.t === 'ata') {
+    var S = R.D.sat; if (!S) return '<div class="meta">Carregando as atas…</div>';
+    var its = S.itens.filter(function(x){ return x.ata + '|' + x.forn === a.id; }); if (!its.length) return '<div class="meta">Ata não encontrada.</div>';
+    var x0 = its[0], d = diasAte(x0.fim), vt = its.reduce(function(s,x){ return s + Math.max(0,x.saldo)*x.vu; }, 0);
+    return '<div class="kp"><div><span>Fornecedor</span><b style="font-size:11.5px">' + esc(x0.fornNome || x0.forn) + '</b></div><div><span>Processo</span><b>' + esc(x0.proc) + '</b></div><div><span>Vigência</span><b class="' + (d != null && d <= 60 ? 'atn' : '') + '">' + esc(x0.fim) + '</b></div><div><span>Saldo em R$</span><b>' + brlR(vt) + '</b></div></div>' +
+      '<table><tr><th>Item</th><th>Produto</th><th class="n">Qtd. ata</th><th class="n">Pedido</th><th class="n">Anulado</th><th class="n">Saldo</th><th class="n">Valor unit.</th><th class="n">Saldo em R$</th></tr>' + its.sort(function(p,q){ return Number(p.item) - Number(q.item); }).map(function(x){ return '<tr><td class="n" style="text-align:left">L' + esc(x.lote) + '·' + esc(x.item) + '</td><td>' + esc(x.ds) + '</td><td class="n">' + nf(x.qtd) + '</td><td class="n">' + nf(x.ped) + '</td><td class="n">' + nf(x.anul) + '</td><td class="n ' + (x.saldo <= 0 ? 'neg' : '') + '"><b>' + nf(x.saldo) + '</b></td><td class="n">R$ ' + Number(x.vu).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4}) + '</td><td class="n">' + brlR(Math.max(0,x.saldo)*x.vu) + '</td></tr>'; }).join('') + '</table>';
+  }
+  var P = window.srlParte; if (!P) return '';
+  var html = P[a.t] ? P[a.t](a.id) : ''; // reaproveita o relatorio rapido (classes srl-doc/kp/meta/neg/pos)
+  return html.replace(/^<div class="srl-doc">[\s\S]*?<\/div><h1>[\s\S]*?<\/h1><div class="meta">[\s\S]*?<\/div>/, '').replace(/<\/div>$/, '').replace(/<h2>/g, '<h3>').replace(/<\/h2>/g, '</h3>');
+}
+// ---------------- folha ----------------
+function numerar(){ var n = 0; if (R.alvo) NUM.alvo = ++n; SECS.forEach(function(s){ if (R.on[s.k]) NUM[s.k] = ++n; }); document.querySelectorAll('#rptFolha h2 .num').forEach(function(e){ var k = e.closest('.rpt-blo').dataset.k; e.textContent = (NUM[k] || '') + '.'; }); }
+function conteudo(k){ if (k === 'alvo') return R.alvo ? h2('alvo', R.alvo.rot) + secAlvo() : ''; var s = SECS.filter(function(x){ return x.k === k; })[0]; var pronto = !s.fonte || R.carregou[s.fonte]; return h2(k, s.t) + (pronto ? FUN[k]() : '<div class="rpt-esq"></div>'); }
+function desenhar(k){ var b = document.querySelector('#rptFolha .rpt-blo[data-k="' + k + '"]'); if (!b) return; numerar(); b.innerHTML = conteudo(k); }
+function cabecalho(){
+  return '<div class="cab"><div class="selo">FMS</div><div class="org"><b>PREFEITURA MUNICIPAL DE TUPANCIRETÃ</b><span>Estado do Rio Grande do Sul · Secretaria Municipal de Saúde · Fundo Municipal de Saúde</span></div><div class="emi">Emissão: ' + quando(Date.now()) + '<br>Saldos do CP: <span id="rptEmSld">' + quando(R.D.sld && R.D.sld.em) + '</span></div></div>' +
+    '<div class="tit"><h1 id="rptTitH1">' + esc(R.titulo) + '</h1><div>Exercício ' + new Date().getFullYear() + ' · gerado pelo SGD a partir dos bancos do CP e do LC</div></div>';
+}
+function montarFolha(){
+  numerar();
+  var h = '<div class="rdoc">' + cabecalho() + '<div class="rpt-blo' + (R.alvo ? '' : ' some') + '" data-k="alvo">' + conteudo('alvo') + '</div>';
+  SECS.forEach(function(s){ h += '<div class="rpt-blo' + (R.on[s.k] ? '' : ' some') + '" data-k="' + s.k + '">' + conteudo(s.k) + '</div>'; });
+  h += '<div class="rod">Prefeitura Municipal de Tupanciretã · Secretaria Municipal de Saúde · documento gerado pelo SGD em ' + quando(Date.now()) + '</div></div>';
+  document.getElementById('rptFolha').innerHTML = h; status();
+}
+var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mostrar(k, on){
+  document.querySelectorAll('#rptFundo [data-opcrow="' + k + '"]').forEach(function(o){ o.classList.toggle('off', !on); });
+  var b = document.querySelector('#rptFolha .rpt-blo[data-k="' + k + '"]'); if (!b) return;
+  numerar();
+  if (reduz || !b.animate) { b.classList.toggle('some', !on); return; }
+  if (on) {
+    b.innerHTML = conteudo(k); b.classList.remove('some'); var h = b.offsetHeight;
+    b.animate([{ height:'0px', opacity:0, transform:'translateY(-6px)' }, { height:h + 'px', opacity:1, transform:'none' }], { duration:320, easing:'cubic-bezier(.05,.7,.1,1)' });
+    setTimeout(function(){ var r = b.getBoundingClientRect(), m = document.querySelector('.rpt-mesa'); if (r.top > m.getBoundingClientRect().bottom - 60 || r.top < 0) b.scrollIntoView({ behavior:'smooth', block:'center' }); }, 60);
+  } else {
+    var h2_ = b.offsetHeight;
+    b.animate([{ opacity:1 }, { opacity:0, transform:'translateX(14px)' }], { duration:160, easing:'cubic-bezier(.3,0,1,1)', fill:'forwards' }).finished.then(function(){
+      return b.animate([{ height:h2_ + 'px' }, { height:'0px' }], { duration:200, easing:'cubic-bezier(.2,0,0,1)' }).finished; }).then(function(){ b.classList.add('some'); b.getAnimations().forEach(function(a){ a.cancel(); }); });
+  }
+  status();
+}
+function status(){
+  var n = SECS.filter(function(s){ return R.on[s.k]; }).length + (R.alvo ? 1 : 0);
+  var falta = ['sld','emg','sat','pc','conf'].filter(function(f){ return !R.carregou[f]; }).length;
+  var el = document.getElementById('rptStatus'); if (el) el.innerHTML = '<b>' + n + '</b>&nbsp;seção(ões) no relatório' + (falta ? ' · carregando ' + falta + ' fonte(s) de dados…' : ' · dados prontos');
+}
+// ---------------- tela ----------------
+function sw(on, attrs){ return '<button type="button" class="rpt-sw" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" ' + (attrs || '') + '></button>'; }
+function montarTela(){
+  var f = document.createElement('div'); f.id = 'rptFundo'; f.className = 'rpt-fundo';
+  var secs = SECS.map(function(s){ return '<div class="rpt-sec" data-sec="' + s.k + '"><span class="ic">' + s.ic + '</span><span class="tx">' + esc(s.t) + '<small>' + esc(s.s) + '</small></span>' + sw(R.on[s.k], 'data-sw="' + s.k + '" aria-label="' + esc(s.t) + '"') + '</div>' +
+    (s.opc || []).map(function(o){ return '<div class="rpt-opc' + (R.on[s.k] ? '' : ' off') + '" data-opcrow="' + s.k + '">' + sw(R.opc[o[0]], 'data-opc="' + o[0] + '" data-of="' + s.k + '" aria-label="' + esc(o[1]) + '"') + '<span>' + esc(o[1]) + '</span></div>'; }).join(''); }).join('');
+  f.innerHTML = '<div class="rpt-tela" role="dialog" aria-label="Central de relatórios"><aside class="rpt-lado"><div class="rpt-lado-cab"><b>📄 Central de relatórios</b><span>Monte o relatório ligando as seções. A folha ao lado atualiza na hora.</span></div><div class="rpt-rol">' +
+    '<div class="rpt-rot">Título</div><input type="text" id="rptTit" value="' + esc(R.titulo) + '">' +
+    '<div class="rpt-rot">Responsável (assinatura)</div><input type="text" id="rptResp" placeholder="Nome e cargo" value="' + esc(R.resp) + '">' +
+    '<div class="rpt-rot">Modelos</div><div class="rpt-modelos">' + Object.keys(MODELOS).map(function(m){ return '<button type="button" data-mod="' + m + '"><b>' + MODELOS[m].t + '</b><span>' + MODELOS[m].s + '</span></button>'; }).join('') + '</div>' +
+    '<div class="rpt-rot">Assunto específico (opcional)</div><input type="search" id="rptQ" placeholder="Fonte, conta, banco, despesa, ata, produto…" autocomplete="off"><div class="rpt-sug" id="rptSug"></div><div id="rptAlvoBox"></div>' +
+    '<div class="rpt-rot">Seções</div>' + secs + '</div>' +
+    '<div class="rpt-rodape"><button type="button" class="forte" id="rptImp">🖨️ Imprimir / salvar PDF</button><button type="button" id="rptFechar">Fechar</button></div></aside>' +
+    '<main class="rpt-mesa"><div class="rpt-status" id="rptStatus"></div><div class="rpt-papel" id="rptFolha"></div></main></div>';
+  document.body.appendChild(f);
+  f.addEventListener('click', function(ev){
+    if (ev.target === f || ev.target.id === 'rptFechar') return fechar();
+    if (ev.target.id === 'rptImp') return imprimir();
+    var opc = ev.target.closest('[data-opc]'); if (opc) { var o = opc.dataset.opc; R.opc[o] = !R.opc[o]; opc.setAttribute('aria-checked', R.opc[o]); pulo(opc); if (R.on[opc.dataset.of]) recruzar(opc.dataset.of); return; }
+    var sec = ev.target.closest('[data-sec]'); if (sec) { var k = sec.dataset.sec; R.on[k] = !R.on[k]; var b = sec.querySelector('[data-sw]'); b.setAttribute('aria-checked', R.on[k]); pulo(b); marcaModelo(null); mostrar(k, R.on[k]); return; }
+    var mod = ev.target.closest('[data-mod]'); if (mod) return aplicarModelo(mod.dataset.mod);
+    var sg = ev.target.closest('[data-sg]'); if (sg) { var a = R.sug[Number(sg.dataset.sg)]; R.alvo = a; document.getElementById('rptSug').innerHTML = ''; document.getElementById('rptQ').value = ''; alvoBox(); mostrar('alvo', true); desenhar('alvo'); return; }
+    if (ev.target.closest('#rptAlvoX')) { R.alvo = null; alvoBox(); mostrar('alvo', false); }
+  });
+  f.querySelector('#rptTit').addEventListener('input', function(e){ R.titulo = e.target.value || 'Relatório'; var h = document.getElementById('rptTitH1'); if (h) h.textContent = R.titulo; });
+  f.querySelector('#rptResp').addEventListener('input', function(e){ R.resp = e.target.value; if (R.on.assinatura) desenhar('assinatura'); });
+  var tq = null; f.querySelector('#rptQ').addEventListener('input', function(e){ clearTimeout(tq); var v = e.target.value; tq = setTimeout(function(){ sugerir(v); }, 160); });
+  document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && f.classList.contains('on')) fechar(); });
+}
+function pulo(b){ b.classList.remove('pulo'); void b.offsetWidth; b.classList.add('pulo'); }
+function recruzar(k){ var b = document.querySelector('#rptFolha .rpt-blo[data-k="' + k + '"]'); if (!b) return; if (reduz || !b.animate) { desenhar(k); return; }
+  b.animate([{ opacity:1 }, { opacity:.2 }], { duration:120, easing:'cubic-bezier(.3,0,1,1)' }).finished.then(function(){ desenhar(k); b.animate([{ opacity:.2 }, { opacity:1 }], { duration:200, easing:'cubic-bezier(.05,.7,.1,1)' }); }); }
+function marcaModelo(m){ document.querySelectorAll('#rptFundo [data-mod]').forEach(function(b){ b.classList.toggle('ativo', b.dataset.mod === m); }); }
+function aplicarModelo(m){
+  marcaModelo(m); var alvo = MODELOS[m].on, i = 0;
+  SECS.forEach(function(s){ var quer = alvo.indexOf(s.k) >= 0; if (R.on[s.k] === quer) return; var atraso = (i++) * 45;
+    setTimeout(function(){ R.on[s.k] = quer; var b = document.querySelector('#rptFundo [data-sw="' + s.k + '"]'); b.setAttribute('aria-checked', quer); pulo(b); mostrar(s.k, quer); }, atraso); });
+}
+function sugerir(q){
+  var box = document.getElementById('rptSug'); q = String(q||'').trim(); if (!q) { box.innerHTML = ''; return; }
+  var L = (window.srlParte && window.srlParte.alvos) ? window.srlParte.alvos(q) : [];
+  var qq = q.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(), vis = {};
+  if (R.D.sat) R.D.sat.itens.forEach(function(x){ var k = x.ata + '|' + x.forn; if (vis[k]) return; var t = [x.ata, 'ata', x.fornNome, x.proc, x.ds].join(' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); if (t.indexOf(qq) >= 0) { vis[k] = 1; L.push({ t:'ata', id:k, rot:'Ata ' + x.ata + ' · ' + (x.fornNome || x.forn), ic:'📦' }); } });
+  R.sug = L.slice(0, 16);
+  box.innerHTML = R.sug.length ? R.sug.map(function(a, i){ return '<button type="button" data-sg="' + i + '">' + a.ic + ' ' + esc(a.rot) + '</button>'; }).join('') : '<span class="meta">Nada encontrado.</span>';
+}
+function alvoBox(){ var b = document.getElementById('rptAlvoBox'); b.innerHTML = R.alvo ? '<div class="rpt-alvo">🎯 ' + esc(R.alvo.rot) + '<button type="button" id="rptAlvoX" aria-label="Tirar assunto">✕</button></div>' : ''; numerar(); status(); }
+function fechar(){ var f = document.getElementById('rptFundo'); f.classList.remove('on'); setTimeout(function(){ f.style.display = 'none'; }, 240); }
+window.srlAbrir = function(){
+  if (!document.getElementById('rptFundo')) { MODELOS.secretaria.on.forEach(function(k){ R.on[k] = true; }); montarTela(); marcaModelo('secretaria'); }
+  var f = document.getElementById('rptFundo'); f.style.display = 'block'; requestAnimationFrame(function(){ f.classList.add('on'); });
+  R.D = {}; R.carregou = {}; montarFolha(); carregar();
+  if (window.srlParte) window.srlParte.emg().then(function(){ if (R.alvo && R.alvo.t === 'despesa') desenhar('alvo'); });
+};
+function imprimir(){
+  var folha = document.querySelector('#rptFolha .rdoc'); if (!folha) return;
+  var clone = folha.cloneNode(true); clone.querySelectorAll('.rpt-blo.some').forEach(function(e){ e.remove(); }); clone.querySelectorAll('.rpt-esq').forEach(function(e){ e.remove(); });
+  var srlCss = ''; document.querySelectorAll('style').forEach(function(s){ var m = s.textContent.match(/\.srl-doc[^{]*\{[^}]*\}/g); if (m) srlCss += m.join('\n'); });
+  var fr = document.getElementById('rptMoldura'); if (fr) fr.remove();
+  fr = document.createElement('iframe'); fr.id = 'rptMoldura'; fr.setAttribute('aria-hidden', 'true'); fr.title = 'impressão';
+  // tamanho real de folha, fora da tela (iframe 0x0 ou escondido imprime em branco)
+  fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none';
+  document.body.appendChild(fr);
+  var w = fr.contentWindow;
+  w.document.open();
+  w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + esc(R.titulo) + '</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>@page{size:A4;margin:12mm 12mm 14mm}html,body{background:#fff;margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    DOC_CSS + '\n.rdoc .kp{grid-template-columns:repeat(4,1fr)}.rdoc .srl-doc,.rdoc .srl-doc *{animation:none!important}.rdoc .kp b.neg,.rdoc b.neg{color:#c23a3a}' + '</style></head><body>' + clone.outerHTML + '</body></html>');
+  w.document.close();
+  var foi = false, vai = function(){ if (foi) return; foi = true; try { w.focus(); w.print(); } catch (e) { alert('Não consegui abrir a impressão: ' + e.message); } };
+  try { (w.document.fonts && w.document.fonts.ready ? w.document.fonts.ready : Promise.resolve()).then(function(){ setTimeout(vai, 250); }); } catch (e) {}
+  setTimeout(vai, 1800);
 }
 })();
 </script>
