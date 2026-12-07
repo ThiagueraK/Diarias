@@ -2575,6 +2575,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 .sld-selo{ font-size:11px; color:var(--text-muted); background:var(--surface2); border:1px solid var(--border); padding:4px 10px; border-radius:999px; cursor:help; }
 .sld-btn{ background:var(--accent); color:#fff; border:none; border-radius:9px; padding:8px 14px; font-weight:600; font-size:13px; cursor:pointer;
   transition: transform 60ms ease, filter 100ms ease; }
+.sld-btn-2{ background:var(--card); color:var(--text); border:1px solid var(--border); }
 .sld-btn:hover{ filter:brightness(1.07); } .sld-btn:active{ transform:scale(.97); } .sld-btn:disabled{ opacity:.6; cursor:wait; }
 .sld-btn:focus-visible, .sld-chip:focus-visible, .sld-grupo-cab:focus-visible{ outline:2px solid var(--accent2); outline-offset:2px; }
 .sld-barra{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 14px; }
@@ -2670,6 +2671,86 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 .emg-rodape{ font-size:11.5px; color:var(--text-dim); padding:0 18px 14px; line-height:1.5; }
 .emg-card.emg-entra{ opacity:0; transform:translateY(8px); animation: sldEntra 360ms cubic-bezier(.05,.7,.1,1) forwards; animation-delay: calc(min(var(--i),6) * 50ms); }
 @media (prefers-reduced-motion: reduce){ .emg-ic{ animation:none; } .emg-card.emg-entra{ animation:none; opacity:1; transform:none; } }
+/* 06/12/2026: ABA SALDOS - graficos (sgf-) e relatorio detalhado (srl-). DESIGN.md §7: so transform/opacity/stroke, 800 ms
+   para grafico desenhando, stagger 50 ms, reduced-motion = sem desenho. */
+.sgf{ display:grid; grid-template-columns: minmax(280px,.9fr) minmax(360px,1.4fr) minmax(260px,.9fr); gap:12px; }
+@media (max-width:1100px){ .sgf{ grid-template-columns:1fr 1fr; } .sgf-card.barras{ grid-column:1 / -1; } }
+@media (max-width:700px){ .sgf{ grid-template-columns:1fr; } }
+.sgf-card{ background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-sm); padding:14px 16px; position:relative; overflow:hidden; transition: box-shadow 160ms, transform 160ms; }
+.sgf-card:hover{ box-shadow:var(--shadow-md); transform:translateY(-1px); }
+.sgf-card h5{ margin:0 0 2px; font-size:13.5px; font-weight:600; }
+.sgf-card .sub{ font-size:11.5px; color:var(--text-muted); margin-bottom:10px; }
+.sgf-anel{ display:flex; gap:14px; align-items:center; }
+.sgf-anel svg{ flex:none; width:150px; height:150px; transform:rotate(-90deg); }
+.sgf-anel circle.seg{ fill:none; stroke-width:22; transition: stroke-dasharray 800ms cubic-bezier(.05,.7,.1,1), opacity 160ms; cursor:pointer; }
+.sgf-anel circle.trilho{ fill:none; stroke:var(--surface2); stroke-width:22; }
+.sgf-anel .centro{ position:absolute; width:150px; height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
+.sgf-anel .centro b{ font-family:var(--mono); font-size:14px; font-variant-numeric:tabular-nums; }
+.sgf-anel .centro span{ font-size:10.5px; color:var(--text-muted); }
+.sgf-anel .roda{ position:relative; width:150px; height:150px; flex:none; }
+.sgf-leg{ display:flex; flex-direction:column; gap:5px; min-width:0; flex:1; }
+.sgf-leg div{ display:grid; grid-template-columns:10px 1fr auto; gap:7px; align-items:center; font-size:12px; cursor:pointer; padding:2px 4px; border-radius:6px; transition: background 100ms; }
+.sgf-leg div:hover, .sgf-leg div.foco{ background:var(--surface2); }
+.sgf-leg i{ width:10px; height:10px; border-radius:3px; }
+.sgf-leg span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sgf-leg b{ font-family:var(--mono); font-weight:500; font-size:11.5px; font-variant-numeric:tabular-nums; }
+.sgf-anel.foco circle.seg:not(.foco){ opacity:.25; }
+.sgf-bar{ display:grid; grid-template-columns:minmax(120px,170px) 1fr minmax(96px,auto); gap:10px; align-items:center; font-size:12px; padding:4px 0; }
+.sgf-bar .rot{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sgf-trilho{ position:relative; height:14px; border-radius:7px; background:var(--surface2); overflow:hidden; }
+.sgf-trilho i{ position:absolute; left:0; right:0; top:0; bottom:0; border-radius:7px; transform-origin:left; transform:scaleX(0); transition: transform 800ms cubic-bezier(.05,.7,.1,1); }
+.sgf-trilho i.saldo{ background: color-mix(in srgb, var(--success) 30%, var(--surface2)); }
+.sgf-trilho i.comp{ background: var(--warning,#c77d18); opacity:.85; }
+.sgf-trilho i.estouro{ background: var(--danger); }
+.sgf-bar .v{ text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:600; }
+.sgf-bar .v.pos{ color:var(--success); } .sgf-bar .v.neg{ color:var(--danger); }
+.sgf-legenda{ display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--text-muted); margin-top:8px; }
+.sgf-legenda i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px; }
+.sgf-banco{ display:grid; grid-template-columns:42px 1fr; gap:10px; align-items:center; padding:6px 0; }
+.sgf-banco .sig{ font-size:11px; font-weight:700; text-align:center; border-radius:8px; padding:6px 0; color:#fff; }
+.sgf-banco .lin{ display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
+.sgf-banco .lin b{ font-family:var(--mono); font-weight:600; font-variant-numeric:tabular-nums; }
+.sgf-banco .sgf-trilho{ height:8px; }
+.sgf-banco .sgf-trilho i{ background:var(--accent); }
+.sgf-dica{ position:absolute; pointer-events:none; background:var(--text); color:#fff; font-size:11.5px; padding:5px 8px; border-radius:7px; white-space:nowrap; opacity:0; transform:translateY(4px); transition: opacity 100ms, transform 100ms; z-index:5; }
+.sgf-dica.on{ opacity:1; transform:none; }
+/* relatorio */
+.srl-fundo{ position:fixed; inset:0; background:rgba(20,30,48,.45); z-index:9990; display:flex; align-items:flex-start; justify-content:center; padding:4vh 16px; opacity:0; transition: opacity 200ms; overflow:auto; }
+.srl-fundo.on{ opacity:1; }
+.srl-caixa{ background:var(--card); border-radius:14px; width:min(1080px,100%); box-shadow:0 24px 60px rgba(20,30,48,.3); transform:scale(.95); opacity:0; transition: transform 300ms cubic-bezier(.05,.7,.1,1) 50ms, opacity 300ms 50ms; }
+.srl-fundo.on .srl-caixa{ transform:none; opacity:1; }
+.srl-topo{ display:flex; gap:10px; align-items:center; padding:16px 18px 10px; border-bottom:1px solid var(--border); }
+.srl-topo b{ font-size:15px; } .srl-topo span{ font-size:12px; color:var(--text-muted); }
+.srl-fechar{ margin-left:auto; border:none; background:var(--surface2); border-radius:8px; width:32px; height:32px; cursor:pointer; font-size:16px; }
+.srl-busca{ padding:12px 18px; display:flex; gap:8px; flex-wrap:wrap; }
+.srl-busca input{ flex:1; min-width:260px; margin:0; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:14px; background:var(--surface,var(--card)); color:var(--text); }
+.srl-busca input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.srl-rap{ display:flex; gap:6px; flex-wrap:wrap; padding:0 18px 10px; }
+.srl-rap button, .srl-sug button{ border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:999px; padding:5px 11px; font-size:12px; cursor:pointer; transition: border-color 100ms, background 100ms; }
+.srl-rap button:hover, .srl-sug button:hover{ border-color:var(--accent); background:var(--card); }
+.srl-sug{ display:flex; gap:6px; flex-wrap:wrap; padding:0 18px 12px; min-height:4px; }
+.srl-sug button em{ font-style:normal; color:var(--text-muted); margin-right:4px; }
+.srl-acoes{ display:flex; gap:8px; padding:10px 18px; border-top:1px solid var(--border); background:var(--surface2); border-radius:0 0 14px 14px; position:sticky; bottom:0; }
+.srl-acoes button{ border:1px solid var(--border); background:var(--card); border-radius:9px; padding:8px 14px; font-size:13px; cursor:pointer; }
+.srl-acoes button.forte{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.srl-acoes button:disabled{ opacity:.5; cursor:default; }
+.srl-previa{ padding:6px 18px 18px; max-height:62vh; overflow:auto; }
+.srl-previa .vazio{ color:var(--text-muted); font-size:13px; padding:30px 0; text-align:center; }
+.srl-doc{ font-size:13px; color:var(--text); line-height:1.5; animation: sldEntra 250ms cubic-bezier(.05,.7,.1,1); }
+.srl-doc h1{ font-size:19px; margin:6px 0 2px; } .srl-doc h2{ font-size:14.5px; margin:18px 0 6px; padding-bottom:4px; border-bottom:1px solid var(--border); }
+.srl-doc .meta{ font-size:11.5px; color:var(--text-muted); }
+.srl-doc .kp{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin:12px 0; }
+.srl-doc .kp div{ border:1px solid var(--border); border-radius:10px; padding:8px 10px; }
+.srl-doc .kp span{ display:block; font-size:10.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.3px; }
+.srl-doc .kp b{ font-family:var(--mono); font-size:15px; font-variant-numeric:tabular-nums; }
+.srl-doc table{ width:100%; border-collapse:collapse; font-size:12px; margin:6px 0; }
+.srl-doc th{ text-align:left; background:var(--surface2); font-size:10.5px; text-transform:uppercase; letter-spacing:.3px; color:var(--text-muted); padding:6px 8px; }
+.srl-doc td{ padding:5px 8px; border-top:1px solid var(--border); }
+.srl-doc td.n, .srl-doc th.n{ text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.srl-doc .pos{ color:var(--success); } .srl-doc .neg{ color:var(--danger); }
+.srl-doc ul{ margin:4px 0; padding-left:18px; } .srl-doc li{ margin:3px 0; }
+.srl-doc .nota{ font-size:11px; color:var(--text-muted); margin-top:16px; border-top:1px dashed var(--border); padding-top:8px; }
+@media (prefers-reduced-motion: reduce){ .sgf-anel circle.seg, .sgf-trilho i{ transition:none; } .srl-caixa, .srl-fundo{ transition:none; } }
 /* 06/12/2026: CAMADA 1 - Situacao da Saude hoje (livre por fonte) - prefixo sit- */
 .sit{ display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
 .sit-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
@@ -2763,7 +2844,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.29.3</span>
+    <span class="header-version">v1.30.0</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -3525,7 +3606,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
         </div>
         <div class="sld-hero-lado">
           <span class="sld-selo" title="Soma de débito menos crédito de cada conta contábil no CP (abertura + meses). Não é o extrato do banco: lançamentos não conciliados podem fazer diferença.">📒 saldo contábil do CP · não é extrato</span>
-          <button class="sld-btn" id="sldRecarregar" type="button">↻ Atualizar</button>
+          <div style="display:flex;gap:8px"><button class="sld-btn sld-btn-2" id="sldRelatorio" type="button" onclick="window.srlAbrir&&srlAbrir()">📄 Relatório</button><button class="sld-btn" id="sldRecarregar" type="button">↻ Atualizar</button></div>
         </div>
       </div>
       <div class="sld-barra card">
@@ -13833,14 +13914,15 @@ window.sitHtml = function(dados, anima){
   var h = '<div class="sit">';
   h += '<div class="sit-tit">🩺 Situação financeira da Saúde hoje</div>';
   h += '<div class="sit-kpis">';
-  h += '<div class="sit-kpi ok' + (anima?' sld-entra':'') + '" style="--i:0"><span>Livre nos recursos vinculados (SUS / Estado)</span><b>' + sitBrl(livreVinc) + '</b><small>soma do que sobra em cada fonte depois de tudo que já foi empenhado</small></div>';
+  h += '<div class="sit-kpi ok' + (anima?' sld-entra':'') + '" style="--i:0"><span>Livre nos recursos vinculados (SUS / Estado)</span><b data-c="' + livreVinc + '">' + sitBrl(livreVinc) + '</b><small>soma do que sobra em cada fonte depois de tudo que já foi empenhado</small></div>';
   if (asps) {
     var falta = Math.max(0, -asps.livreCent);
-    h += '<div class="sit-kpi ' + (falta ? 'aviso' : 'ok') + (anima?' sld-entra':'') + '" style="--i:1"><span>ASPS (recurso próprio): ' + (falta ? 'precisa de repasse da Prefeitura' : 'livre') + '</span><b>' + sitBrl(falta || asps.livreCent) + '</b><small>' + sitCurto(asps.saldoCentavos) + ' nas contas · ' + sitCurto(asps.comprometidoCent) + ' já comprometidos</small></div>';
+    h += '<div class="sit-kpi ' + (falta ? 'aviso' : 'ok') + (anima?' sld-entra':'') + '" style="--i:1"><span>ASPS (recurso próprio): ' + (falta ? 'precisa de repasse da Prefeitura' : 'livre') + '</span><b data-c="' + (falta || asps.livreCent) + '">' + sitBrl(falta || asps.livreCent) + '</b><small>' + sitCurto(asps.saldoCentavos) + ' nas contas · ' + sitCurto(asps.comprometidoCent) + ' já comprometidos</small></div>';
   }
-  h += '<div class="sit-kpi' + (anima?' sld-entra':'') + '" style="--i:2"><span>Comprometido (a pagar + a liquidar + restos)</span><b>' + sitBrl(comp) + '</b><small>' + sitCurto(liqPg) + ' já liquidados esperando pagamento</small></div>';
+  h += '<div class="sit-kpi' + (anima?' sld-entra':'') + '" style="--i:2"><span>Comprometido (a pagar + a liquidar + restos)</span><b data-c="' + comp + '">' + sitBrl(comp) + '</b><small>' + sitCurto(liqPg) + ' já liquidados esperando pagamento</small></div>';
   h += '<div class="sit-kpi ' + (negs.length ? 'alerta' : 'ok') + (anima?' sld-entra':'') + '" style="--i:3"><span>Fontes a descoberto</span><b>' + negs.length + '</b><small>' + (negs.length ? 'empenhado acima do que há na conta' : 'nenhuma fonte com empenho acima do saldo') + '</small></div>';
   h += '</div>';
+  if (window.sgfHtml) h += sgfHtml(dados, anima);
   // frases mastigadas
   var fr = [];
   if (asps) {
@@ -13970,6 +14052,10 @@ function sldRender(anima){
     h += '</div></div>';
   });
   var cont = document.getElementById('sldLista'); cont.innerHTML = h; if (window.sitAnimarBarras) sitAnimarBarras(cont);
+  if (window.sgfAnimar) sgfAnimar(cont);
+  if (anima) cont.querySelectorAll('.sit-kpi b[data-c]').forEach(function(el){ var fim = Number(el.dataset.c) || 0; if (reduz) return; var ini = performance.now(), vez = (el._v = (el._v||0) + 1);
+    (function passo(t){ if (el._v !== vez) return; var p = Math.min(1,(t-ini)/800), e = 1-Math.pow(1-p,3); el.textContent = 'R$ ' + brl(Math.round(fim*e)); if (p<1) requestAnimationFrame(passo); })(ini);
+    setTimeout(function(){ if (el._v === vez) el.textContent = 'R$ ' + brl(fim); }, 920); });
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ cont.querySelectorAll('.sld-grupo.aberto .sld-enche').forEach(function(e){ e.style.transform = 'scaleX(' + e.dataset.p + ')'; }); }); });
 }
 document.addEventListener('click', function(ev){
@@ -14178,6 +14264,225 @@ document.getElementById('emgQ').addEventListener('input', function(e){ clearTime
 var tV = null;
 document.getElementById('emgV').addEventListener('input', function(e){ clearTimeout(tV); var v = e.target.value; tV = setTimeout(function(){ EMG.valor = cents(v); buscar(); }, 250); });
 document.getElementById('tabSaldos').addEventListener('click', function(){ setTimeout(carregar, 400); });
+})();
+</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// 06/12/2026: ABA SALDOS - GRAFICOS (sgf-) e RELATORIO DETALHADO (srl-). Dados: os mesmos da aba (cp-saldo-contas-listar)
+// e do modo emergencia (cp-emergencia-dados, despesas/dotacoes). Graficos em SVG/CSS puros (DESIGN.md §7.4: sem lib).
+// ═══════════════════════════════════════════════════════
+(function(){
+var COR = ['#2f7d5d','#2563eb','#c77d18','#0d9488','#7c3aed','#d64545','#64748b','#a16207'];
+var BANCO = { '1':'Banco do Brasil', '41':'Banrisul', '104':'Caixa', '748':'Sicredi', '756':'Sicoob', '237':'Bradesco', '341':'Itaú', '33':'Santander' };
+var SIG = { '1':'BB', '41':'BRS', '104':'CEF', '748':'SIC', '756':'SCB', '237':'BRD', '341':'ITA', '33':'SAN' };
+var CORB = { '1':'#c9a400', '41':'#1f4e9c', '104':'#0b6db7', '748':'#3d8c2f', '756':'#00726b' };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+function brl(c){ return 'R$ ' + (c/100).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function curto(c){ var v = Math.abs(c)/100, s = c < 0 ? '−' : ''; if (v >= 1e6) return s + 'R$ ' + (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' mi'; if (v >= 1e3) return s + 'R$ ' + Math.round(v/1e3).toLocaleString('pt-BR') + ' mil'; return s + 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function sa(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+function contasSaude(d){ return (d.contas || []).filter(function(c){ return c.saude; }); }
+// ---------------- graficos ----------------
+function anel(F, estatico){
+  var pos = F.filter(function(f){ return f.saldoCentavos > 0; }).sort(function(a,b){ return b.saldoCentavos - a.saldoCentavos; });
+  var tot = pos.reduce(function(a,f){ return a + f.saldoCentavos; }, 0); if (!tot) return '';
+  var fat = pos.slice(0, 6); var resto = pos.slice(6).reduce(function(a,f){ return a + f.saldoCentavos; }, 0);
+  if (resto) fat.push({ rotulo:'Outras fontes', chave:'', saldoCentavos:resto });
+  var r = 60, C = 2 * Math.PI * r, acc = 0, segs = '', leg = '';
+  fat.forEach(function(f, i){
+    var len = C * f.saldoCentavos / tot, cor = COR[i % COR.length];
+    segs += '<circle class="seg" data-i="' + i + '" cx="75" cy="75" r="' + r + '" stroke="' + cor + '" style="stroke-dasharray:' + (estatico ? len.toFixed(2) + ' ' + (C-len).toFixed(2) : '0 ' + C.toFixed(2)) + ';stroke-dashoffset:' + (-acc).toFixed(2) + ';transition-delay:' + (i*50) + 'ms" data-d="' + len.toFixed(2) + ' ' + (C-len).toFixed(2) + '" data-t="' + esc(f.rotulo + ': ' + brl(f.saldoCentavos) + ' (' + Math.round(100*f.saldoCentavos/tot) + '%)') + '"></circle>';
+    leg += '<div data-i="' + i + '"><i style="background:' + cor + '"></i><span title="' + esc(f.rotulo + (f.chave ? ' · fonte ' + f.chave : '')) + '">' + esc(f.rotulo) + '</span><b>' + Math.round(100*f.saldoCentavos/tot) + '%</b></div>';
+    acc += len;
+  });
+  return '<div class="sgf-anel"><div class="roda"><svg viewBox="0 0 150 150"><circle class="trilho" cx="75" cy="75" r="' + r + '"></circle>' + segs + '</svg><div class="centro"><b>' + curto(tot) + '</b><span>nas contas</span></div></div><div class="sgf-leg">' + leg + '</div></div>';
+}
+function barras(F, estatico){
+  var L = F.slice().sort(function(a,b){ return Math.max(b.saldoCentavos,b.comprometidoCent) - Math.max(a.saldoCentavos,a.comprometidoCent); }).slice(0, 8);
+  var mx = L.reduce(function(a,f){ return Math.max(a, f.saldoCentavos, f.comprometidoCent); }, 1);
+  var st = function(p){ return estatico ? 'transform:scaleX(' + p.toFixed(4) + ')' : ''; };
+  return L.map(function(f, i){
+    var ps = Math.max(0, f.saldoCentavos) / mx, pc = Math.min(f.comprometidoCent, Math.max(0, f.saldoCentavos)) / mx, pe = f.comprometidoCent > f.saldoCentavos ? f.comprometidoCent / mx : 0;
+    return '<div class="sgf-bar" title="' + esc(f.rotulo + ' · saldo ' + brl(f.saldoCentavos) + ' · comprometido ' + brl(f.comprometidoCent)) + '"><span class="rot">' + esc(f.rotulo) + '</span><div class="sgf-trilho">' +
+      (pe ? '<i class="estouro" data-p="' + pe.toFixed(4) + '" style="transition-delay:' + (i*50) + 'ms;' + st(pe) + '"></i>' : '') +
+      '<i class="saldo" data-p="' + ps.toFixed(4) + '" style="transition-delay:' + (i*50) + 'ms;' + st(ps) + '"></i><i class="comp" data-p="' + pc.toFixed(4) + '" style="transition-delay:' + (i*50+120) + 'ms;' + st(pc) + '"></i></div>' +
+      '<span class="v ' + (f.livreCent < 0 ? 'neg' : 'pos') + '">' + curto(f.livreCent) + '</span></div>';
+  }).join('') + '<div class="sgf-legenda"><span><i style="background:color-mix(in srgb, var(--success) 30%, var(--surface2))"></i>saldo nas contas</span><span><i style="background:var(--warning,#c77d18)"></i>já comprometido</span><span><i style="background:var(--danger)"></i>comprometido acima do saldo</span><span>à direita: livre</span></div>';
+}
+function bancos(contas, estatico){
+  var s = {}; contas.forEach(function(c){ s[c.banco] = (s[c.banco]||0) + c.saldoCentavos; });
+  var ks = Object.keys(s).filter(function(k){ return s[k] > 0; }).sort(function(a,b){ return s[b]-s[a]; });
+  var mx = ks.length ? s[ks[0]] : 1;
+  return ks.slice(0, 6).map(function(k, i){ var p = s[k]/mx;
+    return '<div class="sgf-banco"><span class="sig" style="background:' + (CORB[k] || '#64748b') + '">' + esc(SIG[k] || k) + '</span><div><div class="lin"><span>' + esc(BANCO[k] || 'Banco ' + k) + '</span><b>' + curto(s[k]) + '</b></div><div class="sgf-trilho"><i data-p="' + p.toFixed(4) + '" style="transition-delay:' + (i*50) + 'ms;' + (estatico ? 'transform:scaleX(' + p.toFixed(4) + ')' : '') + '"></i></div></div></div>';
+  }).join('');
+}
+window.sgfHtml = function(d, anima){
+  var F = (d && d.fontes) || []; if (!F.length) return '';
+  var cs = contasSaude(d);
+  return '<div class="sgf' + (anima ? ' sld-entra' : '') + '" style="--i:2">' +
+    '<div class="sgf-card"><h5>Onde está o dinheiro</h5><div class="sub">saldo das contas da Saúde por fonte de recurso</div>' + anel(F) + '</div>' +
+    '<div class="sgf-card barras"><h5>Livre × comprometido por fonte</h5><div class="sub">as 8 maiores fontes · barra laranja = empenhado e ainda não pago</div>' + barras(F) + '</div>' +
+    '<div class="sgf-card"><h5>Por banco</h5><div class="sub">saldo das contas da Saúde</div>' + bancos(cs) + '</div></div>';
+};
+window.sgfAnimar = function(cont){
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    cont.querySelectorAll('.sgf-anel circle.seg').forEach(function(c){ c.style.strokeDasharray = c.dataset.d; });
+    cont.querySelectorAll('.sgf-trilho i').forEach(function(e){ e.style.transform = 'scaleX(' + e.dataset.p + ')'; });
+  }); });
+};
+// interacao do anel: passar o mouse realca a fatia e mostra o valor
+var dica = null;
+function mostraDica(ev, txt){ if (!dica) { dica = document.createElement('div'); dica.className = 'sgf-dica'; document.body.appendChild(dica); } dica.textContent = txt; dica.style.left = (ev.pageX + 12) + 'px'; dica.style.top = (ev.pageY - 30) + 'px'; dica.classList.add('on'); }
+function realca(anelEl, i){ anelEl.classList.toggle('foco', i != null); anelEl.querySelectorAll('[data-i]').forEach(function(e){ e.classList.toggle('foco', String(e.dataset.i) === String(i)); }); }
+document.addEventListener('mousemove', function(ev){
+  var seg = ev.target.closest && ev.target.closest('.sgf-anel [data-i]');
+  var an = ev.target.closest && ev.target.closest('.sgf-anel');
+  document.querySelectorAll('.sgf-anel.foco').forEach(function(a){ if (a !== an) realca(a, null); });
+  if (seg && an) { realca(an, seg.dataset.i); var c = an.querySelector('circle.seg[data-i="' + seg.dataset.i + '"]'); if (c) mostraDica(ev, c.dataset.t); }
+  else { if (an) realca(an, null); if (dica) dica.classList.remove('on'); }
+});
+// ---------------- relatorio ----------------
+var EMGD = null;
+function emgDados(){ if (EMGD) return Promise.resolve(EMGD); return sgdFetch(SGD_WORKER_URL + '?action=cp-emergencia-dados', { method:'GET' }).then(function(r){ return r.json(); }).then(function(j){ if (j && j.ok) EMGD = j; return EMGD; }).catch(function(){ return null; }); }
+function dados(){ return window.sldDadosAtual && window.sldDadosAtual(); }
+function quandoTxt(ms){ return ms ? new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—'; }
+function alvos(q){
+  var d = dados(), out = [], qq = sa(q).trim(); if (!d) return out;
+  var tem = function(t){ return !qq || sa(t).indexOf(qq) >= 0; };
+  (d.fontes || []).forEach(function(f){ if (tem(f.rotulo + ' ' + f.chave + ' ' + f.nomeFonte + ' fonte')) out.push({ t:'fonte', id:f.chave, rot:f.rotulo + ' (' + f.chave + ')', ic:'🧾' }); });
+  var bs = {}; (d.contas || []).forEach(function(c){ bs[c.banco] = 1; if (qq && tem(c.conta + ' ' + c.nome + ' ' + c.cc + '-' + c.dg + ' conta')) out.push({ t:'conta', id:String(c.conta), rot:c.conta + ' · ' + c.nome, ic:'🏦' }); });
+  Object.keys(bs).forEach(function(b){ if (tem((BANCO[b] || 'banco ' + b) + ' banco')) out.push({ t:'banco', id:b, rot:BANCO[b] || 'Banco ' + b, ic:'🏛️' }); });
+  if (EMGD && qq) Object.keys(EMGD.despesas || {}).forEach(function(k){ var c = EMGD.despesas[k]; if (tem(k + ' ' + c.nat + ' despesa dotacao')) out.push({ t:'despesa', id:k, rot:k + ' · ' + c.nat + ' (fonte ' + c.fonte + ')', ic:'📑' }); });
+  return out.slice(0, 14);
+}
+function cab(titulo, sub){ var d = dados(); return '<div class="srl-doc"><div class="meta">Prefeitura Municipal de Tupanciretã · Secretaria Municipal de Saúde (FMS) · gerado em ' + quandoTxt(Date.now()) + '</div><h1>' + esc(titulo) + '</h1><div class="meta">' + esc(sub || '') + ' · saldos contábeis lidos do CP em ' + quandoTxt(d && d.em) + '</div>'; }
+function kp(lst){ return '<div class="kp">' + lst.map(function(x){ return '<div><span>' + esc(x[0]) + '</span><b class="' + (x[2] || '') + '">' + x[1] + '</b></div>'; }).join('') + '</div>'; }
+function tabFontes(F){
+  return '<table><tr><th>Fonte</th><th class="n">Saldo nas contas</th><th class="n">Liquidado a pagar</th><th class="n">A liquidar</th><th class="n">Restos</th><th class="n">Livre</th></tr>' + F.map(function(f){
+    return '<tr><td>' + esc(f.rotulo) + '<br><span class="meta">fonte ' + esc(f.chave) + ' · ' + f.contas.length + ' conta(s)</span></td><td class="n">' + brl(f.saldoCentavos) + '</td><td class="n">' + brl(f.liqPgCent) + '</td><td class="n">' + brl(f.aLiqCent) + '</td><td class="n">' + brl(f.restosCent) + '</td><td class="n ' + (f.livreCent < 0 ? 'neg' : 'pos') + '"><b>' + brl(f.livreCent) + '</b></td></tr>'; }).join('') + '</table>';
+}
+function tabContas(cs){ return '<table><tr><th>Conta</th><th>Nome</th><th>Banco · ag · c/c</th><th>Fonte</th><th class="n">Saldo</th></tr>' + cs.map(function(c){ return '<tr><td class="n" style="text-align:left">' + c.conta + '</td><td>' + esc(c.nome) + '</td><td>' + esc((BANCO[c.banco] || c.banco) + ' · ' + c.agencia + ' · ' + c.cc + (c.dg ? '-' + c.dg : '')) + '</td><td>' + esc(c.fonte) + '</td><td class="n ' + (c.saldoCentavos < 0 ? 'neg' : '') + '">' + brl(c.saldoCentavos) + '</td></tr>'; }).join('') + '</table>'; }
+function dotacoesDaFonte(f){
+  if (!EMGD) return '';
+  var base = function(x){ x = Number(x); return x >= 1000 ? 1000 + (x % 1000) : x; };
+  var vis = {}, L = [];
+  Object.keys(EMGD.despesas || {}).forEach(function(k){ var c = EMGD.despesas[k]; if (base(c.fonte) + '/' + c.aplic !== f.chave || !c.saldoPrincipal) return; var p = c.principal || c.d; if (vis[p]) return; vis[p] = 1; var pr = EMGD.despesas[p] || c; L.push({ p:p, nat:pr.nat || c.nat, s:c.saldoPrincipal }); });
+  if (!L.length) return '';
+  L.sort(function(a,b){ return b.s.cred - a.s.cred; });
+  return '<h2>Dotações desta fonte (despesas principais)</h2><table><tr><th>Despesa</th><th>Natureza</th><th class="n">Créditos</th><th class="n">Empenhado</th><th class="n">Saldo da dotação</th></tr>' + L.slice(0, 40).map(function(x){ return '<tr><td class="n" style="text-align:left">' + x.p + '</td><td>' + esc(x.nat) + '</td><td class="n">' + brl(x.s.cred) + '</td><td class="n">' + brl(x.s.emp) + '</td><td class="n ' + (x.s.disp > 0 ? 'pos' : 'neg') + '">' + brl(x.s.disp) + '</td></tr>'; }).join('') + '</table>' + (L.length > 40 ? '<div class="meta">+ ' + (L.length - 40) + ' dotações menores</div>' : '');
+}
+function relGeral(){
+  var d = dados(), F = (d.fontes || []), cs = contasSaude(d);
+  var tot = cs.reduce(function(a,c){ return a + c.saldoCentavos; }, 0), comp = F.reduce(function(a,f){ return a + f.comprometidoCent; }, 0);
+  var asps = F.filter(function(f){ return f.proprio; })[0], vinc = F.filter(function(f){ return !f.proprio; });
+  var livreV = vinc.reduce(function(a,f){ return a + Math.max(0, f.livreCent); }, 0), negs = vinc.filter(function(f){ return f.livreCent < -100; });
+  var h = cab('Situação financeira da Saúde', 'Relatório geral');
+  h += kp([['Saldo nas contas da Saúde', brl(tot)], ['Comprometido', brl(comp)], ['Livre nos vinculados', brl(livreV), 'pos'], ['Fontes a descoberto', String(negs.length), negs.length ? 'neg' : 'pos']]);
+  h += '<h2>Em poucas palavras</h2><ul>';
+  if (asps) h += '<li>' + (asps.livreCent < 0 ? 'O recurso próprio (ASPS) depende de repasse da Prefeitura de <b>' + brl(-asps.livreCent) + '</b> para pagar o que já foi empenhado.' : 'O recurso próprio (ASPS) tem <b>' + brl(asps.livreCent) + '</b> livres.') + '</li>';
+  negs.forEach(function(f){ h += '<li><b>' + esc(f.rotulo) + '</b> (fonte ' + esc(f.chave) + ') está ' + brl(-f.livreCent) + ' a descoberto.</li>'; });
+  vinc.filter(function(f){ return f.livreCent > 0; }).sort(function(a,b){ return b.livreCent - a.livreCent; }).slice(0, 3).forEach(function(f){ h += '<li>Folga em <b>' + esc(f.rotulo) + '</b>: ' + brl(f.livreCent) + ' livres.</li>'; });
+  h += '</ul><h2>Gráficos</h2><div class="sgf" style="grid-template-columns:1fr 1.4fr">' + '<div class="sgf-card"><h5>Onde está o dinheiro</h5>' + anel(F, true) + '</div><div class="sgf-card"><h5>Livre × comprometido</h5>' + barras(F, true) + '</div></div>';
+  h += '<h2>Por fonte de recurso</h2>' + tabFontes(F) + '<h2>Contas bancárias da Saúde</h2>' + tabContas(cs.slice().sort(function(a,b){ return b.saldoCentavos - a.saldoCentavos; }));
+  return h + nota() + '</div>';
+}
+function relFonte(id){
+  var d = dados(), f = (d.fontes || []).filter(function(x){ return x.chave === id; })[0]; if (!f) return '<div class="vazio">Fonte não encontrada.</div>';
+  var pct = f.saldoCentavos > 0 ? Math.round(100 * f.comprometidoCent / f.saldoCentavos) : null;
+  var h = cab(f.rotulo, 'Fonte ' + f.chave + (f.nomeFonte ? ' · ' + f.nomeFonte : ''));
+  h += kp([['Saldo nas contas', brl(f.saldoCentavos)], ['Comprometido', brl(f.comprometidoCent) + (pct != null ? ' (' + pct + '%)' : '')], ['Livre', brl(f.livreCent), f.livreCent < 0 ? 'neg' : 'pos'], ['Empenhos em aberto', String(f.nEmpenhos || 0)]]);
+  h += '<h2>Composição do comprometido</h2><table><tr><th>Item</th><th class="n">Valor</th></tr><tr><td>Liquidado esperando pagamento</td><td class="n">' + brl(f.liqPgCent) + '</td></tr><tr><td>Empenhado a liquidar</td><td class="n">' + brl(f.aLiqCent) + '</td></tr><tr><td>Restos a pagar de anos anteriores</td><td class="n">' + brl(f.restosCent) + '</td></tr><tr><td><b>Total comprometido</b></td><td class="n"><b>' + brl(f.comprometidoCent) + '</b></td></tr></table>';
+  h += '<h2>Contas desta fonte</h2>' + (f.contas.length ? '<table><tr><th>Conta</th><th>Nome</th><th class="n">Saldo</th></tr>' + f.contas.map(function(c){ return '<tr><td>' + c.conta + '</td><td>' + esc(c.nome) + '</td><td class="n">' + brl(c.saldoCentavos) + '</td></tr>'; }).join('') + '</table>' : '<div class="meta">Nenhuma conta bancária própria desta fonte.</div>');
+  h += '<h2>Leitura</h2><ul><li>' + (f.livreCent >= 0 ? 'Há <b>' + brl(f.livreCent) + '</b> livres: novos empenhos nesta fonte cabem até esse valor (confira também o saldo da dotação).' : (f.proprio ? 'Recurso próprio: o FMS depende de repasse da Prefeitura de ' + brl(-f.livreCent) + '.' : 'A fonte está ' + brl(-f.livreCent) + ' a descoberto: novo empenho só com o próximo repasse ou suplementação.')) + '</li></ul>';
+  return h + dotacoesDaFonte(f) + nota() + '</div>';
+}
+function relConta(id){
+  var d = dados(), c = (d.contas || []).filter(function(x){ return String(x.conta) === String(id); })[0]; if (!c) return '<div class="vazio">Conta não encontrada.</div>';
+  var mesma = (d.contas || []).filter(function(x){ return x.banco === c.banco && x.agencia === c.agencia && x.cc === c.cc && x.dg === c.dg; });
+  var base = function(x){ x = Number(x); return x >= 1000 ? 1000 + (x % 1000) : x; };
+  var f = (d.fontes || []).filter(function(x){ return x.chave === base(c.fonte) + '/' + c.aplicacao; })[0];
+  var h = cab('Conta ' + c.conta + ' · ' + c.nome, (BANCO[c.banco] || 'Banco ' + c.banco) + ' · agência ' + c.agencia + ' · c/c ' + c.cc + (c.dg ? '-' + c.dg : ''));
+  h += kp([['Saldo contábil', brl(c.saldoCentavos), c.saldoCentavos < 0 ? 'neg' : ''], ['Fonte', esc(c.fonte) + ' / ' + esc(c.aplicacao)], ['Recurso', c.federal ? 'federal' : 'municipal/estadual'], ['Na mesma conta bancária', mesma.length + ' conta(s) contábil(eis)']]);
+  if (f) h += '<h2>A fonte desta conta</h2><ul><li><b>' + esc(f.rotulo) + '</b>: saldo ' + brl(f.saldoCentavos) + ', comprometido ' + brl(f.comprometidoCent) + ', livre <b class="' + (f.livreCent < 0 ? 'neg' : 'pos') + '">' + brl(f.livreCent) + '</b>.</li></ul>';
+  if (mesma.length > 1) h += '<h2>Outras contas contábeis na mesma conta bancária</h2>' + tabContas(mesma);
+  return h + nota() + '</div>';
+}
+function relBanco(id){
+  var d = dados(), cs = (d.contas || []).filter(function(x){ return String(x.banco) === String(id) && x.saude; });
+  var tot = cs.reduce(function(a,c){ return a + c.saldoCentavos; }, 0);
+  var h = cab((BANCO[id] || 'Banco ' + id) + ' · contas da Saúde', 'Relatório por banco');
+  h += kp([['Saldo', brl(tot)], ['Contas contábeis', String(cs.length)]]);
+  return h + '<h2>Contas</h2>' + tabContas(cs.sort(function(a,b){ return b.saldoCentavos - a.saldoCentavos; })) + nota() + '</div>';
+}
+function relDespesa(id){
+  if (!EMGD) return '<div class="vazio">Carregando as dotações…</div>';
+  var c = EMGD.despesas[id]; if (!c) return '<div class="vazio">Despesa não encontrada.</div>';
+  var s = c.saldoPrincipal || { cred:0, emp:0, resv:0, bloq:0, disp:0 }, pr = c.principal && c.principal != c.d ? EMGD.despesas[c.principal] : null;
+  var usos = (EMGD.padroes || []).filter(function(r){ return (r.d || []).indexOf(String(id)) >= 0; }).sort(function(a,b){ return a.dt < b.dt ? 1 : -1; });
+  var h = cab('Despesa ' + id + ' · ' + c.nat, 'Fonte ' + c.fonte + ' · ' + (c.nmAplic || '') + (pr ? ' · despesa principal ' + c.principal + ' (' + pr.nat + ')' : ''));
+  h += kp([['Créditos da dotação', brl(s.cred)], ['Empenhado', brl(s.emp)], ['Reservado/bloqueado', brl(s.resv + s.bloq)], ['Saldo da dotação', brl(s.disp), s.disp > 0 ? 'pos' : 'neg']]);
+  if (c.uso) h += '<div class="meta">Empenhado nesta despesa (desdobramento): ' + brl(c.uso.emp) + '</div>';
+  h += '<h2>Como o Cassiano usou esta despesa</h2>' + (usos.length ? '<table><tr><th>Data</th><th>Processo</th><th>Objeto / fornecedor</th><th class="n">Valor</th></tr>' + usos.slice(0, 30).map(function(r){ return '<tr><td>' + esc(r.dt.split('-').reverse().join('/')) + '</td><td>' + esc(r.p) + '</td><td>' + esc(r.fo || r.o) + '</td><td class="n">' + (r.v ? 'R$ ' + esc(r.v) : '—') + '</td></tr>'; }).join('') + '</table>' : '<div class="meta">Sem despachos de dotação do Cassiano com esta despesa.</div>');
+  return h + nota() + '</div>';
+}
+function nota(){ return '<div class="nota">Saldo contábil do CP (débito − crédito de cada conta), não é extrato bancário. Livre = saldo das contas − liquidado a pagar − a liquidar − restos a pagar da Saúde (órgão 22) na fonte. Dotação = créditos (orçado + suplementado + especiais − reduções) − empenhado − reservado. Gerado pelo SGD.</div>'; }
+var SRL = { alvo:null, html:'' };
+function gerar(a){
+  SRL.alvo = a; var p = document.getElementById('srlPrevia');
+  var html = a.t === 'geral' ? relGeral() : a.t === 'fonte' ? relFonte(a.id) : a.t === 'conta' ? relConta(a.id) : a.t === 'banco' ? relBanco(a.id) : relDespesa(a.id);
+  SRL.html = html; p.innerHTML = html; document.getElementById('srlImprimir').disabled = false;
+  var doc = p.querySelector('.srl-doc'); if (doc) window.sgfAnimar(doc);
+}
+function sugerir(){
+  var q = document.getElementById('srlQ').value, L = alvos(q);
+  document.getElementById('srlSug').innerHTML = q.trim() ? (L.length ? L.map(function(a, i){ return '<button type="button" data-k="' + i + '"><em>' + a.ic + '</em>' + esc(a.rot) + '</button>'; }).join('') : '<span class="meta">Nada encontrado. Tente o nome da fonte, nº da conta, banco ou nº da despesa.</span>') : '';
+  SRL.sug = L;
+}
+window.srlAbrir = function(){
+  if (!dados()) { alert('Abra a aba Saldos e espere carregar.'); return; }
+  var f = document.getElementById('srlFundo');
+  if (!f) {
+    f = document.createElement('div'); f.id = 'srlFundo'; f.className = 'srl-fundo';
+    f.innerHTML = '<div class="srl-caixa" role="dialog" aria-label="Relatório detalhado"><div class="srl-topo"><div><b>📄 Relatório detalhado</b><br><span>sobre qualquer fonte, conta, banco ou despesa da Saúde</span></div><button class="srl-fechar" type="button" aria-label="Fechar">✕</button></div>' +
+      '<div class="srl-busca"><input id="srlQ" type="search" placeholder="Sobre o quê? Ex.: ASPS, atenção primária, 1600, Banrisul, conta 8492, despesa 9026, gasolina…" autocomplete="off"></div>' +
+      '<div class="srl-rap"><button type="button" data-r="geral">🩺 Situação geral da Saúde</button><button type="button" data-r="asps">🏛️ ASPS (recurso próprio)</button><button type="button" data-r="neg">⚠️ Fontes a descoberto</button></div>' +
+      '<div class="srl-sug" id="srlSug"></div><div class="srl-previa" id="srlPrevia"><div class="vazio">Escolha um assunto acima para montar o relatório.</div></div>' +
+      '<div class="srl-acoes"><button type="button" class="forte" id="srlImprimir" disabled>🖨️ Imprimir / salvar PDF</button><button type="button" id="srlFechar2">Fechar</button></div></div>';
+    document.body.appendChild(f);
+    var tq = null;
+    f.querySelector('#srlQ').addEventListener('input', function(){ clearTimeout(tq); tq = setTimeout(sugerir, 150); });
+    f.addEventListener('click', function(ev){
+      if (ev.target === f || ev.target.closest('.srl-fechar') || ev.target.id === 'srlFechar2') return fechar();
+      var b = ev.target.closest('[data-k]'); if (b) return gerar(SRL.sug[Number(b.dataset.k)]);
+      var r = ev.target.closest('[data-r]');
+      if (r) { var d = dados();
+        if (r.dataset.r === 'geral') return gerar({ t:'geral' });
+        if (r.dataset.r === 'asps') { var a = (d.fontes || []).filter(function(x){ return x.proprio; })[0]; return a ? gerar({ t:'fonte', id:a.chave }) : null; }
+        if (r.dataset.r === 'neg') { var n = (d.fontes || []).filter(function(x){ return !x.proprio && x.livreCent < -100; }); document.getElementById('srlSug').innerHTML = n.length ? n.map(function(x, i){ return '<button type="button" data-k="' + i + '"><em>🧾</em>' + esc(x.rotulo + ' (' + x.chave + ')') + '</button>'; }).join('') : '<span class="meta">Nenhuma fonte a descoberto.</span>'; SRL.sug = n.map(function(x){ return { t:'fonte', id:x.chave }; }); return; }
+      }
+      if (ev.target.id === 'srlImprimir') return imprimir();
+    });
+    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && document.getElementById('srlFundo') && document.getElementById('srlFundo').classList.contains('on')) fechar(); });
+  }
+  f.style.display = 'flex'; requestAnimationFrame(function(){ f.classList.add('on'); });
+  setTimeout(function(){ var q = document.getElementById('srlQ'); if (q) q.focus(); }, 320);
+  emgDados().then(function(){ if (SRL.alvo && SRL.alvo.t === 'despesa') gerar(SRL.alvo); });
+};
+function fechar(){ var f = document.getElementById('srlFundo'); if (!f) return; f.classList.remove('on'); setTimeout(function(){ f.style.display = 'none'; }, 200); }
+function imprimir(){
+  if (!SRL.html) return;
+  var css = ''; document.querySelectorAll('style').forEach(function(s){ if (/\.srl-doc|\.sgf/.test(s.textContent)) css += s.textContent; });
+  // moldura escondida na propria pagina (nao depende de liberar pop-up)
+  var fr = document.getElementById('srlMoldura'); if (fr) fr.remove();
+  fr = document.createElement('iframe'); fr.id = 'srlMoldura'; fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(fr);
+  var w = fr.contentWindow;
+  w.document.open();
+  w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório SGD</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>:root{--bg:#fff;--card:#fff;--surface:#fff;--surface2:#f1f3f6;--border:#e3e7ed;--accent:#2f7d5d;--success:#1f9d57;--warning:#c77d18;--danger:#d64545;--text:#1a2230;--text-muted:#5b6675;--text-dim:#97a1b0;--mono:"IBM Plex Mono",monospace;--shadow-sm:none;--shadow-md:none}body{font-family:"IBM Plex Sans",sans-serif;margin:24px;color:#1a2230}@keyframes sldEntra{to{opacity:1;transform:none}}' + css + '.srl-doc{animation:none}.sgf-card:hover{transform:none}@page{margin:14mm}@media print{body{margin:0}.sgf{break-inside:avoid}tr{break-inside:avoid}}</style></head><body>' + SRL.html + '</body></html>');
+  w.document.close();
+  setTimeout(function(){ try { w.focus(); w.print(); } catch (e) { alert('Não consegui abrir a impressão: ' + e.message); } }, 700);
+}
 })();
 </script>
 </body>
