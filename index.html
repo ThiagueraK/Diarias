@@ -2380,6 +2380,45 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
   /* 15/11/2026: ROBO DO CP AO VIVO (prefixo cav-) - video da tela do robo, ritmo, processos com trilha e passo a passo */
   .cav{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
   @media(max-width:1000px){.cav{grid-template-columns:1fr}}
+  /* 07/12/2026: CONFERENCIA DOS LOTES (prefixo lcf-) - CP, 1Doc, Tabela e banco por processo. So le o que o SGD guarda. */
+  .lcf{margin:0 0 14px;color:var(--ce-text)}
+  .lcf-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 2px 10px}
+  .lcf-top h3{margin:0;font-size:16px;color:var(--ce-text)}
+  .lcf-top small{color:var(--ce-muted)}
+  .lcf-lote{background:var(--ce-glass);border:1px solid rgba(121,137,159,0.22);border-radius:14px;padding:14px 16px;margin-bottom:12px;opacity:0;transform:translateY(8px);animation:lcfEntra .42s cubic-bezier(.05,.7,.1,1) forwards}
+  .lcf-lote.tem-prob{border-color:color-mix(in srgb,var(--ce-danger) 45%,rgba(121,137,159,0.22))}
+  .lcf-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;user-select:none}
+  .lcf-cab b{font-size:15px;color:var(--ce-text)}
+  .lcf-cab .lcf-sit{margin-left:auto;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px}
+  .lcf-sit.ok{background:color-mix(in srgb,var(--ce-ok) 14%,transparent);color:var(--ce-ok)}
+  .lcf-sit.prob{background:color-mix(in srgb,var(--ce-danger) 14%,transparent);color:var(--ce-danger);animation:lcfPulsa 2.4s ease-in-out 3}
+  .lcf-sit.esp{background:color-mix(in srgb,var(--ce-cyan) 12%,transparent);color:var(--ce-cyan)}
+  .lcf-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+  @media(max-width:760px){.lcf-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .lcf-col{background:rgba(255,255,255,0.04);border-radius:10px;padding:9px 11px}
+  .lcf-col small{display:block;color:var(--ce-muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  .lcf-col b{font-size:20px;font-variant-numeric:tabular-nums;color:var(--ce-text)}
+  .lcf-col b i{font-style:normal;font-size:13px;color:var(--ce-muted);font-weight:500}
+  .lcf-barra{height:4px;border-radius:4px;background:rgba(121,137,159,0.22);margin-top:6px;overflow:hidden}
+  .lcf-barra i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--ce-ok);transition:transform .9s cubic-bezier(.2,0,0,1)}
+  .lcf-barra i.aguarda{background:var(--ce-cyan)}
+  .lcf-barra i.ruim{background:var(--ce-danger)}
+  .lcf-itens{margin-top:12px;display:none}
+  .lcf-lote.aberto .lcf-itens{display:block}
+  .lcf-it{display:grid;grid-template-columns:110px minmax(0,1.3fr) 80px repeat(4,minmax(0,.7fr));gap:8px;align-items:center;padding:7px 4px;border-top:1px solid rgba(121,137,159,0.22);font-size:13px;opacity:0;animation:lcfEntra .3s cubic-bezier(.05,.7,.1,1) forwards}
+  @media(max-width:760px){.lcf-it{grid-template-columns:1fr 1fr;row-gap:4px}}
+  .lcf-it.prob{background:color-mix(in srgb,var(--ce-danger) 6%,transparent)}
+  .lcf-ch{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;justify-self:start;white-space:nowrap}
+  .lcf-ch.ok{color:var(--ce-ok);background:color-mix(in srgb,var(--ce-ok) 12%,transparent)}
+  .lcf-ch.ag{color:var(--ce-cyan);background:color-mix(in srgb,var(--ce-cyan) 10%,transparent)}
+  .lcf-ch.ruim{color:var(--ce-danger);background:color-mix(in srgb,var(--ce-danger) 12%,transparent)}
+  .lcf-det{grid-column:1/-1;color:var(--ce-danger);font-size:12.5px;padding-left:2px}
+  .lcf-bt{border:1px solid var(--ce-danger);color:var(--ce-danger);background:transparent;border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;margin-left:8px}
+  .lcf-bt:disabled{opacity:.5;cursor:default}
+  .lcf-vazio{color:var(--ce-muted);padding:10px 2px}
+  @keyframes lcfEntra{to{opacity:1;transform:none}}
+  @keyframes lcfPulsa{50%{opacity:.55}}
+  @media (prefers-reduced-motion: reduce){.lcf-lote,.lcf-it{animation:none;opacity:1;transform:none}.lcf-barra i{transition:none}.lcf-sit.prob{animation:none}}
   .cav-video{position:relative;background:#000;border:1px solid rgba(0,229,255,.25);border-radius:10px;overflow:hidden;aspect-ratio:16/10;display:grid;place-items:center}
   .cav-video img{width:100%;height:100%;object-fit:contain;display:block}
   .cav-video .cav-vazio{color:var(--ce-muted);font-size:.72rem;text-align:center;padding:20px;line-height:1.6}
@@ -2939,7 +2978,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.32.2</span>
+    <span class="header-version">v1.33.0</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -3570,6 +3609,11 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
           <div class="cav-filtros" id="cav-filtros"></div>
           <div class="cav-linhas" id="cav-linhas"></div>
         </div>
+      </section>
+      <!-- 07/12/2026: CONFERENCIA DOS LOTES - cada processo do lote no CP, no 1Doc, na Tabela e na leitura do banco (madrugada). Dados: lote-conferencia -->
+      <section class="lcf" id="lcf" aria-label="Conferência dos lotes">
+        <div class="lcf-top"><h3>🔎 Conferência dos lotes</h3><small id="lcf-info">CP · 1Doc · Tabela · banco (leitura das 04:30)</small></div>
+        <div id="lcf-lista"><div class="lcf-vazio">Carregando…</div></div>
       </section>
       <div class="ce-panel ce-cut cpa-controle">
         <div class="cpa-ctl-bts">
@@ -9519,6 +9563,78 @@ document.getElementById('tabAcompCP').addEventListener('click', function() { CAV
 setInterval(function() { if (cpaAtiva() && !document.hidden) cavCarregar(); }, 5000);
 document.addEventListener('visibilitychange', function() { if (document.hidden && CAV.urlVideo) { CAV.urlVideo = null; var v = document.getElementById('cav-video'); if (v) v.innerHTML = '<div class="cav-vazio">Vídeo pausado (aba escondida).</div>'; } else if (!document.hidden && cpaAtiva()) cavCarregar(); });
 // roda mesmo com a aba fechada (a cada 20 s) só pra manter os avisos e o "!" da aba; aberta, a cada 4 s
+// 07/12/2026: CONFERENCIA DOS LOTES (lcf-). So le o que o SGD ja guarda (rota lote-conferencia); nada vai ao banco do CP.
+var LCF = { dados: null, abertos: {}, carregando: false, ultima: 0 };
+function lcfEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
+function lcfCarregar() {
+  if (LCF.carregando) return; LCF.carregando = true; LCF.ultima = Date.now();
+  sgdFetch(SGD_WORKER_URL + '?action=lote-conferencia').then(function(r) { return r.json(); }).then(function(res) {
+    if (res && res.ok) { LCF.dados = res.lotes || []; lcfRender(); }
+    else document.getElementById('lcf-lista').innerHTML = '<div class="lcf-vazio">Não consegui carregar a conferência: ' + lcfEsc(res && res.error || '?') + '</div>';
+  }).catch(function() {}).then(function() { LCF.carregando = false; });
+}
+function lcfHora(ms) { if (!ms) return '—'; var d = new Date(ms); return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function lcfChip(v, tipo) {
+  var mapa = { ok: ['ok', '✓ ok'], aguarda: ['ag', '⏳ 04:30'], enviando: ['ag', '⏳ enviando'], 'na fila': ['ag', '⏳ na fila'], falta: ['ruim', '✗ falta'], falhou: ['ruim', '✗ falhou'], diverge: ['ruim', '≠ diverge'], 'nao achou': ['ruim', '✗ não achou'], 'sem registro': ['ruim', '? sem registro'], 'sem numero': ['ruim', '? sem nº'], 'nao terminou': ['ruim', '✗ não terminou'], '-': ['ag', '—'] };
+  var m = mapa[v] || ['ag', lcfEsc(v)];
+  return '<span class="lcf-ch ' + m[0] + '" title="' + tipo + '">' + m[1] + '</span>';
+}
+function lcfRender() {
+  var el = document.getElementById('lcf-lista'); if (!el) return;
+  var lotes = LCF.dados || [];
+  if (!lotes.length) { el.innerHTML = '<div class="lcf-vazio">Nenhum lote nos últimos dias.</div>'; return; }
+  var h = '';
+  lotes.forEach(function(l, n) {
+    var R = l.resumo || {}, T = l.total || 0, prob = R.problemas > 0;
+    var aberto = LCF.abertos[l.loteId] != null ? LCF.abertos[l.loteId] : (n === 0 && prob);
+    var sit = prob ? '<span class="lcf-sit prob">' + R.problemas + ' para conferir</span>' : (l.leituraOk ? '<span class="lcf-sit ok">✓ tudo confere, inclusive no banco</span>' : '<span class="lcf-sit esp">✓ ok até agora · banco confere na leitura das 04:30</span>');
+    h += '<div class="lcf-lote' + (prob ? ' tem-prob' : '') + (aberto ? ' aberto' : '') + '" style="animation-delay:' + (n * 60) + 'ms" data-lote="' + lcfEsc(l.loteId) + '">';
+    h += '<div class="lcf-cab" onclick="lcfAlternar(\'' + lcfEsc(l.loteId) + '\')"><b>Lote de ' + lcfHora(l.inicio) + '</b><small style="color:var(--text-muted)">' + T + ' processo(s)' + (l.leituraEm ? ' · banco lido em ' + lcfHora(l.leituraEm) : '') + '</small>' + sit + '</div>';
+    var col = function(nome, v, cls) { var pct = T ? Math.round(v / T * 100) : 0; return '<div class="lcf-col"><small>' + nome + '</small><b data-lcf-num="' + v + '">0</b><b><i> / ' + T + '</i></b><div class="lcf-barra"><i class="' + cls + '" data-lcf-pct="' + pct + '"></i></div></div>'; };
+    h += '<div class="lcf-cols">' + col('Empenhado no CP', R.cp || 0, '') + col('Enviado ao 1Doc', R.onedoc || 0, R.falhas1doc ? 'ruim' : '') + col('Na Tabela', R.tabela || 0, '') + col('Confere no banco', R.banco || 0, l.leituraOk ? (R.divergem ? 'ruim' : '') : 'aguarda') + '</div>';
+    h += '<div class="lcf-itens">';
+    var itens = (l.itens || []).slice().sort(function(a, b) { return (a.ok === b.ok) ? 0 : (a.ok ? 1 : -1); });
+    itens.forEach(function(i, k) {
+      h += '<div class="lcf-it' + (i.ok ? '' : ' prob') + '" style="animation-delay:' + Math.min(k * 18, 500) + 'ms"><b>' + lcfEsc(i.processo) + '</b><span>' + lcfEsc(i.servidor) + '</span><span style="font-family:var(--mono)">' + lcfEsc(i.empenho || '—') + '</span>' + lcfChip(i.cp, 'CP') + lcfChip(i.onedoc, '1Doc') + lcfChip(i.tabela, 'Tabela') + lcfChip(i.banco, 'Banco');
+      var det = [];
+      if (i.motivo) det.push('1Doc: ' + lcfEsc(i.motivo));
+      if (i.bancoDetalhe) det.push('Banco: ' + lcfEsc(i.bancoDetalhe));
+      if (i.banco === 'nao achou') det.push('Banco: o empenho não apareceu na leitura do CP desse dia — conferir no CP');
+      if (det.length || i.reenviarSeguro || i.reenvioPedidoEm) {
+        h += '<div class="lcf-det">' + det.join(' · ');
+        if (i.reenviarSeguro && i.hash) h += '<button type="button" class="lcf-bt" onclick="lcfReenviar(this,\'' + lcfEsc(i.hash) + '\',\'' + lcfEsc(i.processo) + '\')">Reenviar ao 1Doc</button>';
+        else if (i.reenvioPedidoEm) h += ' · reenvio pedido em ' + lcfHora(i.reenvioPedidoEm);
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    h += '</div></div>';
+  });
+  el.innerHTML = h;
+  requestAnimationFrame(function() {
+    el.querySelectorAll('[data-lcf-pct]').forEach(function(b) { b.style.transform = 'scaleX(' + (Number(b.getAttribute('data-lcf-pct')) / 100) + ')'; });
+    el.querySelectorAll('[data-lcf-num]').forEach(function(b) {
+      var alvo = Number(b.getAttribute('data-lcf-num')), t0 = performance.now(), dur = 700;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { b.textContent = alvo; return; }
+      (function passo(t) { var p = Math.min(1, (t - t0) / dur); b.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(passo); })(t0);
+    });
+  });
+}
+function lcfAlternar(id) {
+  var el = document.querySelector('.lcf-lote[data-lote="' + id + '"]'); if (!el) return;
+  LCF.abertos[id] = !el.classList.contains('aberto'); el.classList.toggle('aberto');
+}
+function lcfReenviar(bt, hash, processo) {
+  if (!confirm('Reenviar o ' + processo + ' ao 1Doc?\n\nSó aparece quando o 1Doc confirmou que o processo NÃO foi encaminhado, então não duplica.')) return;
+  bt.disabled = true; bt.textContent = 'Pedindo…';
+  sgdFetch(SGD_WORKER_URL + '?action=lote-reenviar-1doc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hash: hash }) }).then(function(r) { return r.json(); }).then(function(res) {
+    bt.textContent = res.ok ? 'Reenvio pedido ✓' : 'Não reenviei';
+    if (!res.ok) alert(res.error || 'Não foi possível pedir o reenvio');
+    setTimeout(lcfCarregar, 1500);
+  }).catch(function() { bt.disabled = false; bt.textContent = 'Reenviar ao 1Doc'; alert('Sem conexão com o servidor'); });
+}
+document.getElementById('tabAcompCP').addEventListener('click', function() { lcfCarregar(); });
+setInterval(function() { if (cpaAtiva() && !document.hidden && Date.now() - LCF.ultima > 60000) lcfCarregar(); }, 15000);
 var cpaUltimaCarga = 0;
 function cpaCarregar() {
   cpaUltimaCarga = Date.now();
