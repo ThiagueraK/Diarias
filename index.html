@@ -14882,7 +14882,7 @@ function carregar(){
     ((window.satDadosAtual && window.satDadosAtual()) ? Promise.resolve(window.satDadosAtual()) : busca('lc-saldo-atas-listar')).then(function(j){ R.D.sat = j && j.ok !== false && !j.vazio ? j : null; pronto('sat'); }),
     busca('pc-pendentes-listar').then(function(j){ R.D.pc = j && j.ok ? j : null; pronto('pc'); }),
     busca('cp-relatorio-empenhos').then(function(j){ R.D.conf = j && j.ok ? j : null; pronto('conf'); }),
-    busca('cp-gestao-listar').then(function(j){ R.D.gest = j && j.ok && j.gestao ? j.gestao : null; pronto('gest'); })
+    busca('cp-gestao-listar').then(function(j){ R.D.gest = j && j.ok && j.gestao ? j.gestao : null; R.D.aspsTela = j && j.ok && j.aspsTela ? j.aspsTela : null; pronto('gest'); })
   ];
   return Promise.all(p);
 }
@@ -15030,9 +15030,30 @@ function aspsCalc(){
     if (ateFim(m)) { r.liqAno += l; r.empAno += e; } if (noPer(m)) { r.emp += e; r.liq += l; r.pag += p; } var o = (r.mes[m] = r.mes[m] || { rec:0, liq:0, emp:0 }); o.liq += l; o.emp += e; });
   return r;
 }
+// 08/12/2026: indice ASPS OFICIAL - Demonstrativo de Gastos com Saude do CP (relatorio de tela, sem banco)
+function aspsOficialHtml(){
+  var o = R.D.aspsTela; if (!o || o.percentual == null) return '';
+  var c = function(v){ return rs((v || 0) / 100); }, pp = Number(o.percentual), ok = pp >= 15;
+  var quando = o.em ? new Date(o.em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+  var per = o.mesFinal ? 'janeiro a ' + MESES[o.mesFinal - 1] + (o.ano ? ' de ' + o.ano : '') : (o.ano || '');
+  var opc = (o.opcao || 'Empenhado').toLowerCase();
+  return '<div class="graf" style="grid-template-columns:auto 1fr"><div>' + svgMedidor(pp, 15) + '</div><div>' +
+    '<div class="meta" style="margin:0 0 6px"><b>Oficial do CP</b> · Demonstrativo de Gastos com Saúde · ' + per + ' · despesas ' + opc + 's · tirado ' + quando + '</div>' +
+    '<div class="kp" style="grid-template-columns:repeat(2,1fr)">' +
+    '<div><span>Receitas de impostos (I)</span><b>' + c(o.receitasCent) + '</b></div>' +
+    '<div><span>Despesas próprias com saúde (IV)</span><b>' + c(o.despesasPropriasCent) + '</b></div>' +
+    '<div><span>Percentual aplicado (IV/I)</span><b class="' + (ok ? 'pos' : 'neg') + '">' + pp.toFixed(2).replace('.', ',') + '%</b></div>' +
+    '<div><span>Mínimo de 15% (VII)</span><b>' + c(o.minimoCent) + '</b></div>' +
+    '<div><span>Despesa total com saúde (III)</span><b>' + c(o.despesasSaudeCent) + (o.percentualTotal != null ? ' · ' + Number(o.percentualTotal).toFixed(2).replace('.', ',') + '%' : '') + '</b></div>' +
+    '<div><span>Deduções: recursos vinculados (V)</span><b>' + c(o.deducoesCent) + '</b></div></div>' +
+    '<div class="meta">' + (ok ? 'Acima do mínimo constitucional (LC 141/2012): folga de ' + c(o.despesasPropriasCent - o.minimoCent) + '.' : 'Abaixo do mínimo: faltam ' + c(o.minimoCent - o.despesasPropriasCent) + '.') + '</div></div></div>';
+}
 function secAsps(){
-  if (!G()) return semGest(); var a = aspsCalc(), pLiq = pc(a.liqAno, a.recAno), pEmp = pc(a.empAno, a.recAno);
-  var h = '<div class="graf" style="grid-template-columns:auto 1fr"><div>' + svgMedidor(pLiq, 15) + '</div><div><div class="kp" style="grid-template-columns:repeat(2,1fr)"><div><span>Receita base (impostos e transferências) até ' + MESES[R.per.ate-1] + '</span><b>' + rs(a.recAno) + '</b></div><div><span>Aplicado em saúde com recursos próprios (liquidado)</span><b>' + rs(a.liqAno) + '</b></div><div><span>Percentual liquidado</span><b class="' + (pLiq >= 15 ? 'pos' : 'neg') + '">' + pLiq.toFixed(2).replace('.', ',') + '%</b></div><div><span>Percentual empenhado</span><b class="' + (pEmp >= 15 ? 'pos' : 'neg') + '">' + pEmp.toFixed(2).replace('.', ',') + '%</b></div></div>' +
+  var of = aspsOficialHtml();
+  if (!G()) return of || semGest();
+  if (of) of += '<div class="meta" style="margin:10px 0 4px"><b>Estimativa mês a mês</b> (cadastro do CP, sem as deduções oficiais):</div>';
+  var a = aspsCalc(), pLiq = pc(a.liqAno, a.recAno), pEmp = pc(a.empAno, a.recAno);
+  var h = of + '<div class="graf" style="grid-template-columns:auto 1fr"><div>' + svgMedidor(pLiq, 15) + '</div><div><div class="kp" style="grid-template-columns:repeat(2,1fr)"><div><span>Receita base (impostos e transferências) até ' + MESES[R.per.ate-1] + '</span><b>' + rs(a.recAno) + '</b></div><div><span>Aplicado em saúde com recursos próprios (liquidado)</span><b>' + rs(a.liqAno) + '</b></div><div><span>Percentual liquidado</span><b class="' + (pLiq >= 15 ? 'pos' : 'neg') + '">' + pLiq.toFixed(2).replace('.', ',') + '%</b></div><div><span>Percentual empenhado</span><b class="' + (pEmp >= 15 ? 'pos' : 'neg') + '">' + pEmp.toFixed(2).replace('.', ',') + '%</b></div></div>' +
     '<div class="meta">' + (pLiq >= 15 ? 'Acima do mínimo constitucional de 15% (LC 141/2012). Folga de ' + rs(a.liqAno - a.recAno*0.15) + ' sobre o mínimo.' : 'Abaixo do mínimo de 15%: faltam ' + rs(a.recAno*0.15 - a.liqAno) + ' liquidados para atingir o mínimo.') + '</div></div></div>';
   var ms = Object.keys(a.mes).map(Number).filter(function(m){ return m >= 1 && m <= R.per.ate; }).sort(function(x,y){ return x-y; }), acR = 0, acL = 0;
   h += '<table><tr><th>Mês</th><th class="n">Receita base</th><th class="n">Saúde (próprio, liquidado)</th><th class="n">% no mês</th><th class="n">% acumulado</th></tr>' + ms.map(function(m){ var o = a.mes[m]; acR += o.rec; acL += o.liq; return '<tr><td>' + MESES[m-1] + '</td><td class="n">' + rs(o.rec) + '</td><td class="n">' + rs(o.liq) + '</td><td class="n">' + pc(o.liq, o.rec).toFixed(1).replace('.', ',') + '%</td><td class="n ' + (pc(acL, acR) >= 15 ? 'pos' : 'neg') + '"><b>' + pc(acL, acR).toFixed(2).replace('.', ',') + '%</b></td></tr>'; }).join('') + '</table>';
