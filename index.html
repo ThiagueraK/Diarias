@@ -3617,6 +3617,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </section>
       <div class="ce-panel ce-cut cpa-controle">
         <div class="cpa-ctl-bts">
+          <button type="button" class="cpa-bt cpa-bt-ir" id="cpa-sessao" title="Abre o CP uma vez e mantém a sessão até o fim do turno (manhã 12:00, tarde 17:00). Os pedidos do turno vão direto ao vigia, sem novo login.">⏱ Abrir sessão do turno</button>
           <button type="button" class="cpa-bt cpa-bt-ir" id="cpa-disparar">▶ Disparar robô</button>
           <button type="button" class="cpa-bt cpa-bt-parar" id="cpa-parar">■ Parar robô</button>
         </div>
@@ -9065,6 +9066,8 @@ function cpaRenderControle(r, d) {
   var porque = !agenteOn ? 'O agente do notebook está desligado.' : ativo ? 'Já tem uma rodada do robô em andamento.' : roboFora ? 'O robô está rodando (iniciado à mão).'
     : pedidoAndamento ? 'Tem um pedido de ' + t.tipo + ' em andamento: o vigia pegaria ele.' : !restam ? 'Limite de ' + g.maxHora + ' disparos por hora.' : '';
   var bd = document.getElementById('cpa-disparar'), bp = document.getElementById('cpa-parar');
+  var bs = document.getElementById('cpa-sessao');
+  if (bs && !bs.dataset.enviando) { bs.disabled = !!porque; if (porque) bs.title = porque; }
   if (!bd.dataset.enviando) { bd.disabled = !!porque; bd.title = porque || 'Abre o CP no notebook e liga o vigia. Não empenha.'; }
   if (!bp.dataset.enviando) { bp.disabled = !(dp && ['pedido', 'iniciado'].indexOf(dp.status) >= 0); bp.title = bp.disabled ? 'Nenhuma rodada disparada pelo botão em andamento.' : 'Encerra a rodada do robô no notebook.'; }
   var linhas = [
@@ -9075,19 +9078,22 @@ function cpaRenderControle(r, d) {
   if (porque && agenteOn) linhas.splice(1, 0, '<span style="color:#FFB454">' + escaparHtmlProc(porque) + '</span>');
   document.getElementById('cpa-ctl-info').innerHTML = linhas.join('<br>');
 }
-function cpaAcaoRobo(acao, botao) {
-  var txt = acao === 'cp-robo-disparar'
+function cpaAcaoRobo(acao, botao, sessaoTurno) {
+  var txt = sessaoTurno
+    ? 'Abrir a sessão do turno?\n\nO robô entra no CP uma vez e deixa a sessão aberta até o fim do turno (manhã até 12:00; tarde até 17:00). Os relatórios e pedidos do turno vão direto ao vigia, sem novo login. À tarde a sessão abre sozinha às 13:30.'
+    : acao === 'cp-robo-disparar'
     ? 'Abrir o CP e ligar o vigia?\n\nO robô abre a sessão no notebook, entra no CP e liga o vigia (uns 2 a 3 min). Ele NÃO empenha: depois que o vigia ligar, peça o lote em "Empenhar pendentes".'
     : 'Parar o robô agora?\n\nA rodada no notebook é encerrada. Se um lote já estiver rodando no CP, o vigia continua nele até terminar.';
   if (!confirm(txt)) return;
   botao.disabled = true; botao.dataset.enviando = '1';
-  sgdFetch(SGD_WORKER_URL + '?action=' + acao, { method: 'POST' }).then(function(r) { return r.json(); }).then(function(res) {
+  sgdFetch(SGD_WORKER_URL + '?action=' + acao, sessaoTurno ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessaoTurno: true }) } : { method: 'POST' }).then(function(r) { return r.json(); }).then(function(res) {
     delete botao.dataset.enviando;
     if (!res.ok) alert(res.error || 'Não foi possível.');
     cpaCarregar();
   }).catch(function(e) { delete botao.dataset.enviando; botao.disabled = false; alert('Erro: ' + e.message); });
 }
 document.getElementById('cpa-disparar').addEventListener('click', function() { cpaAcaoRobo('cp-robo-disparar', this); });
+document.getElementById('cpa-sessao').addEventListener('click', function() { cpaAcaoRobo('cp-robo-disparar', this, true); });
 document.getElementById('cpa-parar').addEventListener('click', function() { cpaAcaoRobo('cp-robo-parar', this); });
 function cpaRenderTiles(r, d) {
   var on = d.vigiaVivoEm && r.agora - d.vigiaVivoEm < 3 * 60000, t = d.tarefa, l = r.lote;
