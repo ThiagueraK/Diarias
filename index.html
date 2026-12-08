@@ -15039,7 +15039,7 @@ function aspsOficialHtml(){
   var opc = (o.opcao || 'Empenhado').toLowerCase();
   return '<div class="graf" style="grid-template-columns:auto minmax(0,1fr)"><div>' + svgMedidor(pp, 15, 'próprio aplicado (' + opc + ')') + '</div><div style="min-width:0">' +
     '<div class="meta" style="margin:0 0 6px"><b>Oficial do CP</b> · Demonstrativo de Gastos com Saúde · ' + per + ' · despesas ' + opc + 's · tirado ' + quando + '</div>' +
-    '<div class="kp" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+    '<div class="kp" style="grid-template-columns:repeat(2,minmax(0,1fr));font-size:.88em">' +
     '<div><span>Receitas de impostos (I)</span><b>' + c(o.receitasCent) + '</b></div>' +
     '<div><span>Despesas próprias com saúde (IV)</span><b>' + c(o.despesasPropriasCent) + '</b></div>' +
     '<div><span>Percentual aplicado (IV/I)</span><b class="' + (ok ? 'pos' : 'neg') + '">' + pp.toFixed(2).replace('.', ',') + '%</b></div>' +
