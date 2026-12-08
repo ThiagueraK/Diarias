@@ -3619,6 +3619,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
         <div class="cpa-ctl-bts">
           <button type="button" class="cpa-bt cpa-bt-ir" id="cpa-sessao" title="Abre o CP uma vez e mantém a sessão até o fim do turno (manhã 12:00, tarde 17:00). Os pedidos do turno vão direto ao vigia, sem novo login.">⏱ Abrir sessão do turno</button>
           <button type="button" class="cpa-bt cpa-bt-ir" id="cpa-disparar">▶ Disparar robô</button>
+          <button type="button" class="cpa-bt" id="cpa-recarregar" title="Liga de novo o vigia na sessão aberta, com a versão atual dos scripts (sem novo login no CP). Só sem pedido rodando.">↻ Recarregar vigia</button>
           <button type="button" class="cpa-bt cpa-bt-parar" id="cpa-parar">■ Parar robô</button>
         </div>
         <div class="cpa-ctl-info" id="cpa-ctl-info">carregando…</div>
@@ -9094,6 +9095,15 @@ function cpaAcaoRobo(acao, botao, sessaoTurno) {
 }
 document.getElementById('cpa-disparar').addEventListener('click', function() { cpaAcaoRobo('cp-robo-disparar', this); });
 document.getElementById('cpa-sessao').addEventListener('click', function() { cpaAcaoRobo('cp-robo-disparar', this, true); });
+// 08/12/2026: recarregar o vigia na mesma sessao (o robo do notebook fecha o PowerShell do vigia e liga de novo)
+document.getElementById('cpa-recarregar').addEventListener('click', function() {
+  var b = this;
+  if (!confirm('Recarregar o vigia?\n\nO robô fecha o PowerShell do vigia na sessão aberta e liga de novo com a versão atual dos scripts (confere a impressão). Não faz novo login no CP. Leva cerca de 1 minuto.')) return;
+  b.disabled = true;
+  sgdFetch(SGD_WORKER_URL + '?action=cp-vigia-recarregar', { method: 'POST' }).then(function(r) { return r.json(); }).then(function(res) {
+    b.disabled = false; if (!res.ok) alert(res.error || 'Não foi possível.'); else cpaCarregar();
+  }).catch(function(e) { b.disabled = false; alert('Erro: ' + e.message); });
+});
 document.getElementById('cpa-parar').addEventListener('click', function() { cpaAcaoRobo('cp-robo-parar', this); });
 function cpaRenderTiles(r, d) {
   var on = d.vigiaVivoEm && r.agora - d.vigiaVivoEm < 3 * 60000, t = d.tarefa, l = r.lote;
