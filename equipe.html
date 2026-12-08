@@ -2776,6 +2776,36 @@ body {
 .lt-det-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .lt-det-top h3 { margin: 0; }
 .lt-det-top button { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(148,163,184,.3); background: transparent; color: #e2e8f0; font-size: 15px; cursor: pointer; }
+/* CENTRAL DE AVISOS & WEB PUSH */
+.push-hdr-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(52,211,153,.35); background: rgba(52,211,153,.12); color: #34d399; border-radius: 999px; padding: 5px 10px; font: 700 11px var(--font-hud); cursor: pointer; letter-spacing: .04em; transition: .18s; }
+.push-hdr-btn.ativo { border-color: rgba(56,189,248,.4); background: rgba(56,189,248,.14); color: #38bdf8; }
+.push-hdr-btn:active { transform: scale(.96); }
+.avisos-ctrl-card { background: rgba(10, 24, 19, .86); border: 1px solid rgba(52,211,153,.18); border-radius: 16px; padding: 12px 14px; margin: 10px 0; display: grid; gap: 10px; }
+.avisos-ctrl-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.avisos-btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.avisos-btn { border: 1px solid rgba(148,163,184,.28); background: rgba(15,23,42,.65); color: #e2e8f0; border-radius: 10px; padding: 7px 11px; font: 700 11.5px var(--font-hud); cursor: pointer; transition: .15s; }
+.avisos-btn.prim { background: linear-gradient(135deg,#10b981,#059669); border-color: #34d399; color: #03150e; }
+.avisos-btn.sec { border-color: rgba(56,189,248,.4); color: #38bdf8; }
+.avisos-btn:disabled { opacity: .5; cursor: default; }
+.tg-mode-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.06); flex-wrap: wrap; }
+.tg-mode-pills { display: flex; gap: 4px; background: rgba(0,0,0,.35); padding: 3px; border-radius: 10px; border: 1px solid rgba(255,255,255,.06); }
+.tg-pill { border: 0; background: transparent; color: #94a3b8; border-radius: 8px; padding: 5px 9px; font: 700 11px var(--font-hud); cursor: pointer; }
+.tg-pill.on { background: #34d399; color: #04130d; }
+.aviso-card { position: relative; display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; margin-bottom: 8px; background: rgba(15,23,42,.72); border: 1px solid rgba(255,255,255,.07); border-left: 3.5px solid #64748b; }
+.aviso-card.cat-empenho, .aviso-card.cat-prestacao { border-left-color: #34d399; }
+.aviso-card.cat-caixa { border-left-color: #fbbf24; }
+.aviso-card.cat-relatorio { border-left-color: #38bdf8; }
+.aviso-card.cat-erro { border-left-color: #f87171; background: rgba(127,29,29,.18); border-color: rgba(248,113,113,.22); }
+.aviso-card.novo { box-shadow: 0 0 0 1px rgba(52,211,153,.28) inset; }
+.aviso-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.aviso-badge { font: 700 10px var(--font-hud); letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: rgba(148,163,184,.15); color: #cbd5e1; }
+.aviso-card.cat-empenho .aviso-badge, .aviso-card.cat-prestacao .aviso-badge { background: rgba(52,211,153,.16); color: #34d399; }
+.aviso-card.cat-caixa .aviso-badge { background: rgba(251,191,36,.16); color: #fbbf24; }
+.aviso-card.cat-relatorio .aviso-badge { background: rgba(56,189,248,.16); color: #38bdf8; }
+.aviso-card.cat-erro .aviso-badge { background: rgba(248,113,113,.2); color: #fca5a5; }
+.aviso-titulo { font: 700 13.5px var(--font-hud); color: #f8fafc; }
+.aviso-corpo { font: 12.5px/1.45 var(--font-body); color: #cbd5e1; white-space: pre-line; word-break: break-word; }
+.aviso-acao { justify-self: start; border: 1px solid rgba(52,211,153,.35); background: rgba(52,211,153,.1); color: #34d399; border-radius: 8px; padding: 5px 10px; font: 700 11px var(--font-hud); cursor: pointer; }
 </style>
 </head>
 
@@ -2799,9 +2829,12 @@ body {
           <small id="fresco">CARREGANDO DADOS…</small>
         </div>
       </div>
-      <div class="header-radar-chip">
-        <div class="radar-pulse" id="dotFresco"></div>
-        <span id="estadoGeral">● CONECTANDO</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="push-hdr-btn" id="btnPushHeader" onclick="acionarPushBotao()" title="Notificações Push no celular">🔔 AVISOS</button>
+        <div class="header-radar-chip">
+          <div class="radar-pulse" id="dotFresco"></div>
+          <span id="estadoGeral">● CONECTANDO</span>
+        </div>
       </div>
     </div>
   </header>
@@ -3113,10 +3146,32 @@ body {
         </div>
       </section>
 
-      <!-- FILTROS POR BOT -->
+      <!-- CENTRAL DE AVISOS & PUSH -->
+      <section class="avisos-ctrl-card" id="avisosCtrlCard">
+        <div class="avisos-ctrl-top">
+          <div>
+            <div style="font:800 12px var(--font-hud);color:#f8fafc;letter-spacing:.05em;">🔔 CENTRAL DE AVISOS</div>
+            <div id="pushStatusTxt" style="font:500 11px var(--font-mono);color:#94a3b8;margin-top:2px;">Verificando notificações neste aparelho…</div>
+          </div>
+          <div class="avisos-btn-row">
+            <button type="button" class="avisos-btn prim" id="btnPushToggle" onclick="acionarPushBotao()">Ativar no celular</button>
+            <button type="button" class="avisos-btn sec" id="btnPushTestar" onclick="testarPushCelular()" hidden>Testar Push</button>
+          </div>
+        </div>
+        <div class="tg-mode-bar">
+          <span style="font:600 11px var(--font-mono);color:#94a3b8;">Telegram:</span>
+          <div class="tg-mode-pills" id="tgModePills">
+            <button type="button" class="tg-pill" data-tgm="desligado" onclick="definirModoTelegram('desligado')">Só App</button>
+            <button type="button" class="tg-pill" data-tgm="so_erros" onclick="definirModoTelegram('so_erros')">Só Erros</button>
+            <button type="button" class="tg-pill on" data-tgm="ambos" onclick="definirModoTelegram('ambos')">Ambos</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILTROS DE AVISOS / BOTS -->
       <div class="bot-filter-chips" id="filtrosAt" style="margin:10px 0;"></div>
 
-      <!-- TIMELINE DE TELEMETRIA -->
+      <!-- TIMELINE DE AVISOS & TELEMETRIA -->
       <div class="timeline-feed-wrap" id="feed"></div>
     </div>
 
@@ -3275,6 +3330,7 @@ body {
       <button class="dock-item" onclick="trocarDock(3, this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         <span>Radar</span>
+        <span class="dock-badge-pulse" id="dockBadgeRadar" hidden>0</span>
         <div class="dock-glow-dot"></div>
       </button>
 
@@ -3372,7 +3428,7 @@ var NOME_PED={
   relatorio_pc_pendentes:'Relatório de prestações pendentes'
 };
 var ATIVOS=['pendente','pegou','abrindo_tela','rodando'];
-var S={painel:null,equipe:null,cp:null,em:{},aba:'inicio',filtroP:null,filtroAt:'todos',enviando:null,desfeitos:{},ritmo:[],procAberto:null};
+var S={painel:null,equipe:null,cp:null,avisos:[],avisosCfg:{modoTelegram:'ambos'},pushSub:null,em:{},aba:'inicio',filtroP:null,filtroAt:'avisos',enviando:null,desfeitos:{},ritmo:[],procAberto:null};
 
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');}
@@ -3924,48 +3980,198 @@ function desenharNotebook(){
   $('#dellDisparoTag').textContent=ultEv?ultEv.slice(0,25):'Standby';
 }
 
-// ---------- ATIVIDADE / RADAR ----------
+// ---------- CENTRAL DE AVISOS + ATIVIDADE / RADAR ----------
+var CAT_META={
+  empenho:['Empenho','lote','Abrir aba Lote ›'],
+  prestacao:['Prestação','atividade',''],
+  caixa:['Caixa 1Doc','lote','Conferir na aba Lote ›'],
+  relatorio:['Relatório','atividade',''],
+  erro:['Atenção / Erro','lote','Ver no Lote ›'],
+  sistema:['Sistema','atividade','']
+};
+function avisosLidoEm(){ try{return Number(localStorage.getItem('eq_avisos_lido_em')||0)||0;}catch(e){return 0;} }
+function marcarAvisosLidos(){
+  var maxT=0; (S.avisos||[]).forEach(function(a){if(a.criadoEm>maxT)maxT=a.criadoEm;});
+  try{localStorage.setItem('eq_avisos_lido_em', String(maxT||Date.now()));}catch(e){}
+  atualizarBadgeAvisos();
+}
+function atualizarBadgeAvisos(){
+  var lido=avisosLidoEm();
+  var novos=(S.avisos||[]).filter(function(a){return a.criadoEm>lido;}).length;
+  var b=$('#dockBadgeRadar');
+  if(!b)return;
+  if(novos>0 && S.aba!=='atividade'){ b.textContent=novos>99?'99+':String(novos); b.hidden=false; }
+  else { b.hidden=true; }
+}
+function carregarAvisos(){
+  if(!token())return Promise.resolve();
+  return api('avisos-listar').then(function(r){
+    if(r&&r.ok){
+      S.avisos=r.avisos||[];
+      S.avisosCfg=r.config||{modoTelegram:'ambos'};
+      atualizarPillsTelegram();
+      atualizarBadgeAvisos();
+      if(S.aba==='atividade')desenharAtividade();
+    }
+  }).catch(function(){});
+}
+function atualizarPillsTelegram(){
+  var m=(S.avisosCfg&&S.avisosCfg.modoTelegram)||'ambos';
+  $$('[data-tgm]').forEach(function(b){b.classList.toggle('on', b.dataset.tgm===m);});
+}
+function definirModoTelegram(modo){
+  api('avisos-config',{body:{modoTelegram:modo}}).then(function(r){
+    if(r&&r.ok){
+      S.avisosCfg=r.config;
+      atualizarPillsTelegram();
+      toast(modo==='desligado'?'Telegram desligado — avisos só no app':modo==='so_erros'?'Telegram só para erros críticos':'Avisos no app + Telegram');
+    }
+  }).catch(function(){toast('Não consegui salvar o modo do Telegram');});
+}
+window.definirModoTelegram=definirModoTelegram;
+
+function b64uToU8(s){
+  var pad='='.repeat((4-s.length%4)%4);
+  var raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  var out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+function atualizarUiPush(){
+  var btnH=$('#btnPushHeader'), btnT=$('#btnPushToggle'), btnTest=$('#btnPushTestar'), txt=$('#pushStatusTxt');
+  var sup=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+  if(!sup){
+    if(txt)txt.textContent='Este navegador não suporta Web Push.';
+    if(btnT){btnT.textContent='Indisponível';btnT.disabled=true;}
+    if(btnH)btnH.hidden=true;
+    return;
+  }
+  if(S.pushSub){
+    if(btnH){btnH.textContent='🔔 ATIVO';btnH.classList.add('ativo');}
+    if(btnT){btnT.textContent='Desativar Push';btnT.classList.remove('prim');}
+    if(btnTest)btnTest.hidden=false;
+    if(txt)txt.textContent='Push ativo neste aparelho · toque em Testar para conferir.';
+  } else {
+    if(btnH){btnH.textContent='🔔 ATIVAR';btnH.classList.remove('ativo');}
+    if(btnT){btnT.textContent='Ativar no celular';btnT.classList.add('prim');}
+    if(btnTest)btnTest.hidden=true;
+    if(txt)txt.textContent=Notification.permission==='denied'?'Permissão bloqueada nas configurações do Chrome.':'Ative para receber avisos na tela bloqueada do Android.';
+  }
+}
+function iniciarServiceWorkerPush(){
+  if(!('serviceWorker' in navigator))return atualizarUiPush();
+  navigator.serviceWorker.register('./sw.js').then(function(reg){
+    return reg.pushManager.getSubscription().then(function(sub){
+      S.pushSub=sub||null;
+      atualizarUiPush();
+    });
+  }).catch(function(){atualizarUiPush();});
+  navigator.serviceWorker.addEventListener('message',function(ev){
+    if(ev.data&&ev.data.tipo==='OPEN_ABA'&&ev.data.aba){
+      var idx=nomesAba.indexOf(ev.data.aba);
+      if(idx>=0)trocarDock(idx,$$('.dock-item')[idx]);
+      carregarAvisos();
+    }
+  });
+}
+function acionarPushBotao(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast('Navegador sem suporte a Push');return;}
+  if(S.pushSub){
+    var ep=S.pushSub.endpoint;
+    S.pushSub.unsubscribe().then(function(){
+      S.pushSub=null; atualizarUiPush();
+      return api('push-cancelar',{body:{endpoint:ep}});
+    }).then(function(){toast('Notificações desativadas neste aparelho');}).catch(function(){toast('Erro ao desativar Push');});
+    return;
+  }
+  Notification.requestPermission().then(function(perm){
+    if(perm!=='granted'){atualizarUiPush();toast('Permissão de notificação negada');return;}
+    return Promise.all([navigator.serviceWorker.ready, api('push-chave')]).then(function(res){
+      var reg=res[0], ch=res[1];
+      if(!ch||!ch.publicKey)throw new Error('Chave VAPID ausente no Worker');
+      return reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64uToU8(ch.publicKey)});
+    }).then(function(sub){
+      S.pushSub=sub;
+      return api('push-inscrever',{body:{subscription:sub.toJSON(), dispositivo:navigator.userAgent.slice(0,70)}});
+    }).then(function(){
+      atualizarUiPush();
+      toast('Notificações ativadas! Enviando teste…');
+      return testarPushCelular();
+    });
+  }).catch(function(e){toast('Erro ao ativar Push: '+(e&&e.message?e.message:'falha'));atualizarUiPush();});
+}
+function testarPushCelular(){
+  return api('push-testar',{body:{}}).then(function(r){
+    if(r&&r.ok&&r.enviados>0)toast('Push de teste enviado ('+r.enviados+' aparelho)');
+    else toast('Push disparado, mas nenhum aparelho confirmou (ative primeiro)');
+  }).catch(function(){toast('Falha ao testar Push');});
+}
+window.acionarPushBotao=acionarPushBotao;
+window.testarPushCelular=testarPushCelular;
+
 function desenharAtividade(){
-  var E=S.equipe, P=S.painel; if(!E)return;
+  var E=S.equipe, P=S.painel;
+  if(E)$('#statFrota').textContent=(E.bots||[]).length?(E.bots||[]).length+' AGENTES':'--';
+  var avisos=S.avisos||[];
   var evs=[];
-  $('#statFrota').textContent=(E.bots||[]).length?(E.bots||[]).length+' AGENTES':'--';
-  (E.mensagens||[]).forEach(function(m){evs.push({t:m.criado,tipo:'msg',bot:m.de,texto:m.texto});});
-  (E.tarefas||[]).forEach(function(t){evs.push({t:t.atualizado||t.criado,tipo:'tarefa',bot:t.para||t.de,titulo:t.titulo,corpo:t.resultado||t.corpo,st:t.status,id:t.id});});
+  if(E){
+    (E.mensagens||[]).forEach(function(m){evs.push({t:m.criado,tipo:'msg',bot:m.de,texto:m.texto});});
+    (E.tarefas||[]).forEach(function(t){evs.push({t:t.atualizado||t.criado,tipo:'tarefa',bot:t.para||t.de,titulo:t.titulo,corpo:t.resultado||t.corpo,st:t.status,id:t.id});});
+  }
   if(P&&(P.correcoes||[]).length){
     P.correcoes.forEach(function(c){evs.push({t:c.em,tipo:'corrigiu',bot:'coordenador',proc:c.numeroProcesso,desc:c.descricao,ant:c.anterior,autor:c.autor});});
   }
   evs.sort(function(a,b){return b.t-a.t;});
 
-  var contagens={};
-  evs.forEach(function(e){contagens[e.bot]=(contagens[e.bot]||0)+1;});
-  var botsPresentes=Object.keys(contagens).sort();
-
-  $('#filtrosAt').innerHTML='<button type="button" class="bot-filter-chip '+(S.filtroAt==='todos'?'active':'')+'" data-atf="todos">Todos ('+evs.length+')</button>'
-    +botsPresentes.map(function(b){return '<button type="button" class="bot-filter-chip '+(S.filtroAt===b?'active':'')+'" data-atf="'+b+'">'+nomeBot(b)+' ('+contagens[b]+')</button>';}).join('');
-
+  var nErr=avisos.filter(function(a){return a.categoria==='erro';}).length;
+  var nEmp=avisos.filter(function(a){return a.categoria==='empenho'||a.categoria==='caixa';}).length;
+  var nPc=avisos.filter(function(a){return a.categoria==='prestacao';}).length;
+  var chips=[
+    ['avisos','🔔 Avisos ('+avisos.length+')'],
+    ['erro','⚠️ Erros ('+nErr+')'],
+    ['empenho','📄 Empenhos/Caixa ('+nEmp+')'],
+    ['prestacao','✅ Prestações ('+nPc+')'],
+    ['bots','🤖 Frota ('+evs.length+')']
+  ];
+  $('#filtrosAt').innerHTML=chips.map(function(c){
+    return '<button type="button" class="bot-filter-chip '+(S.filtroAt===c[0]?'active':'')+'" data-atf="'+c[0]+'">'+c[1]+'</button>';
+  }).join('');
   $$('[data-atf]').forEach(function(b){b.onclick=function(){S.filtroAt=b.dataset.atf;desenharAtividade();};});
+  $('#statTotalEventos').textContent=(avisos.length+evs.length)+' EVENTOS';
 
-  var filtrados=evs.filter(function(e){return S.filtroAt==='todos'||e.bot===S.filtroAt;});
-  $('#statTotalEventos').textContent=evs.length+' AÇÕES';
+  if(S.filtroAt==='bots'){
+    $('#feed').innerHTML=evs.slice(0,40).map(function(e){
+      var bot=AG[e.bot]||[e.bot,'?','#6b7c74'];
+      var corpo='';
+      if(e.tipo==='msg')corpo='<p style="margin:4px 0 0;font:12.5px var(--font-body);color:#cbd5e1;">'+md(e.texto)+'</p>';
+      else if(e.tipo==='tarefa')corpo='<b style="font:700 13px var(--font-hud);color:#fff;">'+esc(e.titulo)+'</b><p style="margin:4px 0 0;font:12px var(--font-body);color:#94a3b8;">'+esc(String(e.corpo||'').replace(/\*\*/g,'').slice(0,180))+'</p>';
+      else if(e.tipo==='corrigiu')corpo='<b style="font:700 13px var(--font-hud);color:#34d399;">Corrigiu descrição do '+esc(e.proc)+'</b><p style="margin:4px 0 0;font:11.5px var(--font-mono);color:#94a3b8;">'+esc(e.desc)+'</p>';
+      return '<div class="timeline-cyber-card" style="display:flex;gap:12px;padding:12px 14px;background:rgba(15,23,42,0.6);border:1px solid rgba(255,255,255,0.06);border-radius:14px;margin-bottom:8px;">'
+        +av(e.bot)+'<div style="flex:1;"><div style="display:flex;justify-content:space-between;align-items:center;">'
+        +'<span style="font:700 12.5px var(--font-hud);color:'+bot[2]+';">'+esc(bot[0])+'</span>'
+        +'<span style="font:500 10.5px var(--font-mono);color:#64748b;">'+ha(e.t)+' atrás</span></div>'+corpo+'</div></div>';
+    }).join('')||'<div style="text-align:center;padding:24px;font:600 13px var(--font-hud);color:#94a3b8;">Nenhum evento da frota ainda.</div>';
+    return;
+  }
 
-  $('#feed').innerHTML=filtrados.slice(0,40).map(function(e){
-    var bot=AG[e.bot]||[e.bot,'?','#6b7c74'];
-    var corpo='';
-    if(e.tipo==='msg')corpo='<p style="margin:4px 0 0;font:12.5px var(--font-body);color:#cbd5e1;">'+md(e.texto)+'</p>';
-    else if(e.tipo==='tarefa')corpo='<b style="font:700 13px var(--font-hud);color:#fff;">'+esc(e.titulo)+'</b><p style="margin:4px 0 0;font:12px var(--font-body);color:#94a3b8;">'+esc(String(e.corpo||'').replace(/\*\*/g,'').slice(0,180))+'</p>';
-    else if(e.tipo==='corrigiu')corpo='<b style="font:700 13px var(--font-hud);color:#34d399;">Corrigiu descrição do '+esc(e.proc)+'</b><p style="margin:4px 0 0;font:11.5px var(--font-mono);color:#94a3b8;">'+esc(e.desc)+'</p>';
-
-    return '<div class="timeline-cyber-card" style="display:flex;gap:12px;padding:12px 14px;background:rgba(15,23,42,0.6);border:1px solid rgba(255,255,255,0.06);border-radius:14px;margin-bottom:8px;">'
-      +av(e.bot)
-      +'<div style="flex:1;">'
-        +'<div style="display:flex;justify-content:space-between;align-items:center;">'
-          +'<span style="font:700 12.5px var(--font-hud);color:'+bot[2]+';">'+esc(bot[0])+'</span>'
-          +'<span style="font:500 10.5px var(--font-mono);color:#64748b;">'+ha(e.t)+' atrás</span>'
-        +'</div>'
-        +corpo
-      +'</div>'
-    +'</div>';
-  }).join('')||'<div style="text-align:center;padding:24px;font:600 13px var(--font-hud);color:#94a3b8;">Nenhum evento registrado ainda.</div>';
+  var lido=avisosLidoEm();
+  var lista=avisos.filter(function(a){
+    if(S.filtroAt==='erro')return a.categoria==='erro';
+    if(S.filtroAt==='empenho')return a.categoria==='empenho'||a.categoria==='caixa';
+    if(S.filtroAt==='prestacao')return a.categoria==='prestacao';
+    return true;
+  });
+  $('#feed').innerHTML=lista.slice(0,50).map(function(a){
+    var m=CAT_META[a.categoria]||CAT_META.sistema;
+    var ehNovo=a.criadoEm>lido;
+    var btnAcao=(a.aba==='lote')?'<button type="button" class="aviso-acao" onclick="abrirAbaLoteDemo()">'+(m[2]||'Abrir aba Lote ›')+'</button>':'';
+    return '<div class="aviso-card cat-'+esc(a.categoria)+(ehNovo?' novo':'')+'">'
+      +'<div class="aviso-meta"><span class="aviso-badge">'+esc(m[0])+'</span>'
+      +'<span style="font:500 10.5px var(--font-mono);color:#64748b;">'+ha(a.criadoEm)+' atrás</span></div>'
+      +'<div class="aviso-titulo">'+esc(a.titulo)+'</div>'
+      +'<div class="aviso-corpo">'+esc(a.corpo)+'</div>'
+      +btnAcao+'</div>';
+  }).join('')||'<div style="text-align:center;padding:24px;font:600 13px var(--font-hud);color:#94a3b8;">Nenhum aviso nesta categoria ainda. Toque em "Testar Push" acima para validar.</div>';
 }
 
 // ---------- CONVERSA / CHAT ----------
@@ -4136,6 +4342,7 @@ function trocarDock(idx, btn) {
   try{localStorage.setItem('eq_cel_aba',S.aba);}catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
 
+  if(S.aba==='atividade'){desenharAtividade(); marcarAvisosLidos();}
   if(S.aba==='equipe'&&typeof eqeIniciar==='function')eqeIniciar();
   if(S.aba==='conversa'){
     setTimeout(function(){
@@ -4172,18 +4379,20 @@ setInterval(function(){
   if(document.hidden||!token()||!$('#login').hidden)return;
   var p=pedidoAtual(), rapido=p&&p.ativo;
   carregarCp();
-  if(Date.now()-ultEq>(S.aba==='conversa'?4000:rapido?8000:15000)){ultEq=Date.now();carregarEquipe();}
+  if(Date.now()-ultEq>(S.aba==='conversa'?4000:rapido?8000:15000)){ultEq=Date.now();carregarEquipe();carregarAvisos();}
   if(Date.now()-ultPa>(rapido?20000:45000)){ultPa=Date.now();carregarPainel();}
 },5000);
 setInterval(fresco,1000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)tudo();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tudo();carregarAvisos();}});
 
-// Inicialização de aba salva
-var abaSalva='inicio'; try{abaSalva=localStorage.getItem('eq_cel_aba')||'inicio';}catch(e){}
+// Inicialização de aba (prioriza hash da notificação Push: #lote, #atividade, #conversa)
+var hashAba=(location.hash||'').replace(/^#/,'');
+var abaSalva=nomesAba.indexOf(hashAba)>=0?hashAba:'inicio';
+if(!hashAba){try{abaSalva=localStorage.getItem('eq_cel_aba')||'inicio';}catch(e){}}
 var idxSalvo=nomesAba.indexOf(abaSalva);
 if(idxSalvo<0)idxSalvo=0;
 // Espera o script terminar: a aba Equipe usa variáveis declaradas mais abaixo, e o erro aqui parava todo o resto.
-setTimeout(function(){trocarDock(idxSalvo,$$('.dock-item')[idxSalvo]);},0);
+setTimeout(function(){trocarDock(idxSalvo,$$('.dock-item')[idxSalvo]);iniciarServiceWorkerPush();carregarAvisos();},0);
 tudo(); ultEq=ultPa=Date.now();
 
 // ---------- MOTOR DE METEOROS DE FUNDO ----------
