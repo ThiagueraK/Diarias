@@ -15015,13 +15015,13 @@ function svgBarras(rot, series, alt){
   h += '</svg><div class="leg" style="display:flex;gap:14px;margin-top:2px">' + series.map(function(s){ return '<div style="display:flex;gap:5px;align-items:center"><i style="background:' + s.cor + ';width:10px;height:10px;border-radius:2px;display:inline-block"></i><span>' + esc(s.nome) + '</span></div>'; }).join('') + '</div>';
   return h;
 }
-function svgMedidor(p, meta){
+function svgMedidor(p, meta, rotulo){
   var R0 = 80, cx = 100, cy = 92, ang = function(x){ var a = Math.PI * (1 - Math.min(1, x / 40)); return [cx + R0*Math.cos(a), cy - R0*Math.sin(a)]; };
   var arco = function(de, ate, cor, w){ var a = ang(de), b = ang(ate); return '<path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' A' + R0 + ' ' + R0 + ' 0 0 1 ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" stroke="' + cor + '" stroke-width="' + w + '" fill="none" stroke-linecap="round"/>'; };
   var m = ang(meta), pp = Math.min(40, p);
   return '<svg viewBox="0 0 200 110" width="210" class="rpt-medidor">' + arco(0, 40, '#e6e9ee', 16) + '<path class="med" style="--len:' + (Math.PI*R0*pp/40).toFixed(1) + '" d="M' + ang(0)[0] + ' ' + ang(0)[1] + ' A' + R0 + ' ' + R0 + ' 0 0 1 ' + ang(pp)[0].toFixed(1) + ' ' + ang(pp)[1].toFixed(1) + '" stroke="' + (p >= meta ? '#1f9d57' : '#d64545') + '" stroke-width="16" fill="none" stroke-linecap="round"/>' +
     '<line x1="' + m[0].toFixed(1) + '" y1="' + (m[1]-12).toFixed(1) + '" x2="' + m[0].toFixed(1) + '" y2="' + (m[1]+12).toFixed(1) + '" stroke="#1a2230" stroke-width="2"/><text x="' + m[0].toFixed(1) + '" y="' + (m[1]-15).toFixed(1) + '" text-anchor="middle" font-size="8" fill="#1a2230">mínimo ' + meta + '%</text>' +
-    '<text x="100" y="88" text-anchor="middle" font-size="24" font-weight="700" font-family="IBM Plex Mono" fill="' + (p >= meta ? '#1f7a45' : '#c23a3a') + '">' + p.toFixed(2).replace('.', ',') + '%</text><text x="100" y="104" text-anchor="middle" font-size="8.5" fill="#5b6675">aplicado em saúde (liquidado)</text></svg>';
+    '<text x="100" y="88" text-anchor="middle" font-size="24" font-weight="700" font-family="IBM Plex Mono" fill="' + (p >= meta ? '#1f7a45' : '#c23a3a') + '">' + p.toFixed(2).replace('.', ',') + '%</text><text x="100" y="104" text-anchor="middle" font-size="8.5" fill="#5b6675">' + (rotulo || 'aplicado em saúde (liquidado)') + '</text></svg>';
 }
 function aspsCalc(){
   var g = G(); var meta = mapa(g.desp, 0); var r = { rec:0, recAno:0, emp:0, liq:0, pag:0, liqAno:0, empAno:0, mes:{} };
@@ -15037,9 +15037,9 @@ function aspsOficialHtml(){
   var quando = o.em ? new Date(o.em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
   var per = o.mesFinal ? 'janeiro a ' + MESES[o.mesFinal - 1] + (o.ano ? ' de ' + o.ano : '') : (o.ano || '');
   var opc = (o.opcao || 'Empenhado').toLowerCase();
-  return '<div class="graf" style="grid-template-columns:auto 1fr"><div>' + svgMedidor(pp, 15) + '</div><div>' +
+  return '<div class="graf" style="grid-template-columns:auto minmax(0,1fr)"><div>' + svgMedidor(pp, 15, 'próprio aplicado (' + opc + ')') + '</div><div style="min-width:0">' +
     '<div class="meta" style="margin:0 0 6px"><b>Oficial do CP</b> · Demonstrativo de Gastos com Saúde · ' + per + ' · despesas ' + opc + 's · tirado ' + quando + '</div>' +
-    '<div class="kp" style="grid-template-columns:repeat(2,1fr)">' +
+    '<div class="kp" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
     '<div><span>Receitas de impostos (I)</span><b>' + c(o.receitasCent) + '</b></div>' +
     '<div><span>Despesas próprias com saúde (IV)</span><b>' + c(o.despesasPropriasCent) + '</b></div>' +
     '<div><span>Percentual aplicado (IV/I)</span><b class="' + (ok ? 'pos' : 'neg') + '">' + pp.toFixed(2).replace('.', ',') + '%</b></div>' +
