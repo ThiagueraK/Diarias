@@ -2603,6 +2603,66 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 .sld{ --sld-dur:250ms; --sld-ease:cubic-bezier(.05,.7,.1,1); --sld-stag:50ms; display:flex; flex-direction:column; gap:12px; }
 .sld .card{ margin:0; }
 .sld-hero{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:22px 24px;
+/* 09/12/2026: Painel Gerencial da aba Saldos (shb-) */
+}
+.shb-fresh{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-muted); background:var(--surface2,rgba(0,0,0,.04)); border:1px solid var(--border); padding:4px 10px; border-radius:999px; font-family:'IBM Plex Mono',monospace; }
+.shb-alertas{ display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:11px 16px; border-radius:12px; background:linear-gradient(90deg,rgba(217,119,6,.12),rgba(220,38,38,.09)); border:1px solid rgba(217,119,6,.35); margin:12px 0; font-size:13px; }
+.shb-alertas.on{ display:flex; }
+.shb-alertas-itens{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.shb-alerta-pill{ display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:var(--card,#fff); border:1px solid rgba(217,119,6,.35); cursor:pointer; font-weight:600; font-size:12.5px; color:var(--text); transition:transform .12s,box-shadow .12s; }
+.shb-alerta-pill:hover{ transform:translateY(-1px); box-shadow:0 3px 10px rgba(0,0,0,.08); }
+.shb-alerta-pill.urg{ border-color:rgba(220,38,38,.45); color:#b91c1c; }
+.shb-kpis{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:12px 0; }
+@media (max-width:1100px){ .shb-kpis{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:680px){ .shb-kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.shb-kpi{ background:var(--card,#fff); border:1.5px solid var(--border); border-radius:12px; padding:12px 14px; cursor:pointer; transition:border-color .15s,transform .15s,box-shadow .15s; text-align:left; position:relative; overflow:hidden; }
+.shb-kpi:hover{ border-color:#2f7d5d; transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,.06); }
+.shb-kpi.ativo{ border-color:#1f7a45; box-shadow:0 0 0 2px rgba(31,122,69,.16); }
+.shb-kpi-top{ display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted); font-weight:600; margin-bottom:4px; }
+.shb-kpi-val{ font-size:19px; font-weight:700; font-family:'IBM Plex Mono',monospace; color:var(--text); line-height:1.15; }
+.shb-kpi-val.pos{ color:#15803d; } .shb-kpi-val.atn{ color:#b45309; } .shb-kpi-val.neg{ color:#b91c1c; }
+.shb-kpi-sub{ font-size:11.5px; color:var(--text-muted); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.shb-tabs{ display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 12px; padding:5px; background:var(--surface2,rgba(0,0,0,.04)); border-radius:12px; border:1px solid var(--border); }
+.shb-tab{ flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border-radius:9px; border:none; background:transparent; color:var(--text-muted); font-weight:600; font-size:13px; cursor:pointer; transition:background .15s,color .15s,box-shadow .15s; white-space:nowrap; }
+.shb-tab:hover{ color:var(--text); background:rgba(255,255,255,.5); }
+.shb-tab.ativo{ background:var(--card,#fff); color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,.08); }
+.shb-tab .shb-bdg{ font-size:11px; padding:1px 7px; border-radius:999px; background:rgba(31,122,69,.12); color:#15803d; font-family:'IBM Plex Mono',monospace; }
+.shb-tab .shb-bdg.atn{ background:rgba(217,119,6,.16); color:#b45309; }
+.shb-pane{ display:none; }
+.shb-pane.ativo{ display:block; }
+.shb-card{ background:var(--card,#fff); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
+.shb-card-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.shb-card-head h3{ margin:0; font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+.shb-btn-csv{ padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface2,rgba(0,0,0,.04)); color:var(--text); font-size:12px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+.shb-btn-csv:hover{ border-color:#1f7a45; color:#15803d; }
+.shb-filtros{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+.shb-fchip{ padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--card,#fff); color:var(--text-muted); font-size:12.5px; font-weight:600; cursor:pointer; }
+.shb-fchip.ativo{ background:#14532d; color:#fff; border-color:#14532d; }
+.shb-fchip.atn.ativo{ background:#b45309; border-color:#b45309; }
+.shb-fchip.neg.ativo{ background:#b91c1c; border-color:#b91c1c; }
+.shb-busca{ flex:1 1 220px; padding:8px 12px; border-radius:9px; border:1px solid var(--border); background:var(--card,#fff); color:var(--text); font-size:13px; }
+.shb-tbl-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:10px; }
+.shb-tbl{ width:100%; border-collapse:collapse; font-size:12.5px; }
+.shb-tbl th{ text-align:left; padding:9px 10px; background:var(--surface2,rgba(0,0,0,.04)); color:var(--text-muted); font-weight:600; border-bottom:1px solid var(--border); white-space:nowrap; }
+.shb-tbl td{ padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+.shb-tbl tr:last-child td{ border-bottom:none; }
+.shb-tbl tr:hover td{ background:rgba(31,122,69,.035); }
+.shb-tbl .n{ text-align:right; font-family:'IBM Plex Mono',monospace; white-space:nowrap; }
+.shb-tag{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; font-family:'IBM Plex Mono',monospace; white-space:nowrap; }
+.shb-tag.ok{ background:rgba(21,128,61,.12); color:#15803d; }
+.shb-tag.atn{ background:rgba(217,119,6,.16); color:#b45309; }
+.shb-tag.urg{ background:rgba(220,38,38,.15); color:#b91c1c; }
+.shb-prog{ width:96px; height:7px; border-radius:999px; background:var(--surface2,#e5e7eb); overflow:hidden; display:inline-block; vertical-align:middle; margin-right:6px; }
+.shb-prog i{ display:block; height:100%; border-radius:999px; background:#15803d; }
+.shb-prog i.atn{ background:#d97706; } .shb-prog i.urg{ background:#dc2626; }
+.shb-grid2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:14px; margin-bottom:14px; }
+@media (max-width:960px){ .shb-grid2{ grid-template-columns:1fr; } }
+.shb-ata-bloco{ border:1px solid var(--border); border-radius:11px; margin-bottom:10px; overflow:hidden; }
+.shb-ata-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 14px; background:var(--surface2,rgba(0,0,0,.03)); cursor:pointer; }
+.shb-ata-head:hover{ background:rgba(31,122,69,.06); }
+.shb-ata-itens{ display:none; padding:0; }
+.shb-ata-bloco.aberta .shb-ata-itens{ display:block; }
+.shb-dummy{ /* fecha selecao */
   background: linear-gradient(135deg, var(--accent-light,#e7f2ec) 0%, var(--card) 62%); border:1px solid var(--border); position:relative; overflow:hidden; }
 .sld-hero::after{ content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px; border-radius:50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 70%); pointer-events:none; }
@@ -3747,40 +3807,72 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
         </div>
         <div class="sld-hero-lado">
           <span class="sld-selo" title="Soma de débito menos crédito de cada conta contábil no CP (abertura + meses). Não é o extrato do banco: lançamentos não conciliados podem fazer diferença.">📒 saldo contábil do CP · não é extrato</span>
-          <div style="display:flex;gap:8px"><button class="sld-btn sld-btn-2" id="sldRelatorio" type="button" onclick="window.srlAbrir&&srlAbrir()">📄 Relatório</button><button class="sld-btn" id="sldRecarregar" type="button">↻ Atualizar</button></div>
+          <span class="shb-fresh" id="shbFresh">⏳ carregando fontes…</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sld-btn sld-btn-2" id="sldRelatorio" type="button" onclick="window.srlAbrir&&srlAbrir()">📄 Relatório</button><button class="sld-btn sld-btn-2" id="shbCsvBtn" type="button" onclick="window.shbExportarCsv&&shbExportarCsv()">⬇️ CSV</button><button class="sld-btn" id="sldRecarregar" type="button">↻ Atualizar</button></div>
         </div>
       </div>
-      <div class="sld-barra card">
-        <div class="sld-chips" role="tablist">
-          <button class="sld-chip ativo" data-f="saude" type="button">🏥 Saúde</button>
-          <button class="sld-chip" data-f="todas" type="button">🏛️ Todas</button>
+
+      <!-- 09/12/2026: Faixa de Alertas Urgentes + 5 KPIs clicaveis + Sub-abas da aba Saldos -->
+      <div class="shb-alertas" id="shbAlertas"></div>
+      <div class="shb-kpis" id="shbKpis">
+        <button type="button" class="shb-kpi" data-go="exec"><div class="shb-kpi-top"><span>🏛️ Índice ASPS</span><span id="shbKpiAspsTag"></span></div><div class="shb-kpi-val" id="shbKpiAsps">—</div><div class="shb-kpi-sub" id="shbKpiAspsSub">mínimo constitucional 15%</div></button>
+        <button type="button" class="shb-kpi" data-go="exec"><div class="shb-kpi-top"><span>📈 Execução Saúde</span><span id="shbKpiExecTag"></span></div><div class="shb-kpi-val" id="shbKpiExec">—</div><div class="shb-kpi-sub" id="shbKpiExecSub">disponível / comprometido</div></button>
+        <button type="button" class="shb-kpi" data-go="exec"><div class="shb-kpi-top"><span>🗂️ Restos a Pagar</span><span id="shbKpiRestTag"></span></div><div class="shb-kpi-val" id="shbKpiRest">—</div><div class="shb-kpi-sub" id="shbKpiRestSub">Saúde em aberto</div></button>
+        <button type="button" class="shb-kpi" data-go="atas"><div class="shb-kpi-top"><span>📦 Atas LC</span><span id="shbKpiAtasTag"></span></div><div class="shb-kpi-val" id="shbKpiAtas">—</div><div class="shb-kpi-sub" id="shbKpiAtasSub">vigentes · vencendo 60d</div></button>
+        <button type="button" class="shb-kpi" data-go="contratos"><div class="shb-kpi-top"><span>📜 Contratos LC</span><span id="shbKpiCtrTag"></span></div><div class="shb-kpi-val" id="shbKpiCtr">—</div><div class="shb-kpi-sub" id="shbKpiCtrSub">vigentes · vencendo 60d</div></button>
+      </div>
+      <div class="shb-tabs" id="shbTabs" role="tablist">
+        <button type="button" class="shb-tab ativo" data-tab="contas">🏦 Contas &amp; Fontes</button>
+        <button type="button" class="shb-tab" data-tab="exec">📈 Execução, ASPS &amp; Restos</button>
+        <button type="button" class="shb-tab" data-tab="atas">📦 Atas (LC) <span class="shb-bdg" id="shbTabAtasBdg" style="display:none"></span></button>
+        <button type="button" class="shb-tab" data-tab="contratos">📜 Contratos (LC) <span class="shb-bdg atn" id="shbTabCtrBdg" style="display:none"></span></button>
+        <button type="button" class="shb-tab" data-tab="emg">🚑 Modo Emergência</button>
+      </div>
+
+      <div class="shb-pane ativo" id="shb-pane-contas">
+        <div class="sld-barra card">
+          <div class="sld-chips" role="tablist">
+            <button class="sld-chip ativo" data-f="saude" type="button">🏥 Saúde</button>
+            <button class="sld-chip" data-f="todas" type="button">🏛️ Todas</button>
+          </div>
+          <input class="sld-busca" id="sldBusca" type="search" placeholder="Buscar conta, nome, fonte ou nº da conta bancária…">
+          <select class="sld-ordem" id="sldOrdem">
+            <option value="saldo">Maior saldo</option>
+            <option value="conta">Nº da conta</option>
+            <option value="banco">Banco</option>
+          </select>
+          <label class="sld-zero"><input type="checkbox" id="sldZero"> mostrar zeradas</label>
         </div>
-        <input class="sld-busca" id="sldBusca" type="search" placeholder="Buscar conta, nome, fonte ou nº da conta bancária…">
-        <select class="sld-ordem" id="sldOrdem">
-          <option value="saldo">Maior saldo</option>
-          <option value="conta">Nº da conta</option>
-          <option value="banco">Banco</option>
-        </select>
-        <label class="sld-zero"><input type="checkbox" id="sldZero"> mostrar zeradas</label>
+        <div id="sldLista"></div>
       </div>
-      <!-- 06/12/2026: SALDO DAS ATAS DO LC (quantidade de cada item que ainda da para pedir) -->
-      <div class="sat" id="sat">
-        <div class="sat-cab" role="button" tabindex="0"><span class="ic">📦</span><div><b>Saldo das atas de registro de preço (LC)</b><span id="satResumo">quanto ainda dá para pedir de cada item · clique para abrir</span></div><span class="seta">▸</span></div>
-        <div class="sat-corpo" id="satCorpo"></div>
+
+      <div class="shb-pane" id="shb-pane-exec">
+        <div id="shbExecCorpo"><div class="shb-card" style="color:var(--text-muted)">Carregando execução orçamentária, ASPS e restos a pagar…</div></div>
       </div>
-      <!-- 06/12/2026: MODO EMERGENCIA - o que vai empenhar? -> despesa, saldo da dotacao, dinheiro na fonte e texto pronto -->
-      <div class="emg" id="emg">
-        <div class="emg-cab"><span class="emg-ic">🚑</span><div><b>Modo emergência: o que vai empenhar?</b><span>Mostra a despesa que o Cassiano usaria (pelos despachos dele de 2026), o saldo dela no CP e o texto pronto.</span></div></div>
-        <div class="emg-aviso" id="emgAviso"></div>
-        <div class="emg-form">
-          <input class="emg-q" id="emgQ" type="search" placeholder="Ex.: pneu, medicamento, oxigênio, locação de van, consórcio, gasolina…" autocomplete="off">
-          <input class="emg-v" id="emgV" type="text" inputmode="decimal" placeholder="Valor R$ (opcional)" autocomplete="off">
+
+      <div class="shb-pane" id="shb-pane-atas">
+        <div class="shb-card" id="shbAtasCorpo"><div style="color:var(--text-muted)">Carregando atas de registro de preço do LC…</div></div>
+        <div class="sat" id="sat" style="display:none"><div class="sat-cab"><span id="satResumo"></span></div><div class="sat-corpo" id="satCorpo"></div></div>
+      </div>
+
+      <div class="shb-pane" id="shb-pane-contratos">
+        <div class="shb-card" id="shbCtrCorpo"><div style="color:var(--text-muted)">Carregando contratos e aditivos do LC…</div></div>
+      </div>
+
+      <div class="shb-pane" id="shb-pane-emg">
+        <!-- 06/12/2026: MODO EMERGENCIA - o que vai empenhar? -> despesa, saldo da dotacao, dinheiro na fonte e texto pronto -->
+        <div class="emg" id="emg">
+          <div class="emg-cab"><span class="emg-ic">🚑</span><div><b>Modo emergência: o que vai empenhar?</b><span>Mostra a despesa que o Cassiano usaria (pelos despachos dele de 2026), o saldo dela no CP e o texto pronto.</span></div></div>
+          <div class="emg-aviso" id="emgAviso"></div>
+          <div class="emg-form">
+            <input class="emg-q" id="emgQ" type="search" placeholder="Ex.: pneu, medicamento, oxigênio, locação de van, consórcio, gasolina…" autocomplete="off">
+            <input class="emg-v" id="emgV" type="text" inputmode="decimal" placeholder="Valor R$ (opcional)" autocomplete="off">
+          </div>
+          <div class="emg-cats" id="emgCats"></div>
+          <div class="emg-res" id="emgRes"><div class="emg-dica">Digite o que vai comprar ou contratar, ou escolha um tipo acima.</div></div>
+          <div class="emg-rodape" id="emgRodape"></div>
         </div>
-        <div class="emg-cats" id="emgCats"></div>
-        <div class="emg-res" id="emgRes"><div class="emg-dica">Digite o que vai comprar ou contratar, ou escolha um tipo acima.</div></div>
-        <div class="emg-rodape" id="emgRodape"></div>
       </div>
-      <div id="sldLista"></div>
     </div>
   </div>
 
@@ -14879,8 +14971,8 @@ var SECS = [
 ];
 var MODELOS = {
   completo: { t:'Completo', s:'todas as seções', on:SECS.map(function(x){ return x.k; }) },
-  secretaria: { t:'Para a Secretária', s:'visão executiva', on:['resumo','asps','execucao','graficos','evolucao','fontes','atas','prestacoes','assinatura'] },
-  compras: { t:'Compras e atas', s:'dotações, atas e credores', on:['resumo','dotacoes','atas','credores','metodologia'] },
+  secretaria: { t:'Para a Secretária', s:'visão executiva', on:['resumo','asps','execucao','graficos','evolucao','fontes','atas','contratos','prestacoes','assinatura'] },
+  compras: { t:'Compras e atas', s:'dotações, atas, contratos e credores', on:['resumo','dotacoes','atas','contratos','credores','metodologia'] },
   dinheiro: { t:'Só dinheiro', s:'contas, fontes e evolução', on:['resumo','graficos','fontes','contas','evolucao','restos','metodologia'] }
 };
 // ---------------- dados ----------------
@@ -15291,6 +15383,396 @@ function imprimir(){
   try { (w.document.fonts && w.document.fonts.ready ? w.document.fonts.ready : Promise.resolve()).then(function(){ setTimeout(vai, 250); }); } catch (e) {}
   setTimeout(vai, 1800);
 }
+})();
+</script>
+<script>
+// 09/12/2026: SaldosHub - Painel gerencial interativo da aba Saldos (CP + LC 100% via telas oficiais)
+(function(){
+  var SHB = {
+    carregado: false, carregando: false, tab: 'contas',
+    gest: null, atas: null, ctr: null,
+    ataF: 'todas', ataQ: '',
+    ctrF: 'v60', ctrQ: ''
+  };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function semAcento(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function rs(v){ return 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function rsCent(c){ return rs((Number(c) || 0) / 100); }
+  function nf(n){ return Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3 }); }
+  function fmtHora(ms){ return ms ? new Date(ms).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—'; }
+  function hojeIso(){ return new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); }
+  function diasParaIso(iso){
+    if (!iso || iso.length < 10) return null;
+    var p = iso.slice(0, 10).split('-'), h = hojeIso().split('-');
+    var a = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var b = new Date(Number(h[0]), Number(h[1]) - 1, Number(h[2]));
+    return Math.round((a - b) / 86400000);
+  }
+  function tagDias(d){
+    if (d == null) return '';
+    if (d < 0) return '<span class="shb-tag urg">vencida há ' + Math.abs(d) + 'd</span>';
+    if (d === 0) return '<span class="shb-tag urg">vence hoje</span>';
+    if (d <= 15) return '<span class="shb-tag urg">' + d + 'd</span>';
+    if (d <= 60) return '<span class="shb-tag atn">' + d + 'd</span>';
+    return '<span class="shb-tag ok">' + d + 'd</span>';
+  }
+  function svgMedidorAsps(p){
+    var R0 = 76, cx = 96, cy = 88;
+    var ang = function(x){ var a = Math.PI * (1 - Math.min(1, Math.max(0, x) / 40)); return [cx + R0 * Math.cos(a), cy - R0 * Math.sin(a)]; };
+    var arco = function(de, ate, cor){ var a = ang(de), b = ang(ate); return '<path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' A' + R0 + ' ' + R0 + ' 0 0 1 ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" stroke="' + cor + '" stroke-width="15" fill="none" stroke-linecap="round"/>'; };
+    var m = ang(15), pp = Math.min(40, Number(p) || 0), ok = pp >= 15;
+    return '<svg viewBox="0 0 192 106" width="192" style="display:block;margin:0 auto">' + arco(0, 40, 'rgba(148,163,184,.25)') + arco(0, pp, ok ? '#16a34a' : '#dc2626') +
+      '<line x1="' + m[0].toFixed(1) + '" y1="' + (m[1] - 11).toFixed(1) + '" x2="' + m[0].toFixed(1) + '" y2="' + (m[1] + 11).toFixed(1) + '" stroke="currentColor" stroke-width="2"/>' +
+      '<text x="' + m[0].toFixed(1) + '" y="' + (m[1] - 14).toFixed(1) + '" text-anchor="middle" font-size="8.5" fill="currentColor">15%</text>' +
+      '<text x="96" y="82" text-anchor="middle" font-size="24" font-weight="700" font-family="IBM Plex Mono" fill="' + (ok ? '#15803d' : '#b91c1c') + '">' + pp.toFixed(2).replace('.', ',') + '%</text>' +
+      '<text x="96" y="99" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">aplicado em saúde (OFICIAL CP)</text></svg>';
+  }
+
+  function ativarTab(tab){
+    SHB.tab = tab;
+    document.querySelectorAll('#shbTabs .shb-tab').forEach(function(b){ b.classList.toggle('ativo', b.dataset.tab === tab); });
+    document.querySelectorAll('#panel-saldos .shb-pane').forEach(function(p){ p.classList.toggle('ativo', p.id === 'shb-pane-' + tab); });
+    document.querySelectorAll('#shbKpis .shb-kpi').forEach(function(k){ k.classList.toggle('ativo', k.dataset.go === tab); });
+    var csvBtn = document.getElementById('shbCsvBtn');
+    if (csvBtn) csvBtn.style.display = (tab === 'emg') ? 'none' : '';
+    if (tab === 'exec') renderExec();
+    if (tab === 'atas') renderAtas();
+    if (tab === 'contratos') renderContratos();
+  }
+
+  function renderTopo(){
+    var g = SHB.gest || {}, asps = g.aspsTela, exec = g.execucaoTela, rest = g.restosTela;
+    var atasD = SHB.atas, ctrD = SHB.ctr;
+    var sldD = window.sldDadosAtual && window.sldDadosAtual();
+    // Selo de frescor CP + LC
+    var cpEm = Math.max((sldD && sldD.em) || 0, (exec && exec.em) || 0, (asps && asps.em) || 0, (rest && rest.em) || 0);
+    var lcEm = Math.max((atasD && atasD.em) || 0, (ctrD && ctrD.em) || 0);
+    var fr = document.getElementById('shbFresh');
+    if (fr) fr.textContent = '🕒 CP ' + fmtHora(cpEm) + ' · LC ' + fmtHora(lcEm);
+
+    // KPI 1: ASPS
+    if (asps && asps.percentual != null) {
+      var pp = Number(asps.percentual), ok = pp >= 15;
+      var el = document.getElementById('shbKpiAsps');
+      el.textContent = pp.toFixed(2).replace('.', ',') + '%';
+      el.className = 'shb-kpi-val ' + (ok ? 'pos' : 'neg');
+      document.getElementById('shbKpiAspsTag').innerHTML = ok ? '<span class="shb-tag ok">OK ≥15%</span>' : '<span class="shb-tag urg">abaixo</span>';
+      document.getElementById('shbKpiAspsSub').textContent = 'folga ' + rsCent((asps.despesasPropriasCent || 0) - (asps.minimoCent || 0));
+    }
+    // KPI 2: Execucao Saude
+    if (exec && exec.tot) {
+      var pctEmp = exec.tot.creditosCent ? (100 * exec.tot.empAnoCent / exec.tot.creditosCent) : 0;
+      var elE = document.getElementById('shbKpiExec');
+      elE.textContent = rsCent(exec.tot.disponivelCent);
+      elE.className = 'shb-kpi-val pos';
+      document.getElementById('shbKpiExecTag').innerHTML = '<span class="shb-tag ok">' + pctEmp.toFixed(1).replace('.', ',') + '% emp.</span>';
+      document.getElementById('shbKpiExecSub').textContent = 'a pagar: ' + rsCent(exec.tot.pagtosAEfetuarCent) + ' · ' + exec.totalDotacoes + ' dot.';
+    }
+    // KPI 3: Restos
+    if (rest && rest.totSaude) {
+      var totAb = (rest.totSaude.aPag || 0) + (rest.totSaude.aLiq || 0);
+      var elR = document.getElementById('shbKpiRest');
+      elR.textContent = rsCent(totAb);
+      elR.className = 'shb-kpi-val ' + (totAb > 0 ? 'atn' : 'pos');
+      document.getElementById('shbKpiRestTag').innerHTML = '<span class="shb-tag ' + (totAb > 0 ? 'atn' : 'ok') + '">' + ((rest.saudeAbertos || []).length) + ' aberto(s)</span>';
+      document.getElementById('shbKpiRestSub').textContent = 'pago no ano: ' + rsCent(rest.totSaude.pago);
+    }
+    // KPI 4: Atas LC
+    var atasV15 = 0, atasV60 = 0, atasNeg = 0;
+    if (atasD && Array.isArray(atasD.atas)) {
+      var vigA = atasD.atas.filter(function(a){ var d = diasParaIso(a.dtFim); return d != null && d >= 0; });
+      atasV15 = vigA.filter(function(a){ return diasParaIso(a.dtFim) <= 15; }).length;
+      atasV60 = vigA.filter(function(a){ return diasParaIso(a.dtFim) <= 60; }).length;
+      atasNeg = vigA.filter(function(a){ return Number(a.vlSaldo) < 0; }).length;
+      var elA = document.getElementById('shbKpiAtas');
+      elA.textContent = vigA.length + ' vig.';
+      elA.className = 'shb-kpi-val ' + (atasV15 > 0 ? 'neg' : atasV60 > 0 ? 'atn' : 'pos');
+      document.getElementById('shbKpiAtasTag').innerHTML = atasV60 ? '<span class="shb-tag ' + (atasV15 ? 'urg' : 'atn') + '">' + atasV60 + ' em 60d</span>' : '<span class="shb-tag ok">em dia</span>';
+      document.getElementById('shbKpiAtasSub').textContent = (atasD.totalItens || (atasD.itens || []).length) + ' itens · ' + atasV15 + ' vencem em 15d';
+      var bA = document.getElementById('shbTabAtasBdg');
+      if (bA) { bA.style.display = ''; bA.textContent = vigA.length; bA.className = 'shb-bdg' + (atasV60 ? ' atn' : ''); }
+    }
+    // KPI 5: Contratos LC
+    var ctrV15 = 0, ctrV60 = 0;
+    if (ctrD && Array.isArray(ctrD.contratos)) {
+      var vigC = ctrD.contratos.filter(function(c){ var d = diasParaIso(c.vencIso); return d != null && d >= 0; });
+      ctrV15 = vigC.filter(function(c){ return diasParaIso(c.vencIso) <= 15; }).length;
+      ctrV60 = vigC.filter(function(c){ return diasParaIso(c.vencIso) <= 60; }).length;
+      var elC = document.getElementById('shbKpiCtr');
+      elC.textContent = vigC.length + ' vig.';
+      elC.className = 'shb-kpi-val ' + (ctrV15 > 0 ? 'neg' : ctrV60 > 0 ? 'atn' : 'pos');
+      document.getElementById('shbKpiCtrTag').innerHTML = ctrV60 ? '<span class="shb-tag ' + (ctrV15 ? 'urg' : 'atn') + '">' + ctrV60 + ' em 60d</span>' : '<span class="shb-tag ok">em dia</span>';
+      document.getElementById('shbKpiCtrSub').textContent = (ctrD.totalTermos || 0) + ' aditivos · ' + ctrV15 + ' vencem em 15d';
+      var bC = document.getElementById('shbTabCtrBdg');
+      if (bC) { bC.style.display = ''; bC.textContent = ctrV60 + ' em 60d'; }
+    }
+
+    // Faixa de Alertas Urgentes
+    var pills = [];
+    if (atasV15 > 0) pills.push('<button type="button" class="shb-alerta-pill urg" data-jump="atas:v30">🚨 ' + atasV15 + ' ata(s) vencem em até 15 dias</button>');
+    if (ctrV15 > 0) pills.push('<button type="button" class="shb-alerta-pill urg" data-jump="contratos:v30">⏰ ' + ctrV15 + ' contrato(s) vencem em até 15 dias</button>');
+    if (atasNeg > 0) pills.push('<button type="button" class="shb-alerta-pill" data-jump="atas:neg">⚠️ ' + atasNeg + ' ata(s) com saldo negativo (conferir aditivo)</button>');
+    var boxA = document.getElementById('shbAlertas');
+    if (boxA) {
+      if (pills.length) {
+        boxA.innerHTML = '<div class="shb-alertas-itens"><b>Atenção imediata:</b>' + pills.join('') + '</div>';
+        boxA.classList.add('on');
+      } else {
+        boxA.classList.remove('on');
+      }
+    }
+  }
+
+  function renderExec(){
+    var box = document.getElementById('shbExecCorpo'); if (!box) return;
+    var g = SHB.gest || {}, asps = g.aspsTela, exec = g.execucaoTela, rest = g.restosTela;
+    if (!asps && !exec && !rest) { box.innerHTML = '<div class="shb-card">Aguardando dados oficiais do CP…</div>'; return; }
+    var h = '<div class="shb-grid2">';
+    // Card ASPS
+    h += '<div class="shb-card"><div class="shb-card-head"><h3>🏛️ Índice Constitucional ASPS (Saúde)</h3><span class="shb-tag ok">' + fmtHora(asps && asps.em) + '</span></div>';
+    if (asps && asps.percentual != null) {
+      h += svgMedidorAsps(asps.percentual) +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12.5px">' +
+        '<div><span style="color:var(--text-muted);display:block;font-size:11px">Receitas impostos (I)</span><b>' + rsCent(asps.receitasCent) + '</b></div>' +
+        '<div><span style="color:var(--text-muted);display:block;font-size:11px">Desp. próprias saúde (IV)</span><b>' + rsCent(asps.despesasPropriasCent) + '</b></div>' +
+        '<div><span style="color:var(--text-muted);display:block;font-size:11px">Mínimo 15% (VII)</span><b>' + rsCent(asps.minimoCent) + '</b></div>' +
+        '<div><span style="color:var(--text-muted);display:block;font-size:11px">Folga sobre o mínimo</span><b style="color:#15803d">' + rsCent((asps.despesasPropriasCent || 0) - (asps.minimoCent || 0)) + '</b></div>' +
+        '</div>';
+    } else h += '<div style="color:var(--text-muted)">Sem leitura do ASPS.</div>';
+    h += '</div>';
+
+    // Card Gráfico Top Fontes
+    h += '<div class="shb-card"><div class="shb-card-head"><h3>📊 Execução por Fonte de Recurso (Top 8 Saúde)</h3><button type="button" class="shb-btn-csv" onclick="window.shbExportarCsv&&shbExportarCsv(\'exec\')">⬇️ CSV</button></div>';
+    if (exec && Array.isArray(exec.porFonte) && exec.porFonte.length) {
+      var topF = exec.porFonte.filter(function(f){ return f.creditosCent > 0; }).slice(0, 8);
+      var mx = Math.max(1, Math.max.apply(null, topF.map(function(f){ return f.creditosCent; })));
+      h += topF.map(function(f){
+        var pEmp = Math.min(100, (100 * f.empAnoCent / mx));
+        var pCred = Math.min(100, (100 * f.creditosCent / mx));
+        var pPct = f.creditosCent ? Math.round(100 * f.empAnoCent / f.creditosCent) : 0;
+        return '<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span><b>' + f.fonte + '</b> · ' + esc((f.nome || '').slice(0, 34)) + '</span><span style="font-family:IBM Plex Mono;font-size:11.5px">' + rsCent(f.empAnoCent) + ' / ' + rsCent(f.creditosCent) + ' (<b>' + pPct + '%</b>)</span></div>' +
+          '<div style="height:10px;border-radius:999px;background:var(--surface2,#e5e7eb);position:relative;overflow:hidden"><div style="position:absolute;inset:0;width:' + pCred.toFixed(1) + '%;background:rgba(37,99,235,.22)"></div><div style="position:absolute;inset:0;width:' + pEmp.toFixed(1) + '%;background:#15803d;border-radius:999px"></div></div></div>';
+      }).join('');
+    } else h += '<div style="color:var(--text-muted)">Sem leitura de execução por fonte.</div>';
+    h += '</div></div>';
+
+    // Tabela completa Execução por Fonte
+    if (exec && exec.porFonte) {
+      h += '<div class="shb-card"><div class="shb-card-head"><h3>📈 Balancete da Despesa Por Fonte — Órgão 22 (Saúde)</h3><span style="font-size:12px;color:var(--text-muted)">' + exec.totalDotacoes + ' dotações · atualizado ' + fmtHora(exec.em) + '</span></div>' +
+        '<div class="shb-tbl-wrap"><table class="shb-tbl"><thead><tr><th>Fonte</th><th class="n">Créditos</th><th class="n">Empenhado</th><th class="n">Liquidado</th><th class="n">Pago</th><th class="n">A liquidar</th><th class="n">Liq. a pagar</th><th class="n">Disponível</th></tr></thead><tbody>' +
+        exec.porFonte.filter(function(f){ return f.creditosCent || f.empAnoCent; }).map(function(f){
+          return '<tr><td><b>' + f.fonte + '</b> · ' + esc((f.nome || '').slice(0, 44)) + '</td><td class="n">' + rsCent(f.creditosCent) + '</td><td class="n">' + rsCent(f.empAnoCent) + '</td><td class="n">' + rsCent(f.liqAnoCent) + '</td><td class="n">' + rsCent(f.pagoAnoCent) + '</td><td class="n">' + rsCent(f.aLiquidarCent) + '</td><td class="n">' + rsCent(f.empenhosAPagarCent) + '</td><td class="n" style="color:#15803d;font-weight:700">' + rsCent(f.disponivelCent) + '</td></tr>';
+        }).join('') +
+        '<tr style="font-weight:700;background:var(--surface2,rgba(0,0,0,.04))"><td>Total Órgão 22 (Saúde)</td><td class="n">' + rsCent(exec.tot.creditosCent) + '</td><td class="n">' + rsCent(exec.tot.empAnoCent) + '</td><td class="n">' + rsCent(exec.tot.liqAnoCent) + '</td><td class="n">' + rsCent(exec.tot.pagoAnoCent) + '</td><td class="n">' + rsCent(exec.tot.aLiquidarCent) + '</td><td class="n">' + rsCent(exec.tot.empenhosAPagarCent) + '</td><td class="n" style="color:#15803d">' + rsCent(exec.tot.disponivelCent) + '</td></tr>' +
+        '</tbody></table></div></div>';
+    }
+
+    // Card Restos a Pagar
+    if (rest && rest.totSaude) {
+      var ab = rest.saudeAbertos || [];
+      h += '<div class="shb-card"><div class="shb-card-head"><h3>🗂️ Restos a Pagar — Função 10 (Saúde · ' + (rest.ano || '') + ')</h3><span style="font-size:12px;color:var(--text-muted)">Pago no ano: ' + rsCent(rest.totSaude.pago) + ' · Cancelado: ' + rsCent(rest.totSaude.canc) + '</span></div>';
+      if (!ab.length) h += '<div style="color:#15803d;font-weight:600">✅ Nenhum resto a pagar da Saúde em aberto.</div>';
+      else {
+        h += '<div class="shb-tbl-wrap"><table class="shb-tbl"><thead><tr><th>Empenho</th><th>Data</th><th>Credor</th><th class="n">Empenhado</th><th class="n">Liquidado</th><th class="n">A liquidar</th><th class="n">A pagar</th></tr></thead><tbody>' +
+          ab.map(function(x){
+            return '<tr><td><b>' + esc(x.empenho) + '/' + x.ano + '</b></td><td>' + esc(x.data) + '</td><td>' + esc(x.credor) + '</td><td class="n">' + rsCent(x.empenhadoCent) + '</td><td class="n">' + rsCent(x.liquidadoCent) + '</td><td class="n">' + rsCent(x.aLiquidarCent) + '</td><td class="n" style="color:#b45309;font-weight:700">' + rsCent(x.aPagarCent) + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+      h += '</div>';
+    }
+    box.innerHTML = h;
+  }
+
+  function filtrarAtas(){
+    var d = SHB.atas; if (!d || !Array.isArray(d.itens)) return [];
+    var q = semAcento(SHB.ataQ.trim()), f = SHB.ataF;
+    var grupos = new Map();
+    d.itens.forEach(function(it){
+      var key = String(it.idAta || (it.ata + '|' + it.fornNome));
+      if (!grupos.has(key)) grupos.set(key, { key: key, ata: it.ata, proc: it.proc, mod: it.mod, forn: it.fornNome || it.forn, ini: it.ini, fim: it.fim, fimIso: it.fimIso, prorr: it.prorr, dias: diasParaIso(it.fimIso), itens: [], vlSaldo: 0 });
+      var g = grupos.get(key);
+      g.itens.push(it); g.vlSaldo += Number(it.vlSaldo || 0);
+    });
+    var res = [];
+    grupos.forEach(function(g){
+      var its = g.itens.filter(function(x){
+        if (q && semAcento([x.ata, x.proc, x.fornNome, x.ds, x.marca, x.cod, 'item ' + x.item].join(' ')).indexOf(q) < 0) return false;
+        var uso = x.qtd > 0 ? (x.qtd - x.saldo) / x.qtd : 0;
+        if (f === 'acab') return x.saldo > 0 && uso >= 0.8;
+        if (f === 'esg') return x.saldo <= 0;
+        if (f === 'neg') return x.saldo < 0 || x.vlSaldo < 0;
+        return true;
+      });
+      if (!its.length) return;
+      if (f === 'v30' && !(g.dias != null && g.dias >= 0 && g.dias <= 30)) return;
+      if (f === 'v60' && !(g.dias != null && g.dias >= 0 && g.dias <= 60)) return;
+      if (f === 'neg' && g.vlSaldo >= 0 && !its.some(function(x){ return x.saldo < 0; })) return;
+      res.push({ ...g, itens: its });
+    });
+    res.sort(function(a, b){ return (a.dias == null ? 9999 : a.dias) - (b.dias == null ? 9999 : b.dias); });
+    return res;
+  }
+
+  function renderAtas(){
+    var box = document.getElementById('shbAtasCorpo'); if (!box) return;
+    if (!SHB.atas) { box.innerHTML = '<div style="color:var(--text-muted)">Carregando atas de registro de preço do LC…</div>'; return; }
+    var gr = filtrarAtas();
+    var totIt = gr.reduce(function(a, g){ return a + g.itens.length; }, 0);
+    var chips = [
+      ['todas', 'Todas vigentes'], ['v30', 'Vencendo ≤ 30d', 'neg'], ['v60', 'Vencendo ≤ 60d', 'atn'],
+      ['acab', 'Acabando ≥ 80%', 'atn'], ['esg', 'Esgotadas (0)', 'neg'], ['neg', 'Saldo negativo', 'neg']
+    ];
+    var h = '<div class="shb-card-head"><h3>📦 Atas de Registro de Preço (LC) <span style="font-size:12px;font-weight:500;color:var(--text-muted)">' + gr.length + ' ata(s) · ' + totIt + ' item(ns)</span></h3><button type="button" class="shb-btn-csv" onclick="window.shbExportarCsv&&shbExportarCsv(\'atas\')">⬇️ CSV</button></div>' +
+      '<div class="shb-filtros">' + chips.map(function(c){ return '<button type="button" class="shb-fchip ' + (c[2] || '') + (SHB.ataF === c[0] ? ' ativo' : '') + '" data-ata-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
+      '<input class="shb-busca" id="shbAtaQ" type="search" placeholder="Buscar produto, fornecedor, nº da ata, processo ou marca…" value="' + esc(SHB.ataQ) + '"></div>';
+    if (!gr.length) {
+      h += '<div style="padding:18px;text-align:center;color:var(--text-muted)">Nenhuma ata encontrada para este filtro.</div>';
+    } else {
+      var abrirAuto = !!(SHB.ataQ.trim() || SHB.ataF !== 'todas');
+      h += gr.slice(0, 80).map(function(g, idx){
+        var aberta = abrirAuto && idx < 8;
+        return '<div class="shb-ata-bloco' + (aberta ? ' aberta' : '') + '">' +
+          '<div class="shb-ata-head" onclick="this.parentElement.classList.toggle(\'aberta\')">' +
+          '<div><b>Ata ' + esc(g.ata) + '</b> <span style="color:var(--text-muted);font-size:12px">· Proc. ' + esc(g.proc) + '</span>' + (g.prorr ? ' <span class="shb-tag ok">prorrogada</span>' : '') +
+          '<div style="font-size:12.5px;margin-top:2px">' + esc(g.forn) + '</div></div>' +
+          '<div style="text-align:right"><div style="font-size:12px">Vence <b>' + esc(g.fim) + '</b> ' + tagDias(g.dias) + '</div>' +
+          '<div style="font-size:12px;color:var(--text-muted);margin-top:2px">' + g.itens.length + ' item(ns) · Saldo <b style="color:' + (g.vlSaldo < 0 ? '#b91c1c' : '#15803d') + '">' + rs(g.vlSaldo) + '</b></div></div></div>' +
+          '<div class="shb-ata-itens"><div class="shb-tbl-wrap" style="border:none;border-top:1px solid var(--border);border-radius:0"><table class="shb-tbl"><thead><tr><th>Lote/Item</th><th>Produto / Marca</th><th class="n">Qtd</th><th class="n">Consumo</th><th class="n">Saldo</th><th class="n">Unit.</th><th class="n">Saldo R$</th></tr></thead><tbody>' +
+          g.itens.map(function(x){
+            var pct = x.qtd > 0 ? Math.min(100, Math.max(0, Math.round(100 * (x.qtd - x.saldo) / x.qtd))) : 0;
+            var clP = x.saldo <= 0 ? 'urg' : pct >= 80 ? 'atn' : '';
+            return '<tr><td class="n" style="text-align:left">L' + esc(x.lote) + '·' + esc(x.item) + '</td><td>' + esc(x.ds) + (x.marca ? '<div style="font-size:11px;color:var(--text-muted)">Marca: ' + esc(x.marca) + '</div>' : '') + '</td><td class="n">' + nf(x.qtd) + '</td>' +
+              '<td class="n"><span class="shb-prog"><i class="' + clP + '" style="width:' + pct + '%"></i></span>' + pct + '%</td>' +
+              '<td class="n" style="font-weight:700;color:' + (x.saldo <= 0 ? '#b91c1c' : pct >= 80 ? '#b45309' : '#15803d') + '">' + nf(x.saldo) + '</td>' +
+              '<td class="n">' + rs(x.vu) + '</td><td class="n">' + rs(x.vlSaldo) + '</td></tr>';
+          }).join('') + '</tbody></table></div></div></div>';
+      }).join('');
+      if (gr.length > 80) h += '<div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:8px">Mostrando as primeiras 80 atas (use a busca ou baixe o CSV para ver todas as ' + gr.length + ').</div>';
+    }
+    box.innerHTML = h;
+    var inp = document.getElementById('shbAtaQ');
+    if (inp) { inp.addEventListener('input', function(){ SHB.ataQ = inp.value; renderAtas(); var n = document.getElementById('shbAtaQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }
+  }
+
+  function filtrarContratos(){
+    var d = SHB.ctr; if (!d || !Array.isArray(d.contratos)) return [];
+    var q = semAcento(SHB.ctrQ.trim()), f = SHB.ctrF;
+    return d.contratos.map(function(c){ return { ...c, dias: diasParaIso(c.vencIso) }; }).filter(function(c){
+      if (f === 'v30' && !(c.dias != null && c.dias >= 0 && c.dias <= 30)) return false;
+      if (f === 'v60' && !(c.dias != null && c.dias >= 0 && c.dias <= 60)) return false;
+      if (f === 'vig' && !(c.dias != null && c.dias >= 0)) return false;
+      if (f === 'adt' && !(c.termos && c.termos.length)) return false;
+      if (q && semAcento([c.contrato, c.proc, c.forn, c.objeto, c.mod, c.tipo].join(' ')).indexOf(q) < 0) return false;
+      return true;
+    }).sort(function(a, b){ return (a.dias == null ? 9999 : a.dias) - (b.dias == null ? 9999 : b.dias); });
+  }
+
+  function renderContratos(){
+    var box = document.getElementById('shbCtrCorpo'); if (!box) return;
+    if (!SHB.ctr) { box.innerHTML = '<div style="color:var(--text-muted)">Carregando contratos e aditivos do LC…</div>'; return; }
+    var L = filtrarContratos();
+    var chips = [
+      ['v30', 'Vencendo ≤ 30d', 'neg'], ['v60', 'Vencendo ≤ 60d', 'atn'], ['adt', 'Com aditivos'], ['vig', 'Todos vigentes'], ['todos', 'Todos (2026+)']
+    ];
+    var h = '<div class="shb-card-head"><h3>📜 Contratos e Termos Aditivos (LC) <span style="font-size:12px;font-weight:500;color:var(--text-muted)">' + L.length + ' contrato(s) · atualizado ' + fmtHora(SHB.ctr.em) + '</span></h3><button type="button" class="shb-btn-csv" onclick="window.shbExportarCsv&&shbExportarCsv(\'contratos\')">⬇️ CSV</button></div>' +
+      '<div class="shb-filtros">' + chips.map(function(c){ return '<button type="button" class="shb-fchip ' + (c[2] || '') + (SHB.ctrF === c[0] ? ' ativo' : '') + '" data-ctr-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
+      '<input class="shb-busca" id="shbCtrQ" type="search" placeholder="Buscar contrato, processo, fornecedor ou objeto…" value="' + esc(SHB.ctrQ) + '"></div>';
+    if (!L.length) {
+      h += '<div style="padding:18px;text-align:center;color:var(--text-muted)">Nenhum contrato encontrado para este filtro.</div>';
+    } else {
+      h += '<div class="shb-tbl-wrap"><table class="shb-tbl"><thead><tr><th>Contrato / Proc.</th><th>Vencimento</th><th>Fornecedor</th><th>Objeto / Aditivos</th><th class="n">Valor</th></tr></thead><tbody>' +
+        L.slice(0, 120).map(function(c){
+          var adts = (c.termos || []).map(function(t){ return '<div style="font-size:11px;color:var(--text-muted);margin-top:3px">↳ Aditivo ' + esc(t.aditivo) + '/' + esc(t.ano) + (t.expira ? ' (expira ' + esc(t.expira) + ')' : '') + ': ' + esc((t.desc || '').slice(0, 120)) + '</div>'; }).join('');
+          return '<tr><td><b>' + esc(c.contrato) + '</b><div style="font-size:11px;color:var(--text-muted)">Proc. ' + esc(c.proc) + '</div></td>' +
+            '<td style="white-space:nowrap"><b>' + esc(c.venc) + '</b><div>' + tagDias(c.dias) + '</div></td>' +
+            '<td>' + esc(c.forn) + '<div style="font-size:11px;color:var(--text-muted)">' + esc(c.mod) + '</div></td>' +
+            '<td>' + esc(c.objeto) + adts + '</td>' +
+            '<td class="n">' + rs(c.valor) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      if (L.length > 120) h += '<div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:8px">Mostrando os primeiros 120 contratos (use a busca ou baixe o CSV para todos os ' + L.length + ').</div>';
+    }
+    box.innerHTML = h;
+    var inp = document.getElementById('shbCtrQ');
+    if (inp) { inp.addEventListener('input', function(){ SHB.ctrQ = inp.value; renderContratos(); var n = document.getElementById('shbCtrQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }
+  }
+
+  function baixarCsv(nome, linhas){
+    var csv = '\uFEFF' + linhas.map(function(r){ return r.map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = nome + '_' + hojeIso() + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  window.shbExportarCsv = function(alvo){
+    var qual = alvo || SHB.tab;
+    if (qual === 'contas') {
+      var d = window.sldDadosAtual && window.sldDadosAtual(); if (!d || !d.contas) return;
+      var rows = [['Conta','Nome','Saude','Fonte','Aplicacao','Numero','Saldo']];
+      d.contas.forEach(function(c){ rows.push([c.conta, c.nome, c.saude ? 'Sim' : 'Nao', c.fonte, c.aplicacao, c.numero || '', ((c.saldoCentavos || 0)/100).toFixed(2).replace('.', ',')]); });
+      baixarCsv('saldos_contas_cp', rows);
+    } else if (qual === 'exec') {
+      var ex = SHB.gest && SHB.gest.execucaoTela; if (!ex || !ex.porFonte) return;
+      var rows = [['Fonte','Nome','Creditos','Empenhado','Liquidado','Pago','A_Liquidar','Liq_A_Pagar','Disponivel']];
+      ex.porFonte.forEach(function(f){ rows.push([f.fonte, f.nome, (f.creditosCent/100).toFixed(2).replace('.',','), (f.empAnoCent/100).toFixed(2).replace('.',','), (f.liqAnoCent/100).toFixed(2).replace('.',','), (f.pagoAnoCent/100).toFixed(2).replace('.',','), (f.aLiquidarCent/100).toFixed(2).replace('.',','), (f.empenhosAPagarCent/100).toFixed(2).replace('.',','), (f.disponivelCent/100).toFixed(2).replace('.',',')]); });
+      baixarCsv('execucao_fontes_saude', rows);
+    } else if (qual === 'atas') {
+      var gr = filtrarAtas();
+      var rows = [['Ata','Processo','Fornecedor','Vigencia_Fim','Dias','Lote','Item','Produto','Marca','Qtd','Pedido','Saldo','Valor_Unit','Saldo_RS']];
+      gr.forEach(function(g){ g.itens.forEach(function(x){ rows.push([g.ata, g.proc, g.forn, g.fim, g.dias, x.lote, x.item, x.ds, x.marca, x.qtd, x.ped, x.saldo, x.vu, x.vlSaldo]); }); });
+      baixarCsv('atas_rp_lc', rows);
+    } else if (qual === 'contratos') {
+      var L = filtrarContratos();
+      var rows = [['Contrato','Processo','Modalidade','Fornecedor','Objeto','Valor','Vencimento','Dias','Aditivos']];
+      L.forEach(function(c){ rows.push([c.contrato, c.proc, c.mod, c.forn, c.objeto, c.valor.toFixed(2).replace('.',','), c.venc, c.dias, (c.termos || []).length]); });
+      baixarCsv('contratos_lc', rows);
+    }
+  };
+
+  function carregarHub(forcar){
+    if (SHB.carregando) return;
+    if (SHB.carregado && !forcar) { renderTopo(); return; }
+    SHB.carregando = true;
+    var get = function(ac){ return sgdFetch(SGD_WORKER_URL + '?action=' + ac, { method:'GET' }).then(function(r){ return r.json(); }).catch(function(){ return null; }); };
+    Promise.all([get('cp-gestao-listar'), get('lc-saldo-atas-listar'), get('lc-contratos-listar')]).then(function(res){
+      SHB.carregando = false; SHB.carregado = true;
+      if (res[0] && res[0].ok) SHB.gest = res[0];
+      if (res[1] && res[1].ok && !res[1].vazio) SHB.atas = res[1];
+      if (res[2] && res[2].ok && !res[2].vazio) SHB.ctr = res[2];
+      renderTopo();
+      if (SHB.tab === 'exec') renderExec();
+      if (SHB.tab === 'atas') renderAtas();
+      if (SHB.tab === 'contratos') renderContratos();
+    });
+  }
+
+  // Delegação de cliques no painel SaldosHub
+  document.addEventListener('click', function(ev){
+    var t = ev.target.closest && ev.target.closest('#shbTabs .shb-tab');
+    if (t) { ativarTab(t.dataset.tab); return; }
+    var k = ev.target.closest && ev.target.closest('#shbKpis .shb-kpi');
+    if (k && k.dataset.go) { ativarTab(k.dataset.go); return; }
+    var jp = ev.target.closest && ev.target.closest('#shbAlertas [data-jump]');
+    if (jp) {
+      var p = jp.dataset.jump.split(':');
+      if (p[0] === 'atas') { SHB.ataF = p[1]; ativarTab('atas'); }
+      if (p[0] === 'contratos') { SHB.ctrF = p[1]; ativarTab('contratos'); }
+      return;
+    }
+    var af = ev.target.closest && ev.target.closest('[data-ata-f]');
+    if (af) { SHB.ataF = af.dataset.ataF; renderAtas(); return; }
+    var cf = ev.target.closest && ev.target.closest('[data-ctr-f]');
+    if (cf) { SHB.ctrF = cf.dataset.ctrF; renderContratos(); return; }
+  });
+
+  // Integra automaticamente com sldCarregar existente
+  var origSld = window.sldCarregar;
+  if (typeof origSld === 'function') {
+    window.sldCarregar = function(forcar){
+      origSld(forcar);
+      carregarHub(forcar);
+    };
+  }
+  window.shbCarregar = carregarHub;
 })();
 </script>
 </body>
