@@ -3108,7 +3108,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.34.0</span>
+    <span class="header-version">v1.35.0</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -15116,6 +15116,16 @@ var DOC_CSS = [
 '.rdoc .barra .tr{height:11px;background:#e9f5ee;border-radius:3px;position:relative;overflow:hidden}',
 '.rdoc .barra .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}',
 '.rdoc .nota{font-size:10px;color:#5b6675;border-top:1px dashed #c9d0da;margin-top:16px;padding-top:8px}',
+'.rdoc h2{break-after:avoid}',
+'.rdoc .dica-leigo{background:#f2f8f5;border-left:3px solid #2f7d5d;border-radius:0 8px 8px 0;padding:8px 12px;margin:4px 0 10px;font-size:11px;line-height:1.45;color:#273a32;break-inside:avoid}',
+'.rdoc .veredito{background:linear-gradient(135deg,#eef9f3 0%,#eff6ff 100%);border:1px solid #cde4d7;border-radius:10px;padding:11px 14px;margin:6px 0 12px;font-size:11.5px;line-height:1.5;color:#1a2230;break-inside:avoid}',
+'.rdoc .veredito b{color:#1b5e41}',
+'.rdoc .obs-box{background:#fffbeb;border:1px solid #f5d88b;border-left:4px solid #c77d18;border-radius:8px;padding:9px 12px;margin:0 0 12px;font-size:11.5px;line-height:1.45;break-inside:avoid}',
+'.rdoc .gloss{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 4px;break-inside:avoid}',
+'.rdoc .gloss div{background:#f8fafc;border:1px solid #dce3ec;border-radius:7px;padding:7px 9px;font-size:10px;line-height:1.35;color:#475569}',
+'.rdoc .gloss strong{display:block;font-size:10.5px;color:#1a2230;margin-bottom:2px}',
+'.rdoc .sankey-a4{border:1px solid #dce3ec;border-radius:10px;padding:10px 12px;background:#ffffff;margin:6px 0 8px;break-inside:avoid}',
+'.rdoc .farol{display:inline-flex;gap:10px;font-size:10px;color:#5b6675;margin:0 0 8px;flex-wrap:wrap}',
 '.rdoc .ass{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px;break-inside:avoid}',
 '.rdoc .ass div{border-top:1px solid #1a2230;text-align:center;font-size:11px;padding-top:4px}',
 '.rdoc .rod{margin-top:18px;font-size:9.5px;color:#97a1b0;text-align:center}'
@@ -15130,31 +15140,34 @@ function nf(n){ return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigit
 function cls(v){ return v < 0 ? 'neg' : 'pos'; }
 function quando(ms){ return ms ? new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—'; }
 function diasAte(br){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br||''); return m ? Math.round((new Date(m[3],m[2]-1,m[1]) - new Date())/864e5) : null; }
-var R = { per:{ de:1, ate:new Date().getMonth() + 1 }, D:{}, carregou:{}, on:{}, opc:{ zeradas:false, atasTodas:false, dotTodas:false }, alvo:null, titulo:'Relatório Financeiro da Saúde', resp:'' };
+var R = { per:{ de:1, ate:new Date().getMonth() + 1 }, D:{}, carregou:{}, on:{}, opc:{ zeradas:false, atasTodas:false, dotTodas:false }, alvo:null, titulo:'Relatório Financeiro da Saúde', resp:'', obs:'', janela:60 };
 var SECS = [
-  { k:'resumo', ic:'🩺', t:'Resumo executivo', s:'indicadores e o essencial em frases', fonte:'sld' },
-  { k:'asps', ic:'🏛️', t:'Índice constitucional da Saúde (ASPS)', s:'aplicado em saúde × mínimo de 15%', fonte:'gest' },
-  { k:'execucao', ic:'📈', t:'Execução orçamentária', s:'orçado, empenhado, liquidado e pago por programa e ação', fonte:'gest' },
+  { k:'resumo', ic:'🩺', t:'Resumo executivo (em bom português)', s:'veredito claro e indicadores essenciais para leigos', fonte:'sld' },
+  { k:'sankey', ic:'🔀', t:'Fluxo do orçamento passo a passo', s:'diagrama visual + glossário de como ler o orçamento', fonte:'gest' },
+  { k:'asps', ic:'🏛️', t:'Índice constitucional da Saúde (ASPS)', s:'aplicado em saúde × mínimo obrigatório de 15%', fonte:'gest' },
+  { k:'execucao', ic:'📈', t:'Execução orçamentária', s:'orçado, empenhado, liquidado e pago por fonte e ação', fonte:'gest' },
   { k:'graficos', ic:'📊', t:'Gráficos', s:'onde está o dinheiro e livre × comprometido', fonte:'sld' },
   { k:'evolucao', ic:'📉', t:'Evolução mês a mês', s:'despesa e movimento das contas por mês', fonte:'gest' },
-  { k:'fontes', ic:'🧾', t:'Fontes de recurso', s:'saldo, comprometido e livre por fonte', fonte:'sld' },
-  { k:'contas', ic:'🏦', t:'Contas bancárias', s:'agrupadas por banco, com subtotal', fonte:'sld', opc:[['zeradas','incluir contas zeradas']] },
+  { k:'fontes', ic:'🧾', t:'Fontes de recurso', s:'saldo em conta, comprometido e livre por fonte', fonte:'sld' },
+  { k:'contas', ic:'🏦', t:'Contas bancárias', s:'agrupadas por banco, com agência, c/c e subtotal', fonte:'sld', opc:[['zeradas','incluir contas zeradas']] },
   { k:'dotacoes', ic:'📑', t:'Dotações orçamentárias', s:'saldo das despesas principais', fonte:'emg', opc:[['dotTodas','todas (senão: as 25 maiores e as sem saldo)']] },
-  { k:'atas', ic:'📦', t:'Atas de registro de preço', s:'itens acabando, sem saldo e atas vencendo', fonte:'sat', opc:[['atasTodas','listar todos os itens']] },
-  { k:'contratos', ic:'📜', t:'Contratos e aditivos (LC)', s:'contratos vigentes e vencendo nos próximos 60 dias', fonte:'ctr' },
+  { k:'atas', ic:'📦', t:'Atas de registro de preço (LC)', s:'itens acabando, sem saldo e atas próximas do vencimento', fonte:'sat', opc:[['atasTodas','listar todos os itens']] },
+  { k:'contratos', ic:'📜', t:'Contratos e aditivos (LC)', s:'contratos vigentes e vencendo na janela escolhida', fonte:'ctr' },
   { k:'credores', ic:'🏷️', t:'Maiores credores', s:'os 20 que mais receberam empenhos no ano', fonte:'gest' },
   { k:'restos', ic:'🗂️', t:'Restos a pagar', s:'empenhos de anos anteriores ainda em aberto', fonte:'gest' },
   { k:'diariasPagas', ic:'💸', t:'Diárias pagas', s:'total no período, por mês e por servidor', fonte:'gest' },
   { k:'prestacoes', ic:'🧳', t:'Prestação de contas de diárias', s:'pendentes, vencidas e a vencer', fonte:'pc' },
   { k:'conferencia', ic:'✅', t:'Conferência CP × Tabela', s:'empenhos de diárias dos últimos dias', fonte:'conf' },
-  { k:'metodologia', ic:'📐', t:'Notas e metodologia', s:'como cada número é calculado' },
+  { k:'metodologia', ic:'📐', t:'Notas e glossário contábil', s:'como cada número é calculado em linguagem simples' },
   { k:'assinatura', ic:'✍️', t:'Campo de assinatura', s:'responsável e secretária' }
 ];
 var MODELOS = {
-  completo: { t:'Completo', s:'todas as seções', on:SECS.map(function(x){ return x.k; }) },
-  secretaria: { t:'Para a Secretária', s:'visão executiva', on:['resumo','asps','execucao','graficos','evolucao','fontes','atas','contratos','prestacoes','assinatura'] },
-  compras: { t:'Compras e atas', s:'dotações, atas, contratos e credores', on:['resumo','dotacoes','atas','contratos','credores','metodologia'] },
-  dinheiro: { t:'Só dinheiro', s:'contas, fontes e evolução', on:['resumo','graficos','fontes','contas','evolucao','restos','metodologia'] }
+  secretaria: { t:'Para a Secretária', s:'executivo explicado p/ leigos', on:['resumo','sankey','asps','execucao','fontes','atas','contratos','restos','prestacoes','assinatura'] },
+  vencimentos: { t:'Vencimentos (LC)', s:'atas e contratos p/ renovar', on:['resumo','atas','contratos','assinatura'] },
+  conselho: { t:'Conselho / Audiência', s:'prestação de contas clara', on:['resumo','sankey','asps','execucao','graficos','fontes','contas','restos','metodologia','assinatura'] },
+  compras: { t:'Compras e atas', s:'dotações, atas, contratos', on:['resumo','dotacoes','atas','contratos','credores','metodologia'] },
+  dinheiro: { t:'Só dinheiro', s:'contas, fontes e restos', on:['resumo','sankey','graficos','fontes','contas','restos','metodologia'] },
+  completo: { t:'Completo', s:'todas as seções', on:SECS.map(function(x){ return x.k; }) }
 };
 // ---------------- dados ----------------
 function busca(acao){ return sgdFetch(SGD_WORKER_URL + '?action=' + acao, { method:'GET' }).then(function(r){ return r.json(); }).catch(function(){ return null; }); }
@@ -15171,26 +15184,99 @@ function carregar(){
   ];
   return Promise.all(p);
 }
-function pronto(f){ R.carregou[f] = true; if (f === 'sld') { var e = document.getElementById('rptEmSld'); if (e) e.textContent = quando(R.D.sld && R.D.sld.em); } SECS.forEach(function(s){ if (s.fonte === f) desenhar(s.k); }); if (R.alvo) desenhar('alvo'); status(); }
+function pronto(f){
+  R.carregou[f] = true;
+  if (f === 'sld') { var e = document.getElementById('rptEmSld'); if (e) e.textContent = quando(R.D.sld && R.D.sld.em); }
+  if (f === 'sat' || f === 'ctr') { var elc = document.getElementById('rptEmLc'); if (elc) elc.textContent = quando(Math.max((R.D.sat && R.D.sat.em) || 0, (R.D.ctr && R.D.ctr.em) || 0)); }
+  SECS.forEach(function(s){ if (s.fonte === f) desenhar(s.k); });
+  if (f === 'gest' || f === 'sat' || f === 'ctr' || f === 'pc') { if (R.on.resumo) desenhar('resumo'); }
+  if (R.alvo) desenhar('alvo'); status();
+}
 // ---------------- secoes ----------------
 function F(){ return (R.D.sld && R.D.sld.fontes) || []; }
 function contasSaude(){ return ((R.D.sld && R.D.sld.contas) || []).filter(function(c){ return c.saude; }); }
 var NUM = {};
 function h2(k, t){ return '<h2><span class="num">' + (NUM[k] || '') + '.</span> ' + esc(t) + '</h2>'; }
 function secResumo(){
-  var f = F(), cs = contasSaude(); if (!f.length) return '<div class="meta">Sem leitura dos saldos.</div>';
-  var tot = cs.reduce(function(a,c){ return a + c.saldoCentavos; }, 0), comp = f.reduce(function(a,x){ return a + x.comprometidoCent; }, 0);
-  var asps = f.filter(function(x){ return x.proprio; })[0], vinc = f.filter(function(x){ return !x.proprio; });
-  var livreV = vinc.reduce(function(a,x){ return a + Math.max(0, x.livreCent); }, 0), negs = vinc.filter(function(x){ return x.livreCent < -100; });
-  var h = '<div class="kp"><div><span>Saldo nas contas da Saúde</span><b>' + brl(tot) + '</b></div><div><span>Comprometido</span><b>' + brl(comp) + '</b></div><div><span>Livre nos vinculados</span><b class="pos">' + brl(livreV) + '</b></div><div><span>Fontes a descoberto</span><b class="' + (negs.length ? 'neg' : 'pos') + '">' + negs.length + '</b></div></div><ul>';
-  if (asps) h += '<li>' + (asps.livreCent < 0 ? 'O recurso próprio (<b>ASPS</b>) depende de repasse da Prefeitura de <b>' + brl(-asps.livreCent) + '</b> para pagar o que já foi empenhado (' + brl(asps.saldoCentavos) + ' nas contas e ' + brl(asps.comprometidoCent) + ' comprometidos).' : 'O recurso próprio (<b>ASPS</b>) tem <b>' + brl(asps.livreCent) + '</b> livres.') + '</li>';
-  negs.forEach(function(x){ h += '<li><b>' + esc(x.rotulo) + '</b> (fonte ' + esc(x.chave) + ') está <b class="neg">' + brl(-x.livreCent) + '</b> a descoberto: novo empenho só com repasse ou suplementação.</li>'; });
-  var folga = vinc.filter(function(x){ return x.livreCent > 0; }).sort(function(a,b){ return b.livreCent - a.livreCent; }).slice(0,3);
-  if (folga.length) h += '<li>Maior folga: ' + folga.map(function(x){ return '<b>' + esc(x.rotulo) + '</b> (' + brl(x.livreCent) + ')'; }).join(', ') + '.</li>';
-  if (G()) { var aa = aspsCalc(), pp = pc(aa.liqAno, aa.recAno); h += '<li>Índice constitucional da Saúde: <b class="' + (pp >= 15 ? 'pos' : 'neg') + '">' + pp.toFixed(2).replace('.', ',') + '%</b> da receita de impostos aplicados (liquidado), ' + (pp >= 15 ? 'acima' : 'abaixo') + ' do mínimo de 15%.</li>'; }
-  var sat = R.D.sat; if (sat) { var esg = sat.itens.filter(function(x){ return x.saldo <= 0; }).length, ac = sat.itens.filter(function(x){ return x.saldo > 0 && x.qtd > 0 && (x.qtd - x.saldo)/x.qtd >= .8; }).length; if (esg || ac) h += '<li>Atas de registro de preço: <b>' + ac + '</b> itens acabando e <b>' + esg + '</b> sem saldo.</li>'; }
-  var pc = R.D.pc; if (pc && pc.itens) { var venc = pc.itens.filter(function(x){ return x.diasParaVencer != null && x.diasParaVencer < 0; }).length; h += '<li>Prestação de contas de diárias: <b>' + pc.itens.length + '</b> pendentes' + (venc ? ', <b class="neg">' + venc + ' com prazo vencido</b>' : '') + '.</li>'; }
+  var f = F(), cs = contasSaude(); if (!cs.length && !R.D.execucaoTela) return '<div class="meta">Sem leitura dos saldos.</div>';
+  var tot = cs.reduce(function(a,c){ return a + c.saldoCentavos; }, 0);
+  var et = R.D.execucaoTela && R.D.execucaoTela.tot ? R.D.execucaoTela.tot : null;
+  var aspsOf = R.D.aspsTela && R.D.aspsTela.percentual != null ? R.D.aspsTela : null;
+  var rt = R.D.restosTela && R.D.restosTela.totSaude ? R.D.restosTela.totSaude : null;
+  var jan = Number(R.janela || 60);
+  var sat = R.D.sat, atasVenc = 0, atasEsg = 0, atasAc = 0;
+  if (sat && Array.isArray(sat.itens)) {
+    var mA = {};
+    sat.itens.forEach(function(x){
+      if (x.saldo <= 0) atasEsg++;
+      else if (x.qtd > 0 && (x.qtd - x.saldo) / x.qtd >= .8) atasAc++;
+      var k = x.ata + '|' + x.forn;
+      if (!mA[k]) { mA[k] = 1; var d = diasAte(x.fim); if (d != null && d >= 0 && d <= jan) atasVenc++; }
+    });
+  }
+  var ctr = R.D.ctr, ctrVenc = 0;
+  if (ctr && Array.isArray(ctr.contratos)) {
+    var hjIso = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+    var limIso = new Date(Date.now() - 3 * 3600000 + jan * 86400000).toISOString().slice(0, 10);
+    ctrVenc = ctr.contratos.filter(function(c){ return c.vencIso >= hjIso && c.vencIso <= limIso; }).length;
+  }
+  var pctAsps = aspsOf ? Number(aspsOf.percentual) : (G() ? pc(aspsCalc().liqAno, aspsCalc().recAno) : null);
+  var dispTxt = et ? brl(et.disponivelCent) : '—';
+  var pctExec = et && et.creditosCent ? (100 * et.empAnoCent / et.creditosCent).toFixed(1).replace('.', ',') : null;
+
+  var ver = '<div class="veredito"><b>Em resumo (leitura rápida):</b> Hoje a Secretaria de Saúde tem <b>' + brl(tot) + '</b> distribuídos em <b>' + cs.length + ' contas bancárias</b>.';
+  if (et) ver += ' Do orçamento total de <b>' + brl(et.creditosCent) + '</b>, já foram comprometidos <b>' + pctExec + '%</b> e restam <b>' + dispTxt + ' livres</b> para novos empenhos.';
+  if (pctAsps != null) ver += ' O investimento obrigatório em Saúde (ASPS) está em <b class="' + (pctAsps >= 15 ? 'pos' : 'neg') + '">' + pctAsps.toFixed(2).replace('.', ',') + '%</b> (' + (pctAsps >= 15 ? 'cumprindo com folga o mínimo constitucional de 15%' : 'abaixo do mínimo de 15%') + ').';
+  if (atasVenc || ctrVenc) ver += ' Nos próximos ' + (jan >= 9999 ? 'meses' : jan + ' dias') + ', vencem <b>' + atasVenc + ' ata(s)</b> e <b>' + ctrVenc + ' contrato(s)</b> que merecem atenção para renovação.';
+  ver += '</div>';
+
+  var h = ver + '<div class="kp">' +
+    '<div><span>Dinheiro em conta (Saúde)</span><b>' + brl(tot) + '</b></div>' +
+    '<div><span>Livre no orçamento</span><b class="pos">' + dispTxt + '</b></div>' +
+    '<div><span>Índice Saúde (ASPS)</span><b class="' + (pctAsps != null && pctAsps >= 15 ? 'pos' : 'neg') + '">' + (pctAsps != null ? pctAsps.toFixed(2).replace('.', ',') + '%' : '—') + '</b></div>' +
+    '<div><span>Vencendo (' + (jan >= 9999 ? 'vigentes' : '≤' + jan + 'd') + ')</span><b class="' + (atasVenc + ctrVenc > 0 ? 'atn' : 'pos') + '">' + (atasVenc + ctrVenc) + ' proc.</b></div></div><ul>';
+
+  if (et) h += '<li><b>Orçamento do ano (Órgão 22):</b> teto autorizado de <b>' + brl(et.creditosCent) + '</b> · já empenhado <b>' + brl(et.empAnoCent) + '</b> (' + pctExec + '%) · já pago <b>' + brl(et.pagoAnoCent) + '</b> · ainda livre para gastar <b>' + brl(et.disponivelCent) + '</b>.</li>';
+  if (aspsOf) h += '<li><b>Obrigação constitucional (ASPS):</b> a lei exige aplicar no mínimo 15% dos impostos em Saúde. Tupanciretã aplicou <b class="' + (pctAsps >= 15 ? 'pos' : 'neg') + '">' + pctAsps.toFixed(2).replace('.', ',') + '%</b> (folga de <b>' + brl((aspsOf.despesasPropriasCent || 0) - (aspsOf.minimoCent || 0)) + '</b> acima do mínimo).</li>';
+  if (rt) {
+    var totR = (rt.aPag || 0) + (rt.aLiq || 0);
+    h += '<li><b>Restos a pagar (ano passado):</b> ' + (totR > 0 ? 'restam <b class="atn">' + brl(totR) + '</b> em aberto na Saúde (já foram pagos ' + brl(rt.pago || 0) + ' neste ano).' : '<b class="pos">nenhum valor em aberto</b> na Saúde.') + '</li>';
+  }
+  var vinc = f.filter(function(x){ return !x.proprio; }), negs = vinc.filter(function(x){ return x.livreCent < -100; });
+  if (negs.length) negs.forEach(function(x){ h += '<li><b>Atenção na fonte ' + esc(x.rotulo) + ':</b> está <b class="neg">' + brl(-x.livreCent) + '</b> a descoberto — novo empenho só com repasse ou suplementação.</li>'; });
+  if (sat) h += '<li><b>Atas de Registro de Preço (compras):</b> <b>' + atasVenc + '</b> ata(s) vencendo na janela, <b>' + atasAc + '</b> item(ns) acima de 80% de uso e <b>' + atasEsg + '</b> item(ns) sem saldo.</li>';
+  if (ctr) h += '<li><b>Contratos (serviços contínuos):</b> <b>' + ctrVenc + '</b> contrato(s) vencendo na janela e <b>' + (ctr.totalTermos || 0) + '</b> termo(s) aditivo(s) registrados no LC.</li>';
+  var pcD = R.D.pc; if (pcD && pcD.itens) { var venc = pcD.itens.filter(function(x){ return x.diasParaVencer != null && x.diasParaVencer < 0; }).length; h += '<li><b>Prestação de contas de diárias:</b> <b>' + pcD.itens.length + '</b> pendentes' + (venc ? ', <b class="neg">' + venc + ' com prazo vencido</b>' : '') + '.</li>'; }
   return h + '</ul>';
+}
+function secSankey(){
+  var et = R.D.execucaoTela;
+  if (!et || !et.tot || !et.tot.creditosCent) return '<div class="meta">' + (R.carregou.gest ? 'Balancete da Saúde ainda não disponível para montar o fluxo.' : 'Carregando fluxo do orçamento…') + '</div>';
+  var t = et.tot, cred = t.creditosCent, emp = t.empAnoCent, disp = t.disponivelCent, pago = t.pagoAnoCent;
+  var aLiqPag = Math.max(0, (t.aLiquidarCent || 0) + (t.empenhosAPagarCent || 0));
+  var pEmp = (100 * emp / cred).toFixed(1).replace('.', ','), pDisp = (100 * disp / cred).toFixed(1).replace('.', ',');
+  var wE = Math.max(18, Math.min(58, Math.round(74 * emp / cred))), wD = Math.max(14, Math.min(44, Math.round(74 * disp / cred)));
+  var wP = Math.max(14, Math.min(46, Math.round(wE * (emp ? pago / emp : .7)))), wA = Math.max(8, Math.min(26, wE - wP + 6));
+  var sh = function(c){ return 'R$ ' + Math.round((c || 0) / 100).toLocaleString('pt-BR'); };
+  return '<div class="dica-leigo"><b>Como ler este diagrama:</b> da esquerda para a direita, você acompanha o caminho de cada real do orçamento da Saúde — do teto autorizado no ano (<i>Crédito Atual</i>) até o que já foi reservado (<i>Empenhado</i>), efetivamente quitado (<i>Pago</i>) ou ainda está livre para novas compras (<i>Disponível</i>).</div>' +
+    '<div class="sankey-a4"><svg viewBox="0 0 1000 215" width="100%" style="display:block">' +
+    '<path d="M 185 88 C 330 88, 345 68, 480 68" fill="none" stroke="#2f7d5d" stroke-opacity=".35" stroke-width="' + wE + '"/>' +
+    '<path d="M 185 148 C 330 148, 345 168, 480 168" fill="none" stroke="#2563eb" stroke-opacity=".32" stroke-width="' + wD + '"/>' +
+    '<path d="M 650 56 C 750 56, 760 44, 835 44" fill="none" stroke="#10b981" stroke-opacity=".38" stroke-width="' + wP + '"/>' +
+    '<path d="M 650 88 C 750 88, 760 116, 835 116" fill="none" stroke="#d97706" stroke-opacity=".36" stroke-width="' + wA + '"/>' +
+    '<path d="M 650 168 C 750 168, 760 174, 835 174" fill="none" stroke="#3b82f6" stroke-opacity=".32" stroke-width="' + Math.max(12, wD - 2) + '"/>' +
+    '<rect x="10" y="38" width="175" height="128" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="24" y="68" font-size="11.5" fill="#5b6675" font-family="IBM Plex Sans">Crédito Atual</text><text x="24" y="96" font-size="15.5" font-weight="600" fill="#1a2230" font-family="IBM Plex Mono">' + sh(cred) + '</text><text x="24" y="120" font-size="11" fill="#2f7d5d" font-family="IBM Plex Sans">' + (et.totalDotacoes || 0) + ' dotações · Saúde</text>' +
+    '<rect x="480" y="20" width="170" height="90" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/><text x="494" y="48" font-size="11.5" fill="#047857" font-family="IBM Plex Sans">Empenhado (' + pEmp + '%)</text><text x="494" y="76" font-size="15" font-weight="600" fill="#064e3b" font-family="IBM Plex Mono">' + sh(emp) + '</text><text x="494" y="96" font-size="10.5" fill="#059669" font-family="IBM Plex Sans">Reservado p/ compras</text>' +
+    '<rect x="480" y="134" width="170" height="66" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="494" y="158" font-size="11.5" fill="#1d4ed8" font-family="IBM Plex Sans">Disponível (' + pDisp + '%)</text><text x="494" y="182" font-size="15" font-weight="600" fill="#1e3a8a" font-family="IBM Plex Mono">' + sh(disp) + '</text>' +
+    '<rect x="835" y="14" width="155" height="58" rx="10" fill="#fff" stroke="#a7f3d0" stroke-width="1.5"/><text x="848" y="37" font-size="11" fill="#047857" font-family="IBM Plex Sans">Já Pago no Ano</text><text x="848" y="57" font-size="13.5" font-weight="600" fill="#1a2230" font-family="IBM Plex Mono">' + sh(pago) + '</text>' +
+    '<rect x="835" y="86" width="155" height="56" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/><text x="848" y="108" font-size="11" fill="#b45309" font-family="IBM Plex Sans">A Liquidar / Pagar</text><text x="848" y="128" font-size="13.5" font-weight="600" fill="#78350f" font-family="IBM Plex Mono">' + sh(aLiqPag) + '</text>' +
+    '<rect x="835" y="154" width="155" height="48" rx="10" fill="#fff" stroke="#bfdbfe" stroke-width="1.5"/><text x="848" y="175" font-size="11" fill="#1d4ed8" font-family="IBM Plex Sans">Saldo Livre</text><text x="848" y="192" font-size="13.5" font-weight="600" fill="#1a2230" font-family="IBM Plex Mono">' + sh(disp) + '</text>' +
+    '</svg></div>' +
+    '<div class="gloss">' +
+    '<div><strong>1. Crédito Atual</strong>Teto máximo que a Saúde tem autorização legal para gastar neste ano.</div>' +
+    '<div><strong>2. Empenhado</strong>Valor já reservado para um fornecedor ou serviço específico.</div>' +
+    '<div><strong>3. Pago / A Pagar</strong>Pago = dinheiro já saiu da conta. A Pagar = aguardando entrega ou nota fiscal.</div>' +
+    '<div><strong>4. Saldo Livre</strong>Quanto ainda pode ser empenhado em novas compras ou contratos.</div></div>';
 }
 function svgAnel(f){
   var pos = f.filter(function(x){ return x.saldoCentavos > 0; }).sort(function(a,b){ return b.saldoCentavos - a.saldoCentavos; }); var tot = pos.reduce(function(a,x){ return a + x.saldoCentavos; }, 0); if (!tot) return '';
@@ -15211,7 +15297,8 @@ function secGraficos(){ var f = F(); if (!f.length) return '<div class="meta">Se
 function secFontes(){
   var f = F(); if (!f.length) return '<div class="meta">Sem leitura dos saldos.</div>';
   var t = { s:0, l:0, a:0, r:0, v:0 };
-  var h = '<table><tr><th>Fonte de recurso</th><th class="n">Saldo nas contas</th><th class="n">Liquidado a pagar</th><th class="n">A liquidar</th><th class="n">Restos</th><th class="n">Livre</th></tr>';
+  var h = '<div class="dica-leigo"><b>O que é Fonte de Recurso?</b> Cada verba que entra na Saúde tem um "carimbo" de origem (recursos próprios do Município, SUS Federal ou Estado). Dinheiro carimbado para uma área (ex.: Farmácia ou Atenção Básica) só pode ser gasto naquela finalidade.</div>' +
+    '<table><tr><th>Fonte de recurso</th><th class="n">Saldo nas contas</th><th class="n">Liquidado a pagar</th><th class="n">A liquidar</th><th class="n">Restos</th><th class="n">Livre</th></tr>';
   f.forEach(function(x){ t.s += x.saldoCentavos; t.l += x.liqPgCent; t.a += x.aLiqCent; t.r += x.restosCent; t.v += x.livreCent;
     h += '<tr><td>' + esc(x.rotulo) + '<div class="meta">fonte ' + esc(x.chave) + (x.proprio ? ' · recurso próprio' : '') + '</div></td><td class="n">' + brl(x.saldoCentavos) + '</td><td class="n">' + brl(x.liqPgCent) + '</td><td class="n">' + brl(x.aLiqCent) + '</td><td class="n">' + brl(x.restosCent) + '</td><td class="n ' + cls(x.livreCent) + '"><b>' + brl(x.livreCent) + '</b></td></tr>'; });
   return h + '<tr class="tot"><td>Total</td><td class="n">' + brl(t.s) + '</td><td class="n">' + brl(t.l) + '</td><td class="n">' + brl(t.a) + '</td><td class="n">' + brl(t.r) + '</td><td class="n">' + brl(t.v) + '</td></tr></table>';
@@ -15219,7 +15306,8 @@ function secFontes(){
 function secContas(){
   var cs = contasSaude().filter(function(c){ return R.opc.zeradas || c.saldoCentavos; }); if (!cs.length) return '<div class="meta">Sem contas.</div>';
   var g = {}; cs.forEach(function(c){ (g[c.banco] = g[c.banco] || []).push(c); });
-  var h = '<table><tr><th>Conta</th><th>Nome</th><th>Agência · c/c</th><th>Fonte</th><th class="n">Saldo</th></tr>', tot = 0;
+  var h = '<div class="dica-leigo"><b>Dinheiro em conta × Orçamento:</b> abaixo está o saldo contábil real em cada conta bancária da Saúde. Ter saldo em conta não significa necessariamente que está todo livre — parte pode já estar comprometida em empenhos aguardando pagamento.</div>' +
+    '<table><tr><th>Conta</th><th>Nome</th><th>Agência · c/c</th><th>Fonte</th><th class="n">Saldo</th></tr>', tot = 0;
   Object.keys(g).sort(function(a,b){ return g[b].reduce(function(s,c){ return s + c.saldoCentavos; },0) - g[a].reduce(function(s,c){ return s + c.saldoCentavos; },0); }).forEach(function(b){
     var sub = 0; h += '<tr><td colspan="5" style="background:#eef1f4;font-weight:700">' + esc(BANCO[b] || 'Banco ' + b) + '</td></tr>';
     g[b].sort(function(x,y){ return y.saldoCentavos - x.saldoCentavos; }).forEach(function(c){ sub += c.saldoCentavos; h += '<tr><td class="n" style="text-align:left">' + c.conta + '</td><td>' + esc(c.nome) + '</td><td>' + esc(c.agencia + ' · ' + c.cc + (c.dg ? '-' + c.dg : '')) + '</td><td>' + esc(c.fonte) + '</td><td class="n ' + (c.saldoCentavos < 0 ? 'neg' : '') + '">' + brl(c.saldoCentavos) + '</td></tr>'; });
@@ -15241,19 +15329,21 @@ function secDotacoes(){
   return h + (!R.opc.dotTodas && L.length > mostra.length ? '<div class="meta">+ ' + (L.length - mostra.length) + ' dotações menores com saldo (ligue "todas" para listar).</div>' : '');
 }
 function secAtas(){
-  var S = R.D.sat; if (!S) return '<div class="meta">' + (R.carregou.sat ? 'Saldo das atas ainda não lido do LC (o robô lê de madrugada, às 04:30).' : 'Carregando…') + '</div>';
-  var I = S.itens, uso = function(x){ return x.qtd > 0 ? (x.qtd - x.saldo)/x.qtd : 0; };
+  var S = R.D.sat; if (!S) return '<div class="meta">' + (R.carregou.sat ? 'Saldo das atas ainda não lido do LC (extração automática às 04:00).' : 'Carregando…') + '</div>';
+  var I = S.itens, uso = function(x){ return x.qtd > 0 ? (x.qtd - x.saldo)/x.qtd : 0; }, jan = Number(R.janela || 60);
   var atas = {}; I.forEach(function(x){ (atas[x.ata + '|' + x.forn] = atas[x.ata + '|' + x.forn] || []).push(x); });
   var esg = I.filter(function(x){ return x.saldo <= 0; }), ac = I.filter(function(x){ return x.saldo > 0 && uso(x) >= .8; });
-  var venc = Object.keys(atas).filter(function(k){ var d = diasAte(atas[k][0].fim); return d != null && d <= 60; });
-  var h = '<div class="kp"><div><span>Atas vigentes</span><b>' + Object.keys(atas).length + '</b></div><div><span>Itens acabando (80%+)</span><b class="atn">' + ac.length + '</b></div><div><span>Itens sem saldo</span><b class="' + (esg.length ? 'neg' : 'pos') + '">' + esg.length + '</b></div><div><span>Atas vencendo em 60 dias</span><b class="atn">' + venc.length + '</b></div></div>';
+  var venc = Object.keys(atas).filter(function(k){ var d = diasAte(atas[k][0].fim); return d != null && d >= 0 && d <= jan; }).sort(function(a,b){ return (diasAte(atas[a][0].fim) || 9999) - (diasAte(atas[b][0].fim) || 9999); });
+  var h = '<div class="dica-leigo"><b>O que é Ata de Registro de Preço?</b> É uma licitação com preço travado por até 1 ano para comprar medicamentos, insumos ou serviços conforme a necessidade. Quando uma ata vence ou o saldo de um item zera, é preciso abrir nova licitação antes que falte o material.</div>' +
+    '<div class="farol"><span>🔴 Urgente (≤ 15 dias)</span><span>🟠 Atenção (16 a 60 dias)</span><span>🟢 Em dia (&gt; 60 dias)</span></div>' +
+    '<div class="kp"><div><span>Atas vigentes</span><b>' + Object.keys(atas).length + '</b></div><div><span>Itens acabando (80%+)</span><b class="atn">' + ac.length + '</b></div><div><span>Itens sem saldo</span><b class="' + (esg.length ? 'neg' : 'pos') + '">' + esg.length + '</b></div><div><span>Vencendo (' + (jan >= 9999 ? 'todas' : '≤ ' + jan + 'd') + ')</span><b class="atn">' + venc.length + '</b></div></div>';
   var linha = function(x){ return '<tr><td>' + esc(x.ata) + '<div class="meta">' + esc(x.fornNome || 'fornecedor ' + x.forn) + '</div></td><td class="n" style="text-align:left">L' + esc(x.lote) + '·' + esc(x.item) + '</td><td>' + esc(x.ds) + '</td><td class="n">' + nf(x.qtd) + '</td><td class="n">' + Math.round(uso(x)*100) + '%</td><td class="n ' + (x.saldo <= 0 ? 'neg' : uso(x) >= .8 ? 'atn' : '') + '"><b>' + nf(x.saldo) + '</b></td><td class="n">' + esc(x.fim) + '</td></tr>'; };
   var cab = '<table><tr><th>Ata · fornecedor</th><th>Item</th><th>Produto</th><th class="n">Qtd. ata</th><th class="n">Usado</th><th class="n">Saldo</th><th class="n">Vigência</th></tr>';
   if (R.opc.atasTodas) return h + cab + I.slice().sort(function(a,b){ return uso(b) - uso(a); }).map(linha).join('') + '</table>';
-  if (esg.length) h += '<h3>Itens sem saldo</h3>' + cab + esg.map(linha).join('') + '</table>';
-  if (ac.length) h += '<h3>Itens acabando (80% ou mais já pedido)</h3>' + cab + ac.sort(function(a,b){ return uso(b) - uso(a); }).map(linha).join('') + '</table>';
-  if (venc.length) h += '<h3>Atas vencendo em até 60 dias</h3><table><tr><th>Ata</th><th>Fornecedor</th><th>Processo</th><th class="n">Itens</th><th class="n">Vigência</th></tr>' + venc.map(function(k){ var a = atas[k][0]; return '<tr><td>' + esc(a.ata) + '</td><td>' + esc(a.fornNome || a.forn) + '</td><td>' + esc(a.proc) + '</td><td class="n">' + atas[k].length + '</td><td class="n atn">' + esc(a.fim) + ' (' + diasAte(a.fim) + ' dias)</td></tr>'; }).join('') + '</table>';
-  if (!esg.length && !ac.length && !venc.length) h += '<div class="meta">Nenhum item acabando, sem saldo ou ata vencendo.</div>';
+  if (venc.length) h += '<h3>Atas vencendo ' + (jan >= 9999 ? '(todas vigentes)' : 'em até ' + jan + ' dias') + '</h3><table><tr><th>Ata</th><th>Fornecedor</th><th>Processo</th><th class="n">Itens</th><th class="n">Vigência</th></tr>' + venc.map(function(k){ var a = atas[k][0], d = diasAte(a.fim), ic = d <= 15 ? '🔴' : d <= 60 ? '🟠' : '🟢'; return '<tr><td>' + ic + ' <b>' + esc(a.ata) + '</b></td><td>' + esc(a.fornNome || a.forn) + '</td><td>' + esc(a.proc) + '</td><td class="n">' + atas[k].length + '</td><td class="n ' + (d <= 15 ? 'neg' : 'atn') + '">' + esc(a.fim) + ' (' + d + 'd)</td></tr>'; }).join('') + '</table>';
+  if (esg.length) h += '<h3>Itens sem saldo (esgotados)</h3>' + cab + esg.slice(0, 60).map(linha).join('') + '</table>';
+  if (ac.length) h += '<h3>Itens acabando (80% ou mais já pedido)</h3>' + cab + ac.sort(function(a,b){ return uso(b) - uso(a); }).slice(0, 60).map(linha).join('') + '</table>';
+  if (!esg.length && !ac.length && !venc.length) h += '<div class="meta">Nenhum item acabando, sem saldo ou ata vencendo nesta janela.</div>';
   return h;
 }
 function secPrestacoes(){
@@ -15335,8 +15425,10 @@ function aspsOficialHtml(){
 }
 function secAsps(){
   var of = aspsOficialHtml();
-  if (!G()) return of || semGest();
-  if (of) of += '<div class="meta" style="margin:10px 0 4px"><b>Estimativa mês a mês</b> (cadastro do CP, sem as deduções oficiais):</div>';
+  var dica = '<div class="dica-leigo"><b>O que é o índice ASPS (15%)?</b> A Constituição obriga o Município a aplicar no mínimo <b>15%</b> da arrecadação de impostos em Saúde com recursos próprios (sem contar verbas federais do SUS). Ficar acima de 15% garante regularidade fiscal e aprovação das contas.</div>';
+  if (!G()) return dica + (of || semGest());
+  if (of) of = dica + of + '<div class="meta" style="margin:10px 0 4px"><b>Estimativa histórica mês a mês</b> (referência complementar):</div>';
+  else of = dica;
   var a = aspsCalc(), pLiq = pc(a.liqAno, a.recAno), pEmp = pc(a.empAno, a.recAno);
   var h = of + '<div class="graf" style="grid-template-columns:auto 1fr"><div>' + svgMedidor(pLiq, 15) + '</div><div><div class="kp" style="grid-template-columns:repeat(2,1fr)"><div><span>Receita base (impostos e transferências) até ' + MESES[R.per.ate-1] + '</span><b>' + rs(a.recAno) + '</b></div><div><span>Aplicado em saúde com recursos próprios (liquidado)</span><b>' + rs(a.liqAno) + '</b></div><div><span>Percentual liquidado</span><b class="' + (pLiq >= 15 ? 'pos' : 'neg') + '">' + pLiq.toFixed(2).replace('.', ',') + '%</b></div><div><span>Percentual empenhado</span><b class="' + (pEmp >= 15 ? 'pos' : 'neg') + '">' + pEmp.toFixed(2).replace('.', ',') + '%</b></div></div>' +
     '<div class="meta">' + (pLiq >= 15 ? 'Acima do mínimo constitucional de 15% (LC 141/2012). Folga de ' + rs(a.liqAno - a.recAno*0.15) + ' sobre o mínimo.' : 'Abaixo do mínimo de 15%: faltam ' + rs(a.recAno*0.15 - a.liqAno) + ' liquidados para atingir o mínimo.') + '</div></div></div>';
@@ -15398,41 +15490,55 @@ function secCredores(){
 }
 function secRestos(){
   var rt = R.D.restosTela;
+  var dica = '<div class="dica-leigo"><b>O que são Restos a Pagar?</b> São compras ou serviços contratados no ano passado que ainda estão sendo entregues ou pagos neste ano. Acompanhar esse saldo garante que compromissos antigos não sejam esquecidos.</div>';
   if (rt && rt.totSaude) {
     var c = function(v){ return rs((v || 0) / 100); };
     var q = rt.em ? new Date(rt.em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
     var ab = rt.saudeAbertos || [];
-    var h = '<div class="meta" style="margin:0 0 6px"><b>Oficial do CP</b> · Relação de Empenhos de Restos (' + (rt.ano || '') + ') · Função 10 — Saúde (' + rt.saudeItens + ' empenhos) · tirado ' + q + '</div>' +
+    var h = dica + '<div class="meta" style="margin:0 0 6px"><b>Oficial do CP</b> · Relação de Empenhos de Restos (' + (rt.ano || '') + ') · Função 10 — Saúde (' + rt.saudeItens + ' empenhos) · tirado ' + q + '</div>' +
       '<div class="kp"><div><span>A pagar (liquidados)</span><b class="' + (rt.totSaude.aPag > 0 ? 'atn' : 'pos') + '">' + c(rt.totSaude.aPag) + '</b></div><div><span>A liquidar</span><b>' + c(rt.totSaude.aLiq) + '</b></div><div><span>Já pago no ano</span><b class="pos">' + c(rt.totSaude.pago) + '</b></div><div><span>Cancelados</span><b>' + c(rt.totSaude.canc) + '</b></div></div>';
     if (!ab.length) return h + '<div class="meta">Nenhum resto a pagar da Saúde em aberto.</div>';
     return h + '<table><tr><th>Empenho</th><th>Data</th><th>Credor</th><th class="n">Empenhado</th><th class="n">A liquidar</th><th class="n">A pagar</th></tr>' +
       ab.map(function(x){ return '<tr><td class="n" style="text-align:left">' + esc(x.empenho) + '/' + x.ano + '</td><td>' + esc(x.data) + '</td><td>' + esc(x.credor) + '</td><td class="n">' + c(x.empenhadoCent) + '</td><td class="n">' + c(x.aLiquidarCent) + '</td><td class="n"><b>' + c(x.aPagarCent) + '</b></td></tr>'; }).join('') + '</table>';
   }
-  if (!G()) return semGest(); var g = G(), nm = mapa(g.nomes, 0, 1), L = (g.restos || []).slice().sort(function(a,b){ return Number(b[5]||0) - Number(a[5]||0); }), tot = L.reduce(function(a,x){ return a + Number(x[5]||0); }, 0);
-  if (!L.length) return '<div class="meta">Nenhum resto a pagar de anos anteriores em aberto na Saúde.</div>';
-  return '<div class="kp"><div><span>Restos a pagar em aberto</span><b>' + rs(tot) + '</b></div><div><span>Empenhos</span><b>' + L.length + '</b></div><div><span>Processados (já liquidados)</span><b>' + rs(L.reduce(function(a,x){ return a + Number(x[6]||0); }, 0)) + '</b></div><div><span>Mais antigo</span><b>' + Math.min.apply(null, L.map(function(x){ return Number(x[0]); })) + '</b></div></div><table><tr><th>Empenho</th><th>Credor</th><th>Despesa · fonte</th><th class="n">A pagar</th><th class="n">Já liquidado</th></tr>' + L.slice(0, 40).map(function(x){ return '<tr><td class="n" style="text-align:left">' + esc(x[1]) + '/' + x[0] + '</td><td>' + esc(nm[x[2]] || 'credor ' + x[2]) + '</td><td>' + esc(x[3]) + ' · ' + esc(x[4]) + '</td><td class="n">' + rs(x[5]) + '</td><td class="n">' + rs(x[6]) + '</td></tr>'; }).join('') + '</table>';
+  if (!G()) return dica + semGest(); var g = G(), nm = mapa(g.nomes, 0, 1), L = (g.restos || []).slice().sort(function(a,b){ return Number(b[5]||0) - Number(a[5]||0); }), tot = L.reduce(function(a,x){ return a + Number(x[5]||0); }, 0);
+  if (!L.length) return dica + '<div class="meta">Nenhum resto a pagar de anos anteriores em aberto na Saúde.</div>';
+  return dica + '<div class="kp"><div><span>Restos a pagar em aberto</span><b>' + rs(tot) + '</b></div><div><span>Empenhos</span><b>' + L.length + '</b></div><div><span>Processados (já liquidados)</span><b>' + rs(L.reduce(function(a,x){ return a + Number(x[6]||0); }, 0)) + '</b></div><div><span>Mais antigo</span><b>' + Math.min.apply(null, L.map(function(x){ return Number(x[0]); })) + '</b></div></div><table><tr><th>Empenho</th><th>Credor</th><th>Despesa · fonte</th><th class="n">A pagar</th><th class="n">Já liquidado</th></tr>' + L.slice(0, 40).map(function(x){ return '<tr><td class="n" style="text-align:left">' + esc(x[1]) + '/' + x[0] + '</td><td>' + esc(nm[x[2]] || 'credor ' + x[2]) + '</td><td>' + esc(x[3]) + ' · ' + esc(x[4]) + '</td><td class="n">' + rs(x[5]) + '</td><td class="n">' + rs(x[6]) + '</td></tr>'; }).join('') + '</table>';
 }
 function secContratos(){
   var C = R.D.ctr;
   if (!C || !C.contratos) return '<div class="meta">' + (R.carregou.ctr ? 'Relatório de contratos do LC ainda não extraído.' : 'Carregando contratos do LC…') + '</div>';
+  var jan = Number(R.janela || 60);
   var hoje = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
-  var em60 = new Date(Date.now() - 3 * 3600000 + 60 * 86400000).toISOString().slice(0, 10);
+  var lim = new Date(Date.now() - 3 * 3600000 + jan * 86400000).toISOString().slice(0, 10);
   var vig = C.contratos.filter(function(x){ return x.vencIso >= hoje; });
-  var v60 = vig.filter(function(x){ return x.vencIso <= em60; });
+  var vJan = vig.filter(function(x){ return jan >= 9999 ? true : x.vencIso <= lim; });
   var q = C.em ? new Date(C.em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
-  var h = '<div class="meta" style="margin:0 0 6px"><b>Oficial do LC</b> · Vencimento de Contratos e Termos Aditivos · tirado ' + q + '</div>' +
-    '<div class="kp"><div><span>Contratos vigentes</span><b>' + vig.length + '</b></div><div><span>Vencendo em 60 dias</span><b class="' + (v60.length ? 'atn' : 'pos') + '">' + v60.length + '</b></div><div><span>Termos aditivos</span><b>' + (C.totalTermos || 0) + '</b></div><div><span>Total (2026+)</span><b>' + C.contratos.length + '</b></div></div>';
-  var lista = (v60.length ? v60 : vig).slice(0, 40);
-  h += '<h3>' + (v60.length ? 'Contratos vencendo nos próximos 60 dias' : 'Próximos contratos a vencer') + '</h3><table><tr><th>Contrato</th><th>Vencimento</th><th>Fornecedor</th><th>Objeto</th><th class="n">Valor</th></tr>' +
+  var h = '<div class="dica-leigo"><b>O que acompanhar nos Contratos?</b> Contratos cobrem serviços contínuos (exames, manutenção, sistemas, locações). Se um contrato vence sem termo aditivo ou nova licitação, o serviço precisa ser interrompido.</div>' +
+    '<div class="meta" style="margin:0 0 6px"><b>Oficial do LC</b> · Vencimento de Contratos e Termos Aditivos · tirado ' + q + '</div>' +
+    '<div class="kp"><div><span>Contratos vigentes</span><b>' + vig.length + '</b></div><div><span>Vencendo (' + (jan >= 9999 ? 'todos' : '≤ ' + jan + 'd') + ')</span><b class="' + (vJan.length ? 'atn' : 'pos') + '">' + vJan.length + '</b></div><div><span>Termos aditivos</span><b>' + (C.totalTermos || 0) + '</b></div><div><span>Total (2026+)</span><b>' + C.contratos.length + '</b></div></div>';
+  var lista = (vJan.length ? vJan : vig).slice(0, 50);
+  h += '<h3>' + (jan >= 9999 ? 'Contratos vigentes (próximos 50)' : 'Contratos vencendo em até ' + jan + ' dias') + '</h3><table><tr><th>Contrato</th><th>Vencimento</th><th>Fornecedor</th><th>Objeto / Aditivos</th><th class="n">Valor</th></tr>' +
     lista.map(function(x){
-      return '<tr><td class="n" style="text-align:left">' + esc(x.contrato) + '</td><td><b>' + esc(x.venc) + '</b></td><td>' + esc((x.forn || '').slice(0, 38)) + '</td><td>' + esc((x.objeto || '').slice(0, 90)) + '</td><td class="n">' + rs(x.valor) + '</td></tr>';
+      var d = diasAte(x.venc), ic = d != null && d <= 15 ? '🔴' : d != null && d <= 60 ? '🟠' : '🟢';
+      var adt = (x.termos && x.termos.length) ? '<div class="meta">↳ ' + x.termos.length + ' aditivo(s)</div>' : '';
+      return '<tr><td class="n" style="text-align:left">' + ic + ' <b>' + esc(x.contrato) + '</b></td><td style="white-space:nowrap"><b>' + esc(x.venc) + '</b>' + (d != null ? '<div class="meta">' + d + 'd</div>' : '') + '</td><td>' + esc((x.forn || '').slice(0, 38)) + '</td><td>' + esc((x.objeto || '').slice(0, 95)) + adt + '</td><td class="n">' + rs(x.valor) + '</td></tr>';
     }).join('') + '</table>';
   return h;
 }
-var FUN = { asps:secAsps, execucao:secExecucao, evolucao:secEvolucao, diariasPagas:secDiariasPagas, credores:secCredores, restos:secRestos, contratos:secContratos, resumo:secResumo, graficos:secGraficos, fontes:secFontes, contas:secContas, dotacoes:secDotacoes, atas:secAtas, prestacoes:secPrestacoes, conferencia:secConferencia, metodologia:secMetodologia, assinatura:secAssinatura };
-// assunto especifico (fonte/conta/banco/despesa do relatorio rapido + ATA)
+var FUN = { sankey:secSankey, asps:secAsps, execucao:secExecucao, evolucao:secEvolucao, diariasPagas:secDiariasPagas, credores:secCredores, restos:secRestos, contratos:secContratos, resumo:secResumo, graficos:secGraficos, fontes:secFontes, contas:secContas, dotacoes:secDotacoes, atas:secAtas, prestacoes:secPrestacoes, conferencia:secConferencia, metodologia:secMetodologia, assinatura:secAssinatura };
+// assunto especifico (fonte/conta/banco/despesa do relatorio rapido + ATA + CONTRATO)
 function secAlvo(){
   var a = R.alvo; if (!a) return '';
+  if (a.t === 'contrato') {
+    var C = R.D.ctr; if (!C || !C.contratos) return '<div class="meta">Carregando contratos…</div>';
+    var c = C.contratos.filter(function(x){ return (x.contrato + '|' + x.proc) === a.id; })[0]; if (!c) return '<div class="meta">Contrato não encontrado.</div>';
+    var d = diasAte(c.venc);
+    var adts = (c.termos || []).map(function(t){ return '<tr><td>' + esc(t.aditivo) + '/' + esc(t.ano) + '</td><td>' + esc(t.expira || '—') + '</td><td>' + esc(t.desc || '') + '</td></tr>'; }).join('');
+    return '<div class="kp"><div><span>Fornecedor</span><b style="font-size:11.5px">' + esc(c.forn) + '</b></div><div><span>Processo</span><b>' + esc(c.proc) + '</b></div><div><span>Vencimento</span><b class="' + (d != null && d <= 60 ? 'atn' : '') + '">' + esc(c.venc) + (d != null ? ' (' + d + 'd)' : '') + '</b></div><div><span>Valor</span><b>' + rs(c.valor) + '</b></div></div>' +
+      '<div class="dica-leigo"><b>Objeto:</b> ' + esc(c.objeto || '—') + '</div>' +
+      (adts ? '<h3>Termos Aditivos (' + c.termos.length + ')</h3><table><tr><th>Aditivo</th><th>Expira</th><th>Descrição</th></tr>' + adts + '</table>' : '<div class="meta">Nenhum termo aditivo registrado.</div>');
+  }
   if (a.t === 'ata') {
     var S = R.D.sat; if (!S) return '<div class="meta">Carregando as atas…</div>';
     var its = S.itens.filter(function(x){ return x.ata + '|' + x.forn === a.id; }); if (!its.length) return '<div class="meta">Ata não encontrada.</div>';
@@ -15449,8 +15555,10 @@ function numerar(){ var n = 0; if (R.alvo) NUM.alvo = ++n; SECS.forEach(function
 function conteudo(k){ if (k === 'alvo') return R.alvo ? h2('alvo', R.alvo.rot) + secAlvo() : ''; var s = SECS.filter(function(x){ return x.k === k; })[0]; var pronto = !s.fonte || R.carregou[s.fonte]; return h2(k, s.t) + (pronto ? FUN[k]() : '<div class="rpt-esq"></div>'); }
 function desenhar(k){ var b = document.querySelector('#rptFolha .rpt-blo[data-k="' + k + '"]'); if (!b) return; numerar(); b.innerHTML = conteudo(k); }
 function cabecalho(){
-  return '<div class="cab"><div class="selo">FMS</div><div class="org"><b>PREFEITURA MUNICIPAL DE TUPANCIRETÃ</b><span>Estado do Rio Grande do Sul · Secretaria Municipal de Saúde · Fundo Municipal de Saúde</span></div><div class="emi">Emissão: ' + quando(Date.now()) + '<br>Saldos do CP: <span id="rptEmSld">' + quando(R.D.sld && R.D.sld.em) + '</span></div></div>' +
-    '<div class="tit"><h1 id="rptTitH1">' + esc(R.titulo) + '</h1><div>Exercício ' + new Date().getFullYear() + ' · período: <span id="rptPerTx">' + esc(perTxt()) + '</span> · gerado pelo SGD a partir dos bancos do CP e do LC</div></div>';
+  var lcEm = Math.max((R.D.sat && R.D.sat.em) || 0, (R.D.ctr && R.D.ctr.em) || 0);
+  var obsHtml = R.obs && R.obs.trim() ? '<div class="obs-box" id="rptObsBox"><b>Observações / Encaminhamento:</b><br>' + esc(R.obs.trim()).replace(/\n/g, '<br>') + '</div>' : '<div id="rptObsBox"></div>';
+  return '<div class="cab"><div class="selo">FMS</div><div class="org"><b>PREFEITURA MUNICIPAL DE TUPANCIRETÃ</b><span>Estado do Rio Grande do Sul · Secretaria Municipal de Saúde · Fundo Municipal de Saúde</span></div><div class="emi">Emissão: ' + quando(Date.now()) + '<br>CP: <span id="rptEmSld">' + quando(R.D.sld && R.D.sld.em) + '</span> · LC: <span id="rptEmLc">' + quando(lcEm) + '</span></div></div>' +
+    '<div class="tit"><h1 id="rptTitH1">' + esc(R.titulo) + '</h1><div>Exercício ' + new Date().getFullYear() + ' · período: <span id="rptPerTx">' + esc(perTxt()) + '</span> · relatórios oficiais de tela do CP e do LC (extração automática 04:00)</div></div>' + obsHtml;
 }
 function montarFolha(){
   numerar();
@@ -15490,17 +15598,21 @@ function montarTela(){
   f.innerHTML = '<div class="rpt-tela" role="dialog" aria-label="Central de relatórios"><aside class="rpt-lado"><div class="rpt-lado-cab"><b>📄 Central de relatórios</b><span>Monte o relatório ligando as seções. A folha ao lado atualiza na hora.</span></div><div class="rpt-rol">' +
     '<div class="rpt-rot">Título</div><input type="text" id="rptTit" value="' + esc(R.titulo) + '">' +
     '<div class="rpt-rot">Responsável (assinatura)</div><input type="text" id="rptResp" placeholder="Nome e cargo" value="' + esc(R.resp) + '">' +
-    '<div class="rpt-rot">Modelos</div><div class="rpt-modelos">' + Object.keys(MODELOS).map(function(m){ return '<button type="button" data-mod="' + m + '"><b>' + MODELOS[m].t + '</b><span>' + MODELOS[m].s + '</span></button>'; }).join('') + '</div>' +
+    '<div class="rpt-rot">Observações / Encaminhamento (opcional)</div><textarea id="rptObs" rows="2" placeholder="Recado ou encaminhamento que sai destacado no topo…" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font:inherit;font-size:12px;resize:vertical">' + esc(R.obs) + '</textarea>' +
+    '<div class="rpt-rot">Modelos prontos</div><div class="rpt-modelos">' + Object.keys(MODELOS).map(function(m){ return '<button type="button" data-mod="' + m + '"><b>' + MODELOS[m].t + '</b><span>' + MODELOS[m].s + '</span></button>'; }).join('') + '</div>' +
+    '<div class="rpt-rot">Janela de vencimentos (Atas e Contratos)</div><div class="rpt-sug" style="margin-top:4px"><button type="button" data-jan="30">≤ 30 dias</button><button type="button" data-jan="60">≤ 60 dias</button><button type="button" data-jan="9999">Todos vigentes</button></div>' +
     '<div class="rpt-rot">Período</div><div class="rpt-per"><select id="rptDe">' + MESES.map(function(m, i){ return '<option value="' + (i+1) + '"' + (R.per.de === i+1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><span>até</span><select id="rptAte">' + MESES.map(function(m, i){ return '<option value="' + (i+1) + '"' + (R.per.ate === i+1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
     '<div class="rpt-sug" style="margin-top:6px"><button type="button" data-per="ano">Ano até hoje</button><button type="button" data-per="tri">Trimestre</button><button type="button" data-per="mes">Mês atual</button><button type="button" data-per="ant">Mês anterior</button></div>' +
-    '<div class="rpt-rot">Assunto específico (opcional)</div><input type="search" id="rptQ" placeholder="Fonte, conta, banco, despesa, ata, produto…" autocomplete="off"><div class="rpt-sug" id="rptSug"></div><div id="rptAlvoBox"></div>' +
+    '<div class="rpt-rot">Assunto específico (opcional)</div><input type="search" id="rptQ" placeholder="Fonte, conta, banco, despesa, ata, contrato…" autocomplete="off"><div class="rpt-sug" id="rptSug"></div><div id="rptAlvoBox"></div>' +
     '<div class="rpt-rot">Seções</div>' + secs + '</div>' +
-    '<div class="rpt-rodape"><button type="button" class="forte" id="rptImp">🖨️ Imprimir / salvar PDF</button><button type="button" id="rptFechar">Fechar</button></div></aside>' +
+    '<div class="rpt-rodape"><button type="button" class="forte" id="rptImp">🖨️ Imprimir / PDF</button><button type="button" id="rptWpp" title="Copiar resumo executivo pronto para colar no WhatsApp">📋 WhatsApp</button><button type="button" id="rptFechar">Fechar</button></div></aside>' +
     '<main class="rpt-mesa"><div class="rpt-status" id="rptStatus"></div><div class="rpt-papel" id="rptFolha"></div></main></div>';
   document.body.appendChild(f);
   f.addEventListener('click', function(ev){
     if (ev.target === f || ev.target.id === 'rptFechar') return fechar();
     if (ev.target.id === 'rptImp') return imprimir();
+    if (ev.target.id === 'rptWpp') return copiarWhatsApp(ev.target);
+    var janB = ev.target.closest('[data-jan]'); if (janB) { R.janela = Number(janB.dataset.jan) || 60; if (R.on.resumo) recruzar('resumo'); if (R.on.atas) recruzar('atas'); if (R.on.contratos) recruzar('contratos'); return; }
     var opc = ev.target.closest('[data-opc]'); if (opc) { var o = opc.dataset.opc; R.opc[o] = !R.opc[o]; opc.setAttribute('aria-checked', R.opc[o]); pulo(opc); if (R.on[opc.dataset.of]) recruzar(opc.dataset.of); return; }
     var sec = ev.target.closest('[data-sec]'); if (sec) { var k = sec.dataset.sec; R.on[k] = !R.on[k]; var b = sec.querySelector('[data-sw]'); b.setAttribute('aria-checked', R.on[k]); pulo(b); marcaModelo(null); mostrar(k, R.on[k]); return; }
     var mod = ev.target.closest('[data-mod]'); if (mod) return aplicarModelo(mod.dataset.mod);
@@ -15511,6 +15623,14 @@ function montarTela(){
   ['rptDe','rptAte'].forEach(function(id){ f.querySelector('#' + id).addEventListener('change', function(){ var de = Number(f.querySelector('#rptDe').value), ate = Number(f.querySelector('#rptAte').value); R.per = { de:Math.min(de, ate), ate:Math.max(de, ate) }; trocaPeriodo(); }); });
   f.querySelector('#rptTit').addEventListener('input', function(e){ R.titulo = e.target.value || 'Relatório'; var h = document.getElementById('rptTitH1'); if (h) h.textContent = R.titulo; });
   f.querySelector('#rptResp').addEventListener('input', function(e){ R.resp = e.target.value; if (R.on.assinatura) desenhar('assinatura'); });
+  f.querySelector('#rptObs').addEventListener('input', function(e){
+    R.obs = e.target.value;
+    var ob = document.getElementById('rptObsBox');
+    if (ob) {
+      if (R.obs.trim()) { ob.className = 'obs-box'; ob.innerHTML = '<b>Observações / Encaminhamento:</b><br>' + esc(R.obs.trim()).replace(/\n/g, '<br>'); }
+      else { ob.className = ''; ob.innerHTML = ''; }
+    }
+  });
   var tq = null; f.querySelector('#rptQ').addEventListener('input', function(e){ clearTimeout(tq); var v = e.target.value; tq = setTimeout(function(){ sugerir(v); }, 160); });
   document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && f.classList.contains('on')) fechar(); });
 }
@@ -15533,8 +15653,41 @@ function sugerir(q){
   var L = (window.srlParte && window.srlParte.alvos) ? window.srlParte.alvos(q) : [];
   var qq = q.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(), vis = {};
   if (R.D.sat) R.D.sat.itens.forEach(function(x){ var k = x.ata + '|' + x.forn; if (vis[k]) return; var t = [x.ata, 'ata', x.fornNome, x.proc, x.ds].join(' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); if (t.indexOf(qq) >= 0) { vis[k] = 1; L.push({ t:'ata', id:k, rot:'Ata ' + x.ata + ' · ' + (x.fornNome || x.forn), ic:'📦' }); } });
+  if (R.D.ctr && R.D.ctr.contratos) R.D.ctr.contratos.forEach(function(c){ var k = c.contrato + '|' + c.proc; if (vis['ct:' + k]) return; var t = [c.contrato, 'contrato', c.forn, c.proc, c.objeto].join(' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); if (t.indexOf(qq) >= 0) { vis['ct:' + k] = 1; L.push({ t:'contrato', id:k, rot:'Contrato ' + c.contrato + ' · ' + (c.forn || '').slice(0, 32), ic:'📜' }); } });
   R.sug = L.slice(0, 16);
   box.innerHTML = R.sug.length ? R.sug.map(function(a, i){ return '<button type="button" data-sg="' + i + '">' + a.ic + ' ' + esc(a.rot) + '</button>'; }).join('') : '<span class="meta">Nada encontrado.</span>';
+}
+function copiarWhatsApp(btn){
+  var cs = contasSaude(), tot = cs.reduce(function(a,c){ return a + c.saldoCentavos; }, 0);
+  var et = R.D.execucaoTela && R.D.execucaoTela.tot ? R.D.execucaoTela.tot : null;
+  var aspsOf = R.D.aspsTela && R.D.aspsTela.percentual != null ? R.D.aspsTela : null;
+  var rt = R.D.restosTela && R.D.restosTela.totSaude ? R.D.restosTela.totSaude : null;
+  var jan = Number(R.janela || 60);
+  var hjIso = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+  var limIso = new Date(Date.now() - 3 * 3600000 + jan * 86400000).toISOString().slice(0, 10);
+  var atasV = 0;
+  if (R.D.sat && R.D.sat.itens) { var mA = {}; R.D.sat.itens.forEach(function(x){ var k = x.ata + '|' + x.forn; if (!mA[k]) { mA[k] = 1; var d = diasAte(x.fim); if (d != null && d >= 0 && d <= jan) atasV++; } }); }
+  var ctrV = (R.D.ctr && R.D.ctr.contratos) ? R.D.ctr.contratos.filter(function(c){ return c.vencIso >= hjIso && c.vencIso <= limIso; }).length : 0;
+  var linhas = [
+    '*' + (R.titulo || 'Boletim Financeiro da Saúde') + '*',
+    '_Tupanciretã · Secretaria Municipal de Saúde (' + new Date().toLocaleDateString('pt-BR') + ')_',
+    '',
+    '💰 *Dinheiro em conta (Saúde):* ' + brl(tot) + ' (' + cs.length + ' contas)'
+  ];
+  if (et) {
+    var pE = et.creditosCent ? (100 * et.empAnoCent / et.creditosCent).toFixed(1).replace('.', ',') : '0,0';
+    linhas.push('📊 *Orçamento livre p/ empenhos:* ' + brl(et.disponivelCent) + ' (de ' + brl(et.creditosCent) + ' · ' + pE + '% empenhado)');
+  }
+  if (aspsOf) linhas.push('🏛️ *Índice Saúde (ASPS):* ' + Number(aspsOf.percentual).toFixed(2).replace('.', ',') + '% (mínimo legal 15%)');
+  if (rt) linhas.push('🗂️ *Restos a pagar em aberto:* ' + brl((rt.aPag || 0) + (rt.aLiq || 0)));
+  linhas.push('📦 *Vencimentos (' + (jan >= 9999 ? 'vigentes' : 'próximos ' + jan + ' dias') + '):* ' + atasV + ' ata(s) e ' + ctrV + ' contrato(s)');
+  if (R.obs && R.obs.trim()) { linhas.push(''); linhas.push('📝 *Obs.:* ' + R.obs.trim()); }
+  var txt = linhas.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function(){ var o = btn.textContent; btn.textContent = '✅ Copiado!'; setTimeout(function(){ btn.textContent = o; }, 2200); });
+  } else {
+    prompt('Copie o resumo abaixo:', txt);
+  }
 }
 function alvoBox(){ var b = document.getElementById('rptAlvoBox'); b.innerHTML = R.alvo ? '<div class="rpt-alvo">🎯 ' + esc(R.alvo.rot) + '<button type="button" id="rptAlvoX" aria-label="Tirar assunto">✕</button></div>' : ''; numerar(); status(); }
 function fechar(){ var f = document.getElementById('rptFundo'); f.classList.remove('on'); setTimeout(function(){ f.style.display = 'none'; }, 240); }
