@@ -15180,7 +15180,7 @@ var DOC_CSS = [
 ].join('\n');
 (function(){ var st = document.createElement('style'); st.textContent = DOC_CSS; document.head.appendChild(st); })();
 var COR = ['#2f7d5d','#2563eb','#c77d18','#0d9488','#7c3aed','#d64545','#64748b'];
-var BANCO = { '1':'Banco do Brasil', '41':'Banrisul', '104':'Caixa', '748':'Sicredi', '756':'Sicoob' };
+var BANCO = { '1':'Banco do Brasil', '41':'Banrisul', '104':'Caixa', '748':'Sicredi', '756':'Sicoob', '237':'Bradesco', '341':'Itaú', '33':'Santander' };
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
 function brl(c){ return 'R$ ' + (c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function brlR(v){ return 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
