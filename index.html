@@ -3113,7 +3113,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.36.0</span>
+    <span class="header-version">v1.37.0</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -3952,6 +3952,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       <div class="shb-tabs" id="shbTabs" role="tablist">
         <button type="button" class="shb-tab ativo" data-tab="geral">✨ Visão Geral</button>
         <button type="button" class="shb-tab" data-tab="contas">🏦 Contas &amp; Fontes</button>
+        <button type="button" class="shb-tab" data-tab="desp">📑 Despesas <span class="shb-bdg" id="shbTabDespBdg" style="display:none"></span></button>
         <button type="button" class="shb-tab" data-tab="exec">📈 Execução, ASPS &amp; Restos</button>
         <button type="button" class="shb-tab" data-tab="atas">📦 Atas (LC) <span class="shb-bdg" id="shbTabAtasBdg" style="display:none"></span></button>
         <button type="button" class="shb-tab" data-tab="contratos">📜 Contratos (LC) <span class="shb-bdg atn" id="shbTabCtrBdg" style="display:none"></span></button>
@@ -4015,6 +4016,10 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
           <label class="sld-zero"><input type="checkbox" id="sldZero"> mostrar zeradas</label>
         </div>
         <div id="sldLista"></div>
+      </div>
+
+      <div class="shb-pane" id="shb-pane-desp">
+        <div class="shb-card" id="shbDespCorpo"><div style="color:var(--text-muted)">Carregando despesas desdobradas da Saúde…</div></div>
       </div>
 
       <div class="shb-pane" id="shb-pane-exec">
@@ -15772,9 +15777,10 @@ function imprimir(){
 (function(){
   var SHB = {
     carregado: false, carregando: false, tab: 'geral',
-    gest: null, atas: null, ctr: null,
+    gest: null, atas: null, ctr: null, desp: null,
     ataF: 'todas', ataQ: '',
     ctrF: 'v60', ctrQ: '',
+    despF: 'todas', despQ: '', despSoDesd: true, despComSaldo: true,
     fontesCache: [], alertasCache: []
   };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -15833,6 +15839,7 @@ function imprimir(){
     var csvBtn = document.getElementById('shbCsvBtn');
     if (csvBtn) csvBtn.style.display = (tab === 'emg') ? 'none' : '';
     if (tab === 'geral') renderGeral();
+    if (tab === 'desp') renderDesp();
     if (tab === 'exec') renderExec();
     if (tab === 'atas') renderAtas();
     if (tab === 'contratos') renderContratos();
@@ -16244,6 +16251,75 @@ function imprimir(){
     if (inp) { inp.addEventListener('input', function(){ SHB.ataQ = inp.value; renderAtas(); var n = document.getElementById('shbAtaQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }
   }
 
+  var DESP_SINONIMOS = {
+    ressarcimento: ['indenizac', 'restituic', '3.3.90.93'],
+    reembolso: ['indenizac', 'restituic', '3.3.90.93'],
+    devolucao: ['indenizac', 'restituic', '3.3.90.93'],
+    gasolina: ['combustiv', 'lubrific'],
+    diesel: ['combustiv', 'lubrific'],
+    remedio: ['medicament', 'farmac'],
+    conserto: ['manutenc', 'conservac'],
+    peca: ['pecas', 'manutenc', 'veicul'],
+    diaria: ['diarias']
+  };
+  function filtrarDesp(){
+    var d = SHB.desp; if (!d || !Array.isArray(d.itens)) return [];
+    var qRaw = semAcento(SHB.despQ.trim());
+    var tokens = qRaw ? qRaw.split(/\s+/).filter(Boolean) : [];
+    return d.itens.filter(function(x){
+      if (SHB.despSoDesd && !x.p) return false;
+      if (SHB.despComSaldo && !(x.dispCent > 0)) return false;
+      if (SHB.despF === '1500' && !(x.fonte === 1500 || x.fonte === 2500)) return false;
+      if (SHB.despF === '1600' && !(x.fonte === 1600 || x.fonte === 2600)) return false;
+      if (SHB.despF === '1621' && !(x.fonte === 1621 || x.fonte === 2621)) return false;
+      if (tokens.length) {
+        var hay = semAcento([x.d, x.p || '', x.fonte, x.aplic, x.nmAplic, x.cnat, x.nat, x.det, x.acao, x.pa].join(' '));
+        for (var i = 0; i < tokens.length; i++) {
+          var tk = tokens[i], syns = DESP_SINONIMOS[tk];
+          if (hay.indexOf(tk) >= 0) continue;
+          if (syns && syns.some(function(s){ return hay.indexOf(s) >= 0; })) continue;
+          return false;
+        }
+      }
+      return true;
+    }).sort(function(a, b){ return (b.dispCent - a.dispCent) || (a.d - b.d); });
+  }
+
+  function renderDesp(){
+    var box = document.getElementById('shbDespCorpo'); if (!box) return;
+    if (!SHB.desp) { box.innerHTML = '<div style="color:var(--text-muted)">Carregando despesas desdobradas da Saúde…</div>'; return; }
+    var L = filtrarDesp();
+    var chips = [
+      ['todas', 'Todas fontes'], ['1500', '1500 · ASPS (Livre)'], ['1600', '1600 · SUS Federal'], ['1621', '1621 · Estado']
+    ];
+    var h = '<div class="shb-card-head"><h3>📑 Despesas Desdobradas (Saúde) <span style="font-size:12px;font-weight:500;color:var(--text-muted)">' + L.length + ' encontrada(s) · saldos de ' + fmtHora(SHB.desp.em) + '</span></h3><button type="button" class="shb-btn-csv" onclick="window.shbExportarCsv&&shbExportarCsv(\'desp\')">⬇️ CSV</button></div>' +
+      '<div class="shb-filtros">' +
+      chips.map(function(c){ return '<button type="button" class="shb-fchip' + (SHB.despF === c[0] ? ' ativo' : '') + '" data-desp-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
+      '<button type="button" class="shb-fchip' + (SHB.despSoDesd ? ' ativo' : '') + '" data-desp-tog="desd">Só desdobradas (empenho)</button>' +
+      '<button type="button" class="shb-fchip' + (SHB.despComSaldo ? ' ativo' : '') + '" data-desp-tog="saldo">Só com saldo</button>' +
+      '<input class="shb-busca" id="shbDespQ" type="search" placeholder="Ex.: ressarcimento, 7975, 3.3.90.93, combustível, medicamento, diária…" value="' + esc(SHB.despQ) + '"></div>';
+    if (!L.length) {
+      h += '<div style="padding:18px;text-align:center;color:var(--text-muted)">Nenhuma despesa encontrada para este filtro. Experimente desmarcar "Só com saldo" ou trocar a fonte.</div>';
+    } else {
+      h += '<div class="shb-tbl-wrap"><table class="shb-tbl"><thead><tr><th>Desdobrada</th><th>Principal</th><th>Natureza / Detalhamento / Ação</th><th>Fonte · Aplic.</th><th class="n">Saldo Principal</th><th style="width:128px">Copiar</th></tr></thead><tbody>' +
+        L.slice(0, 120).map(function(x){
+          var clS = x.dispCent > 0 ? '#15803d' : (x.dispCent < 0 ? '#b91c1c' : 'var(--text-muted)');
+          return '<tr>' +
+            '<td class="n" style="text-align:left"><b style="font-size:13.5px">' + x.d + '</b>' + (x.p ? '' : ' <span class="shb-tag ok">princ.</span>') + '</td>' +
+            '<td class="n" style="text-align:left;color:var(--text-muted)">' + (x.p || '—') + '</td>' +
+            '<td><div style="font-weight:600">' + esc(x.det || x.nat) + '</div><div style="font-size:11px;color:var(--text-muted);font-family:\'IBM Plex Mono\',monospace">' + esc(x.cnat) + (x.acao ? ' · ' + esc(x.acao.slice(0, 56)) : '') + '</div></td>' +
+            '<td style="white-space:nowrap"><b>' + x.fonte + '</b>/' + x.aplic + '<div style="font-size:11px;color:var(--text-muted)">' + esc((x.nmAplic || '').slice(0, 26)) + '</div></td>' +
+            '<td class="n" style="font-weight:600;color:' + clS + '">' + rsCent(x.dispCent) + '</td>' +
+            '<td><span class="sld-copy-wrap" style="margin:0"><button type="button" class="sld-copy-btn" data-cp-desp="' + x.d + '" data-cp-modo="zap" title="Copiar para WhatsApp">📱 Zap</button><button type="button" class="sld-copy-btn doc" data-cp-desp="' + x.d + '" data-cp-modo="1doc" title="Copiar despacho para 1Doc">📄 1Doc</button></span></td>' +
+            '</tr>';
+        }).join('') + '</tbody></table></div>';
+      if (L.length > 120) h += '<div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:8px">Mostrando as 120 primeiras de ' + L.length + ' despesas (use a busca para filtrar ou baixe o CSV).</div>';
+    }
+    box.innerHTML = h;
+    var inp = document.getElementById('shbDespQ');
+    if (inp) { inp.addEventListener('input', function(){ SHB.despQ = inp.value; renderDesp(); var n = document.getElementById('shbDespQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }
+  }
+
   function filtrarContratos(){
     var d = SHB.ctr; if (!d || !Array.isArray(d.contratos)) return [];
     var q = semAcento(SHB.ctrQ.trim()), f = SHB.ctrF;
@@ -16310,6 +16386,11 @@ function imprimir(){
       var rows = [['Ata','Processo','Fornecedor','Vigencia_Fim','Dias','Lote','Item','Produto','Marca','Qtd','Pedido','Saldo','Valor_Unit','Saldo_RS']];
       gr.forEach(function(g){ g.itens.forEach(function(x){ rows.push([g.ata, g.proc, g.forn, g.fim, g.dias, x.lote, x.item, x.ds, x.marca, x.qtd, x.ped, x.saldo, x.vu, x.vlSaldo]); }); });
       baixarCsv('atas_rp_lc', rows);
+    } else if (qual === 'desp') {
+      var LD = filtrarDesp();
+      var rows = [['Desdobrada','Principal','Fonte','Aplicacao','Nome_Aplicacao','Acao','Codigo_Natureza','Detalhamento','Saldo_Disponivel']];
+      LD.forEach(function(x){ rows.push([x.d, x.p || '', x.fonte, x.aplic, x.nmAplic, x.acao, x.cnat, x.det || x.nat, (x.dispCent/100).toFixed(2).replace('.',',')]); });
+      baixarCsv('despesas_desdobradas_saude', rows);
     } else if (qual === 'contratos') {
       var L = filtrarContratos();
       var rows = [['Contrato','Processo','Modalidade','Fornecedor','Objeto','Valor','Vencimento','Dias','Aditivos']];
@@ -16323,12 +16404,18 @@ function imprimir(){
     if (SHB.carregado && !forcar) { renderTopo(); return; }
     SHB.carregando = true;
     var get = function(ac){ return sgdFetch(SGD_WORKER_URL + '?action=' + ac, { method:'GET' }).then(function(r){ return r.json(); }).catch(function(){ return null; }); };
-    Promise.all([get('cp-gestao-listar'), get('lc-saldo-atas-listar'), get('lc-contratos-listar')]).then(function(res){
+    Promise.all([get('cp-gestao-listar'), get('lc-saldo-atas-listar'), get('lc-contratos-listar'), get('cp-despesas-desdobradas-listar')]).then(function(res){
       SHB.carregando = false; SHB.carregado = true;
       if (res[0] && res[0].ok) SHB.gest = res[0];
       if (res[1] && res[1].ok && !res[1].vazio) SHB.atas = res[1];
       if (res[2] && res[2].ok && !res[2].vazio) SHB.ctr = res[2];
+      if (res[3] && res[3].ok && !res[3].vazio) {
+        SHB.desp = res[3];
+        var bD = document.getElementById('shbTabDespBdg');
+        if (bD) { bD.style.display = ''; bD.textContent = res[3].itens.filter(function(x){ return !!x.p; }).length; }
+      }
       renderTopo();
+      if (SHB.tab === 'desp') renderDesp();
       if (SHB.tab === 'exec') renderExec();
       if (SHB.tab === 'atas') renderAtas();
       if (SHB.tab === 'contratos') renderContratos();
@@ -16361,6 +16448,43 @@ function imprimir(){
       if (p[0] === 'atas') { SHB.ataF = p[1]; ativarTab('atas'); }
       if (p[0] === 'contratos') { SHB.ctrF = p[1]; ativarTab('contratos'); }
       return;
+    }
+    var cpD = ev.target.closest && ev.target.closest('[data-cp-desp]');
+    if (cpD) {
+      ev.stopPropagation();
+      var codD = Number(cpD.dataset.cpDesp), modoD = cpD.dataset.cpModo || 'zap';
+      var x = SHB.desp && SHB.desp.itens && SHB.desp.itens.find(function(i){ return i.d === codD; });
+      if (!x) return;
+      var dataRef = SHB.desp.em ? new Date(SHB.desp.em).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR');
+      var txtD = '';
+      if (modoD === '1doc') {
+        txtD = 'Informamos a dotação orçamentária indicada para empenho:\n\n' +
+          '- Despesa Desdobrada (Empenho): ' + x.d + (x.p ? ' (Principal: ' + x.p + ')' : ' (Principal)') + '\n' +
+          '- Natureza: ' + (x.cnat ? x.cnat + ' — ' : '') + (x.det || x.nat) + '\n' +
+          (x.acao ? '- Ação: ' + x.acao + '\n' : '') +
+          '- Fonte / Aplicação: ' + x.fonte + '/' + x.aplic + (x.nmAplic ? ' (' + x.nmAplic + ')' : '') + '\n' +
+          '- Saldo disponível na principal em ' + dataRef + ': ' + rsCent(x.dispCent) + '\n\n' +
+          'Secretaria Municipal de Saúde · Tupanciretã/RS';
+      } else {
+        txtD = '📑 *Dotação para Empenho — Despesa ' + x.d + '*\n' +
+          (x.p ? '• *Despesa Principal:* ' + x.p + '\n' : '') +
+          '• *Natureza:* ' + (x.cnat ? x.cnat + ' · ' : '') + (x.det || x.nat) + '\n' +
+          (x.acao ? '• *Ação:* ' + x.acao + '\n' : '') +
+          '• *Fonte:* ' + x.fonte + '/' + x.aplic + (x.nmAplic ? ' (' + x.nmAplic + ')' : '') + '\n' +
+          '• *Saldo disponível (' + dataRef + '):* ' + rsCent(x.dispCent);
+      }
+      var okD = function(){ var o = cpD.textContent; cpD.classList.add('ok'); cpD.textContent = '✅ Copiado'; setTimeout(function(){ cpD.classList.remove('ok'); cpD.textContent = o; }, 1900); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txtD).then(okD).catch(function(){ prompt('Copie:', txtD); });
+      else prompt('Copie:', txtD);
+      return;
+    }
+    var df = ev.target.closest && ev.target.closest('[data-desp-f]');
+    if (df) { SHB.despF = df.dataset.despF; renderDesp(); return; }
+    var dt = ev.target.closest && ev.target.closest('[data-desp-tog]');
+    if (dt) {
+      if (dt.dataset.despTog === 'desd') SHB.despSoDesd = !SHB.despSoDesd;
+      if (dt.dataset.despTog === 'saldo') SHB.despComSaldo = !SHB.despComSaldo;
+      renderDesp(); return;
     }
     var af = ev.target.closest && ev.target.closest('[data-ata-f]');
     if (af) { SHB.ataF = af.dataset.ataF; renderAtas(); return; }
