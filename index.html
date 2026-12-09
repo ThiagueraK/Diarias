@@ -14868,6 +14868,7 @@ var SECS = [
   { k:'contas', ic:'🏦', t:'Contas bancárias', s:'agrupadas por banco, com subtotal', fonte:'sld', opc:[['zeradas','incluir contas zeradas']] },
   { k:'dotacoes', ic:'📑', t:'Dotações orçamentárias', s:'saldo das despesas principais', fonte:'emg', opc:[['dotTodas','todas (senão: as 25 maiores e as sem saldo)']] },
   { k:'atas', ic:'📦', t:'Atas de registro de preço', s:'itens acabando, sem saldo e atas vencendo', fonte:'sat', opc:[['atasTodas','listar todos os itens']] },
+  { k:'contratos', ic:'📜', t:'Contratos e aditivos (LC)', s:'contratos vigentes e vencendo nos próximos 60 dias', fonte:'ctr' },
   { k:'credores', ic:'🏷️', t:'Maiores credores', s:'os 20 que mais receberam empenhos no ano', fonte:'gest' },
   { k:'restos', ic:'🗂️', t:'Restos a pagar', s:'empenhos de anos anteriores ainda em aberto', fonte:'gest' },
   { k:'diariasPagas', ic:'💸', t:'Diárias pagas', s:'total no período, por mês e por servidor', fonte:'gest' },
@@ -14892,7 +14893,8 @@ function carregar(){
     ((window.satDadosAtual && window.satDadosAtual()) ? Promise.resolve(window.satDadosAtual()) : busca('lc-saldo-atas-listar')).then(function(j){ R.D.sat = j && j.ok !== false && !j.vazio ? j : null; pronto('sat'); }),
     busca('pc-pendentes-listar').then(function(j){ R.D.pc = j && j.ok ? j : null; pronto('pc'); }),
     busca('cp-relatorio-empenhos').then(function(j){ R.D.conf = j && j.ok ? j : null; pronto('conf'); }),
-    busca('cp-gestao-listar').then(function(j){ R.D.gest = j && j.ok && j.gestao ? j.gestao : null; R.D.aspsTela = j && j.ok && j.aspsTela ? j.aspsTela : null; pronto('gest'); })
+    busca('cp-gestao-listar').then(function(j){ R.D.gest = j && j.ok && j.gestao ? j.gestao : null; R.D.aspsTela = j && j.ok && j.aspsTela ? j.aspsTela : null; R.D.execucaoTela = j && j.ok && j.execucaoTela ? j.execucaoTela : null; R.D.restosTela = j && j.ok && j.restosTela ? j.restosTela : null; R.D.credoresTela = j && j.ok && j.credoresTela ? j.credoresTela : null; pronto('gest'); }),
+    busca('lc-contratos-listar').then(function(j){ R.D.ctr = j && j.ok && !j.vazio ? j : null; pronto('ctr'); })
   ];
   return Promise.all(p);
 }
@@ -14998,7 +15000,7 @@ function secConferencia(){
   return '<table><tr><th>Dia</th><th>Origem</th><th class="n">Empenhos no CP</th><th class="n">Diárias conferidas</th><th class="n">Divergências</th><th class="n">No CP e não na Tabela</th><th class="n">Na Tabela e não no CP</th></tr>' + L.map(function(r){ var c = r.comparacao || {}, n = function(x){ return (x || []).length; };
     return '<tr><td style="white-space:nowrap">' + esc(r.data) + '</td><td class="meta">' + (String(r.fonte||'').indexOf('banco') === 0 ? 'banco do CP' : 'relatório') + '</td><td class="n">' + (r.totalCp || 0) + '</td><td class="n pos">' + n(c.conferem) + '</td><td class="n ' + (n(c.divergentes) ? 'neg' : '') + '">' + n(c.divergentes) + '</td><td class="n ' + (n(c.cpSemTabela) ? 'atn' : '') + '">' + n(c.cpSemTabela) + '</td><td class="n ' + (n(c.tabelaSemCp) ? 'neg' : '') + '">' + n(c.tabelaSemCp) + '</td></tr>'; }).join('') + '</table>';
 }
-function secMetodologia(){ return '<ul><li><b>Saldo das contas:</b> saldo contábil do CP (débito − crédito de cada conta contábil), não é extrato bancário.</li><li><b>Livre:</b> saldo das contas da fonte − liquidado a pagar − empenhado a liquidar − restos a pagar da Saúde (órgão 22). Fontes de anos anteriores (2xxx) entram junto com a do ano.</li><li><b>Dotação:</b> créditos (orçado + suplementado + créditos especiais − reduções) − empenhado − reservado − bloqueado, na despesa principal.</li><li><b>Atas:</b> quantidade do item na ata − pedidos de empenho daquela ata + anulados (mesma conta da tela do pedido do LC).</li><li><b>Fontes dos dados:</b> banco do CP e do LC, lidos automaticamente de madrugada, às 04:30.</li></ul>'; }
+function secMetodologia(){ return '<ul><li><b>Saldo das contas:</b> saldo contábil do CP (débito − crédito de cada conta contábil), não é extrato bancário.</li><li><b>Livre:</b> saldo das contas da fonte − liquidado a pagar − empenhado a liquidar − restos a pagar da Saúde (órgão 22). Fontes de anos anteriores (2xxx) entram junto com a do ano.</li><li><b>Dotação:</b> créditos (orçado + suplementado + créditos especiais − reduções) − empenhado − reservado − bloqueado, na despesa principal.</li><li><b>Atas:</b> quantidade do item na ata − pedidos de empenho daquela ata + anulados (mesma conta da tela do pedido do LC).</li><li><b>Fontes dos dados:</b> relatórios oficiais de tela do CP e do LC, extraídos automaticamente de madrugada, às 04:00 (sem acesso direto ao banco).</li></ul>'; }
 function secAssinatura(){ return '<div class="ass"><div>' + esc(R.resp || 'Responsável pelo relatório') + '</div><div>Secretária Municipal de Saúde</div></div>'; }
 // ---------------- 06/12/2026: GESTAO (cp-gestao-listar): ASPS, execucao, evolucao, diarias pagas, credores, restos ----------------
 var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -15070,13 +15072,27 @@ function secAsps(){
   return h + '<div class="meta">Estimativa pelo cadastro do Demonstrativo de Gastos com Saúde do CP: receita = itens de receita marcados como base (impostos e transferências constitucionais); despesa = Saúde (órgão 22) na fonte 1500 / aplicação ASPS. Não aplica as deduções do RREO (restos sem disponibilidade etc.): use o demonstrativo oficial para a prestação de contas.</div>';
 }
 function secExecucao(){
+  var et = R.D.execucaoTela;
+  var ofHtml = '';
+  if (et && et.tot) {
+    var c = function(v){ return rs((v || 0) / 100); };
+    var q = et.em ? new Date(et.em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+    ofHtml = '<div class="meta" style="margin:0 0 6px"><b>Oficial do CP</b> · Balancete da Despesa Por Fonte (Órgão 22 — Saúde) · ' + et.totalDotacoes + ' dotações · tirado ' + q + '</div>' +
+      '<div class="kp"><div><span>Total de créditos</span><b>' + c(et.tot.creditosCent) + '</b></div><div><span>Empenhado no ano</span><b>' + c(et.tot.empAnoCent) + '</b></div><div><span>Liquidado no ano</span><b>' + c(et.tot.liqAnoCent) + '</b></div><div><span>Pago no ano</span><b>' + c(et.tot.pagoAnoCent) + '</b></div><div><span>A liquidar</span><b>' + c(et.tot.aLiquidarCent) + '</b></div><div><span>Liquidado a pagar</span><b>' + c(et.tot.empenhosAPagarCent) + '</b></div><div><span>Saldo disponível</span><b class="pos">' + c(et.tot.disponivelCent) + '</b></div></div>' +
+      '<h3>Execução por fonte de recurso (Saúde)</h3><table><tr><th>Fonte</th><th class="n">Créditos</th><th class="n">Empenhado</th><th class="n">Pago</th><th class="n">A liquidar</th><th class="n">Liq. a pagar</th><th class="n">Disponível</th></tr>' +
+      (et.porFonte || []).filter(function(f){ return f.creditosCent || f.empAnoCent; }).map(function(f){
+        return '<tr><td><b>' + f.fonte + '</b> · ' + esc((f.nome || '').slice(0, 42)) + '</td><td class="n">' + c(f.creditosCent) + '</td><td class="n">' + c(f.empAnoCent) + '</td><td class="n">' + c(f.pagoAnoCent) + '</td><td class="n">' + c(f.aLiquidarCent) + '</td><td class="n">' + c(f.empenhosAPagarCent) + '</td><td class="n pos">' + c(f.disponivelCent) + '</td></tr>';
+      }).join('') + '</table>';
+    if (!G()) return ofHtml;
+    ofHtml += '<div class="meta" style="margin:12px 0 4px"><b>Detalhamento por programa e ação:</b></div>';
+  }
   if (!G()) return semGest(); var g = G(), meta = mapa(g.desp, 0), ac = mapa(g.acoes, 0, 1), pr = mapa(g.progs, 0, 1);
   var P = {}; var tot = { ini:0, atu:0, emp:0, liq:0, pag:0 };
   (g.exec || []).forEach(function(x){ var md = meta[x[0]]; if (!md) return; var m = Number(x[1]);
     var p = P[md[1]] || (P[md[1]] = { ini:0, atu:0, emp:0, liq:0, pag:0, ac:{} }), a = p.ac[md[2]] || (p.ac[md[2]] = { ini:0, atu:0, emp:0, liq:0, pag:0 });
     [p, a, tot].forEach(function(o){ if (ateFim(m)) { o.ini += Number(x[2]||0); o.atu += Number(x[2]||0) + Number(x[3]||0) - Number(x[4]||0); } if (noPer(m)) { o.emp += Number(x[5]||0); o.liq += Number(x[6]||0); o.pag += Number(x[7]||0); } }); });
   var linha = function(nome, o, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + nome + '</td><td class="n">' + rs(o.ini) + '</td><td class="n">' + rs(o.atu) + '</td><td class="n">' + rs(o.emp) + '</td><td class="n">' + rs(o.liq) + '</td><td class="n">' + rs(o.pag) + '</td><td class="n"><b>' + pc(o.emp, o.atu).toFixed(1).replace('.', ',') + '%</b></td></tr>'; };
-  var h = '<div class="kp"><div><span>Dotação atualizada</span><b>' + rs(tot.atu) + '</b></div><div><span>Empenhado (' + esc(perTxt()) + ')</span><b>' + rs(tot.emp) + '</b></div><div><span>Liquidado</span><b>' + rs(tot.liq) + '</b></div><div><span>Pago</span><b>' + rs(tot.pag) + '</b></div></div>';
+  var h = ofHtml + '<div class="kp"><div><span>Dotação atualizada</span><b>' + rs(tot.atu) + '</b></div><div><span>Empenhado (' + esc(perTxt()) + ')</span><b>' + rs(tot.emp) + '</b></div><div><span>Liquidado</span><b>' + rs(tot.liq) + '</b></div><div><span>Pago</span><b>' + rs(tot.pag) + '</b></div></div>';
   var ks = Object.keys(P).sort(function(a,b){ return P[b].atu - P[a].atu; });
   h += '<h3>Execução por programa (% empenhado da dotação)</h3>' + ks.map(function(k){ var o = P[k], p = Math.min(100, pc(o.emp, o.atu)); return '<div class="barra"><span>' + esc(pr[k] || 'Programa ' + k) + '</span><span class="tr"><i class="cresce" style="width:' + p.toFixed(1) + '%;background:#2f7d5d"></i></span><b style="text-align:right;font-family:IBM Plex Mono">' + p.toFixed(1).replace('.', ',') + '%</b></div>'; }).join('');
   h += '<table><tr><th>Programa / ação</th><th class="n">Orçado inicial</th><th class="n">Atualizado</th><th class="n">Empenhado</th><th class="n">Liquidado</th><th class="n">Pago</th><th class="n">% emp.</th></tr>';
@@ -15108,11 +15124,39 @@ function secCredores(){
   return '<div class="meta">Empenhos da Saúde no ano ' + g.ano + '. Os 20 maiores credores somam ' + rs(t20) + ' (' + pc(t20, tot).toFixed(1).replace('.', ',') + '% do total empenhado).</div><table><tr><th>#</th><th>Credor</th><th class="n">Empenhos</th><th class="n">Empenhado</th><th class="n">Liquidado</th><th class="n">Pago</th><th class="n">% do total</th></tr>' + top.map(function(x, i){ return '<tr><td class="n" style="text-align:left">' + (i+1) + '</td><td>' + esc(nm[x[0]] || 'credor ' + x[0]) + '</td><td class="n">' + x[1] + '</td><td class="n">' + rs(x[2]) + '</td><td class="n">' + rs(x[3]) + '</td><td class="n">' + rs(x[4]) + '</td><td class="n">' + pc(Number(x[2]||0), tot).toFixed(1).replace('.', ',') + '%</td></tr>'; }).join('') + '</table>';
 }
 function secRestos(){
+  var rt = R.D.restosTela;
+  if (rt && rt.totSaude) {
+    var c = function(v){ return rs((v || 0) / 100); };
+    var q = rt.em ? new Date(rt.em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+    var ab = rt.saudeAbertos || [];
+    var h = '<div class="meta" style="margin:0 0 6px"><b>Oficial do CP</b> · Relação de Empenhos de Restos (' + (rt.ano || '') + ') · Função 10 — Saúde (' + rt.saudeItens + ' empenhos) · tirado ' + q + '</div>' +
+      '<div class="kp"><div><span>A pagar (liquidados)</span><b class="' + (rt.totSaude.aPag > 0 ? 'atn' : 'pos') + '">' + c(rt.totSaude.aPag) + '</b></div><div><span>A liquidar</span><b>' + c(rt.totSaude.aLiq) + '</b></div><div><span>Já pago no ano</span><b class="pos">' + c(rt.totSaude.pago) + '</b></div><div><span>Cancelados</span><b>' + c(rt.totSaude.canc) + '</b></div></div>';
+    if (!ab.length) return h + '<div class="meta">Nenhum resto a pagar da Saúde em aberto.</div>';
+    return h + '<table><tr><th>Empenho</th><th>Data</th><th>Credor</th><th class="n">Empenhado</th><th class="n">A liquidar</th><th class="n">A pagar</th></tr>' +
+      ab.map(function(x){ return '<tr><td class="n" style="text-align:left">' + esc(x.empenho) + '/' + x.ano + '</td><td>' + esc(x.data) + '</td><td>' + esc(x.credor) + '</td><td class="n">' + c(x.empenhadoCent) + '</td><td class="n">' + c(x.aLiquidarCent) + '</td><td class="n"><b>' + c(x.aPagarCent) + '</b></td></tr>'; }).join('') + '</table>';
+  }
   if (!G()) return semGest(); var g = G(), nm = mapa(g.nomes, 0, 1), L = (g.restos || []).slice().sort(function(a,b){ return Number(b[5]||0) - Number(a[5]||0); }), tot = L.reduce(function(a,x){ return a + Number(x[5]||0); }, 0);
   if (!L.length) return '<div class="meta">Nenhum resto a pagar de anos anteriores em aberto na Saúde.</div>';
   return '<div class="kp"><div><span>Restos a pagar em aberto</span><b>' + rs(tot) + '</b></div><div><span>Empenhos</span><b>' + L.length + '</b></div><div><span>Processados (já liquidados)</span><b>' + rs(L.reduce(function(a,x){ return a + Number(x[6]||0); }, 0)) + '</b></div><div><span>Mais antigo</span><b>' + Math.min.apply(null, L.map(function(x){ return Number(x[0]); })) + '</b></div></div><table><tr><th>Empenho</th><th>Credor</th><th>Despesa · fonte</th><th class="n">A pagar</th><th class="n">Já liquidado</th></tr>' + L.slice(0, 40).map(function(x){ return '<tr><td class="n" style="text-align:left">' + esc(x[1]) + '/' + x[0] + '</td><td>' + esc(nm[x[2]] || 'credor ' + x[2]) + '</td><td>' + esc(x[3]) + ' · ' + esc(x[4]) + '</td><td class="n">' + rs(x[5]) + '</td><td class="n">' + rs(x[6]) + '</td></tr>'; }).join('') + '</table>';
 }
-var FUN = { asps:secAsps, execucao:secExecucao, evolucao:secEvolucao, diariasPagas:secDiariasPagas, credores:secCredores, restos:secRestos, resumo:secResumo, graficos:secGraficos, fontes:secFontes, contas:secContas, dotacoes:secDotacoes, atas:secAtas, prestacoes:secPrestacoes, conferencia:secConferencia, metodologia:secMetodologia, assinatura:secAssinatura };
+function secContratos(){
+  var C = R.D.ctr;
+  if (!C || !C.contratos) return '<div class="meta">' + (R.carregou.ctr ? 'Relatório de contratos do LC ainda não extraído.' : 'Carregando contratos do LC…') + '</div>';
+  var hoje = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+  var em60 = new Date(Date.now() - 3 * 3600000 + 60 * 86400000).toISOString().slice(0, 10);
+  var vig = C.contratos.filter(function(x){ return x.vencIso >= hoje; });
+  var v60 = vig.filter(function(x){ return x.vencIso <= em60; });
+  var q = C.em ? new Date(C.em).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+  var h = '<div class="meta" style="margin:0 0 6px"><b>Oficial do LC</b> · Vencimento de Contratos e Termos Aditivos · tirado ' + q + '</div>' +
+    '<div class="kp"><div><span>Contratos vigentes</span><b>' + vig.length + '</b></div><div><span>Vencendo em 60 dias</span><b class="' + (v60.length ? 'atn' : 'pos') + '">' + v60.length + '</b></div><div><span>Termos aditivos</span><b>' + (C.totalTermos || 0) + '</b></div><div><span>Total (2026+)</span><b>' + C.contratos.length + '</b></div></div>';
+  var lista = (v60.length ? v60 : vig).slice(0, 40);
+  h += '<h3>' + (v60.length ? 'Contratos vencendo nos próximos 60 dias' : 'Próximos contratos a vencer') + '</h3><table><tr><th>Contrato</th><th>Vencimento</th><th>Fornecedor</th><th>Objeto</th><th class="n">Valor</th></tr>' +
+    lista.map(function(x){
+      return '<tr><td class="n" style="text-align:left">' + esc(x.contrato) + '</td><td><b>' + esc(x.venc) + '</b></td><td>' + esc((x.forn || '').slice(0, 38)) + '</td><td>' + esc((x.objeto || '').slice(0, 90)) + '</td><td class="n">' + rs(x.valor) + '</td></tr>';
+    }).join('') + '</table>';
+  return h;
+}
+var FUN = { asps:secAsps, execucao:secExecucao, evolucao:secEvolucao, diariasPagas:secDiariasPagas, credores:secCredores, restos:secRestos, contratos:secContratos, resumo:secResumo, graficos:secGraficos, fontes:secFontes, contas:secContas, dotacoes:secDotacoes, atas:secAtas, prestacoes:secPrestacoes, conferencia:secConferencia, metodologia:secMetodologia, assinatura:secAssinatura };
 // assunto especifico (fonte/conta/banco/despesa do relatorio rapido + ATA)
 function secAlvo(){
   var a = R.alvo; if (!a) return '';
@@ -15161,7 +15205,7 @@ function mostrar(k, on){
 }
 function status(){
   var n = SECS.filter(function(s){ return R.on[s.k]; }).length + (R.alvo ? 1 : 0);
-  var falta = ['sld','emg','sat','pc','conf','gest'].filter(function(f){ return !R.carregou[f]; }).length;
+  var falta = ['sld','emg','sat','ctr','pc','conf','gest'].filter(function(f){ return !R.carregou[f]; }).length;
   var el = document.getElementById('rptStatus'); if (el) el.innerHTML = '<b>' + n + '</b>&nbsp;seção(ões) no relatório' + (falta ? ' · carregando ' + falta + ' fonte(s) de dados…' : ' · dados prontos');
 }
 // ---------------- tela ----------------
