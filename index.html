@@ -3113,7 +3113,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.37.0</span>
+    <span class="header-version">v1.37.1</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -16255,13 +16255,21 @@ function imprimir(){
     ressarcimento: ['indenizac', 'restituic', '3.3.90.93'],
     reembolso: ['indenizac', 'restituic', '3.3.90.93'],
     devolucao: ['indenizac', 'restituic', '3.3.90.93'],
+    estorno: ['indenizac', 'restituic', '3.3.90.93'],
     gasolina: ['combustiv', 'lubrific'],
     diesel: ['combustiv', 'lubrific'],
+    etanol: ['combustiv', 'lubrific'],
+    abastecimento: ['combustiv', 'lubrific'],
     remedio: ['medicament', 'farmac'],
     conserto: ['manutenc', 'conservac'],
+    oficina: ['manutenc', 'veicul'],
     peca: ['pecas', 'manutenc', 'veicul'],
-    diaria: ['diarias']
+    pneu: ['pneumat', 'veicul', 'manutenc'],
+    diaria: ['diarias'],
+    luz: ['energia', 'eletric'],
+    internet: ['telecom', 'comunicac', 'dados']
   };
+  var DESP_SYN_KEYS = Object.keys(DESP_SINONIMOS);
   function filtrarDesp(){
     var d = SHB.desp; if (!d || !Array.isArray(d.itens)) return [];
     var qRaw = semAcento(SHB.despQ.trim());
@@ -16273,12 +16281,21 @@ function imprimir(){
       if (SHB.despF === '1600' && !(x.fonte === 1600 || x.fonte === 2600)) return false;
       if (SHB.despF === '1621' && !(x.fonte === 1621 || x.fonte === 2621)) return false;
       if (tokens.length) {
-        var hay = semAcento([x.d, x.p || '', x.fonte, x.aplic, x.nmAplic, x.cnat, x.nat, x.det, x.acao, x.pa].join(' '));
+        var cnatLimpo = String(x.cnat || '').replace(/\./g, '');
+        var hay = semAcento([x.d, x.p || '', x.fonte, x.aplic, x.nmAplic, x.cnat, cnatLimpo, x.nat, x.det, x.acao, x.pa].join(' '));
         for (var i = 0; i < tokens.length; i++) {
-          var tk = tokens[i], syns = DESP_SINONIMOS[tk];
-          if (hay.indexOf(tk) >= 0) continue;
-          if (syns && syns.some(function(s){ return hay.indexOf(s) >= 0; })) continue;
-          return false;
+          var tk = tokens[i], tkLimpo = tk.replace(/\./g, '');
+          if (hay.indexOf(tk) >= 0 || (tkLimpo.length >= 4 && hay.indexOf(tkLimpo) >= 0)) continue;
+          var bateSyn = false;
+          if (tk.length >= 3) {
+            for (var k = 0; k < DESP_SYN_KEYS.length; k++) {
+              var sk = DESP_SYN_KEYS[k];
+              if (sk.indexOf(tk) === 0 || tk.indexOf(sk) === 0) {
+                if (DESP_SINONIMOS[sk].some(function(s){ return hay.indexOf(s) >= 0; })) { bateSyn = true; break; }
+              }
+            }
+          }
+          if (!bateSyn) return false;
         }
       }
       return true;
