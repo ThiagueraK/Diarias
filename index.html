@@ -2687,6 +2687,32 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 .shb-fresh{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-muted); background:var(--surface2,rgba(0,0,0,.04)); border:1px solid var(--border); padding:4px 10px; border-radius:999px; font-family:'IBM Plex Mono',monospace; }
 .shb-alertas{ display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 15px; border-radius:14px; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); border:1px solid rgba(214,69,69,.28); border-left:4px solid var(--danger); margin:0 0 12px; font-size:12.5px; }
 .shb-alertas.on{ display:flex; }
+/* 09/12/2026: sub-aba Repasses */
+.rep-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:10px 0 12px; }
+.rep-kpi{ padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.75); border:1px solid var(--border); display:flex; flex-direction:column; gap:2px; animation:repSobe .45s ease both; }
+.rep-kpi span{ font-size:11.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+.rep-kpi b{ font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; font-size:19px; font-weight:600; }
+.rep-kpi i{ font-style:normal; font-size:11.5px; color:var(--text-muted); }
+.rep-kpi.alerta{ border-color:rgba(217,119,6,.45); background:rgba(254,243,199,.6); }
+.rep-novo{ padding:9px 12px; border-radius:12px; background:rgba(220,252,231,.7); border:1px solid rgba(22,163,74,.3); font-size:12.5px; margin-bottom:12px; }
+.rep-grade{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:14px; margin-bottom:12px; }
+@media (max-width:900px){ .rep-grade{ grid-template-columns:1fr; } }
+.rep-grade h4{ margin:0 0 8px; font-size:13px; font-weight:600; }
+.rep-meses,.rep-fontes{ padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.7); border:1px solid var(--border); }
+.rep-barras{ display:flex; align-items:flex-end; gap:6px; height:172px; }
+.rep-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.rep-col span{ font-size:10.5px; color:var(--text-muted); }
+.rep-pilha{ width:100%; max-width:28px; display:flex; flex-direction:column-reverse; }
+.rep-pilha i{ display:block; width:100%; transform-origin:bottom; animation:repCresce .6s cubic-bezier(.2,.8,.2,1) both; }
+.rep-pilha i.f, .rep-leg i.f{ background:#2563eb; } .rep-pilha i.e, .rep-leg i.e{ background:#d97706; }
+.rep-pilha i:last-child{ border-radius:5px 5px 0 0; }
+.rep-leg{ display:flex; gap:12px; align-items:center; font-size:11.5px; color:var(--text-muted); margin-top:6px; } .rep-leg i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; }
+.rep-fonte{ display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto; gap:8px; align-items:center; font-size:12.5px; padding:4px 0; }
+.rep-fbar{ height:8px; border-radius:6px; background:rgba(148,163,184,.2); overflow:hidden; } .rep-fbar i{ display:block; height:100%; background:linear-gradient(90deg,#0f766e,#14b8a6); border-radius:6px; transform-origin:left; animation:repLargura .7s ease both; }
+@keyframes repSobe{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+@keyframes repCresce{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
+@keyframes repLargura{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+@media (prefers-reduced-motion: reduce){ .rep-kpi,.rep-pilha i,.rep-fbar i{ animation:none; } }
 .shb-alertas-itens{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .shb-alerta-pill{ display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:#fff; border:1px solid rgba(199,125,24,.35); cursor:pointer; font-weight:600; font-size:12px; color:var(--text); transition:transform .14s,box-shadow .14s; }
 .shb-alerta-pill:hover{ transform:translateY(-1px); box-shadow:0 3px 10px rgba(0,0,0,.08); }
@@ -3113,7 +3139,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.38.0</span>
+    <span class="header-version">v1.39.0</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -3956,6 +3982,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
         <button type="button" class="shb-tab" data-tab="exec">📈 Execução, ASPS &amp; Restos</button>
         <button type="button" class="shb-tab" data-tab="atas">📦 Atas (LC) <span class="shb-bdg" id="shbTabAtasBdg" style="display:none"></span></button>
         <button type="button" class="shb-tab" data-tab="contratos">📜 Contratos (LC) <span class="shb-bdg atn" id="shbTabCtrBdg" style="display:none"></span></button>
+        <button type="button" class="shb-tab" data-tab="rep">💸 Repasses <span class="shb-bdg atn" id="shbTabRepBdg" style="display:none"></span></button>
         <button type="button" class="shb-tab" data-tab="emg">🚑 Modo Emergência</button>
       </div>
 
@@ -4033,6 +4060,11 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 
       <div class="shb-pane" id="shb-pane-contratos">
         <div class="shb-card" id="shbCtrCorpo"><div style="color:var(--text-muted)">Carregando contratos e aditivos do LC…</div></div>
+      </div>
+
+      <!-- 09/12/2026: REPASSES RECEBIDOS (planilha do contador, Memorando 261/2026 DGAF + API do FNS) -->
+      <div class="shb-pane" id="shb-pane-rep">
+        <div class="shb-card" id="shbRepCorpo"><div style="color:var(--text-muted)">Carregando repasses da Saúde…</div></div>
       </div>
 
       <div class="shb-pane" id="shb-pane-emg">
@@ -15781,6 +15813,7 @@ function imprimir(){
     gest: null, atas: null, ctr: null, desp: null,
     ataF: 'todas', ataQ: '',
     ctrF: 'v60', ctrQ: '',
+    rep: null, repF: 'todos', repQ: '',
     despF: 'todas', despQ: '', despSoDesd: true, despComSaldo: true,
     fontesCache: [], alertasCache: []
   };
@@ -15844,6 +15877,7 @@ function imprimir(){
     if (tab === 'exec') renderExec();
     if (tab === 'atas') renderAtas();
     if (tab === 'contratos') renderContratos();
+    if (tab === 'rep') renderRep();
   }
   window.shbIrTab = ativarTab;
 
@@ -16386,6 +16420,84 @@ function imprimir(){
     if (inp) { inp.addEventListener('input', function(){ SHB.ctrQ = inp.value; renderContratos(); var n = document.getElementById('shbCtrQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }
   }
 
+  /* ===== 09/12/2026: REPASSES RECEBIDOS ===== */
+  var MESES_BR = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function repLinhas(){
+    var R = SHB.rep || {}, L = [];
+    (R.federal || []).forEach(function(x){ L.push({ data: x.dataOB, origem: 'Federal', prog: x.acao, sub: x.grupo, comp: x.competencia, valor: x.valorLiquido, conta: x.conta, fonte: x.fonte, det: x.det, receita: x.receita, ob: x.ob }); });
+    (R.estadual || []).forEach(function(x){ L.push({ data: x.data, origem: 'Estadual', prog: x.projeto, sub: x.subprojeto, comp: x.competencia, valor: x.valorPago, retido: x.valorRetido, conta: x.conta, fonte: x.fonte, det: x.det, receita: x.receita }); });
+    var q = semAcento(SHB.repQ.trim());
+    return L.filter(function(x){
+      if (SHB.repF === 'fed' && x.origem !== 'Federal') return false;
+      if (SHB.repF === 'est' && x.origem !== 'Estadual') return false;
+      if (q && semAcento([x.prog, x.sub, x.conta, x.fonte, x.det, x.receita, x.comp, x.ob].join(' ')).indexOf(q) < 0) return false;
+      return true;
+    }).sort(function(a, b){ return String(b.data || '').localeCompare(String(a.data || '')); });
+  }
+  function repNormAcao(t){ return semAcento(t).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^cbaf /, '').slice(0, 45); }
+  function renderRep(){
+    var box = document.getElementById('shbRepCorpo'); if (!box) return;
+    var R = SHB.rep;
+    if (!R) { box.innerHTML = '<div style="color:var(--text-muted)">Carregando repasses da Saúde…</div>'; return; }
+    if (R.vazio) { box.innerHTML = '<div style="padding:18px;color:var(--text-muted)">A planilha do contador ainda não foi lida. Ela chega pelo Memorando 261/2026 (DGAF) e o robô do notebook atualiza toda semana.</div>'; return; }
+    var fed = R.federal || [], est = R.estadual || [], fns = R.fns;
+    var tFed = fed.reduce(function(a, x){ return a + (x.valorLiquido || 0); }, 0), tEst = est.reduce(function(a, x){ return a + (x.valorPago || 0); }, 0);
+    // FNS: o que entrou depois da planilha (por acao)
+    var novos = [], tNovo = 0;
+    if (fns && fns.acoes) {
+      var porAcao = {}; fed.forEach(function(x){ var k = repNormAcao(x.acao); porAcao[k] = (porAcao[k] || 0) + (x.valorLiquido || 0); });
+      var porFns = {}; fns.acoes.forEach(function(a){ var k = repNormAcao(a.acao); if (!porFns[k]) porFns[k] = { acao: a.acao, valor: 0 }; porFns[k].valor += a.valor || 0; });
+      Object.keys(porFns).forEach(function(k){ var dif = Math.round((porFns[k].valor - (porAcao[k] || 0)) * 100) / 100; if (dif > 0.5) { novos.push({ acao: porFns[k].acao, valor: dif }); tNovo += dif; } });
+      // so confia na lista se ela bater com a diferenca total FNS - planilha; senao mostra so a diferenca total
+      var difTot = Math.round(((fns.total || 0) - tFed) * 100) / 100;
+      if (Math.abs(tNovo - difTot) > 1) { novos = difTot > 0.5 ? [{ acao: 'diferença total entre o FNS e a planilha', valor: difTot }] : []; tNovo = Math.max(0, difTot); }
+    }
+    // por mes
+    var meses = []; for (var m = 0; m < 12; m++) meses.push({ f: 0, e: 0 });
+    fed.forEach(function(x){ var mm = Number(String(x.dataOB || '').slice(5, 7)); if (mm) meses[mm - 1].f += x.valorLiquido || 0; });
+    est.forEach(function(x){ var mm = Number(String(x.data || '').slice(5, 7)); if (mm) meses[mm - 1].e += x.valorPago || 0; });
+    var maxM = Math.max.apply(null, meses.map(function(x){ return x.f + x.e; }).concat([1]));
+    // por fonte
+    var pf = {}; fed.concat(est).forEach(function(x){ var k = (x.fonte || '—') + '/' + (x.det || '—'); pf[k] = (pf[k] || 0) + (x.valorLiquido != null ? x.valorLiquido : (x.valorPago || 0)); });
+    var fontes = Object.keys(pf).map(function(k){ return { k: k, v: pf[k] }; }).sort(function(a, b){ return b.v - a.v; });
+    var maxF = fontes.length ? fontes[0].v : 1;
+    var NF = { '1600': 'SUS Federal', '1604': 'Agentes (ACS/ACE)', '1605': 'Piso Enfermagem', '1621': 'SUS Estadual', '1632': 'Emendas federais' };
+    var prz = (R.prazosEstado || []).map(function(p){ return Object.assign({ dias: diasParaIso(p.prazo) }, p); }).sort(function(a, b){ return (a.dias == null ? 99999 : a.dias) - (b.dias == null ? 99999 : b.dias); });
+    var chips = [['todos', 'Todos'], ['fed', 'Federal (FNS)'], ['est', 'Estadual (SES)'], ['prz', 'Prazos das portarias', 'atn'], ['mapa', 'Contas → fonte/subfunção']];
+    var h = '<div class="shb-card-head"><h3>💸 Repasses recebidos pela Saúde em ' + (fns && fns.ano || new Date().getFullYear()) + ' <span style="font-size:12px;font-weight:500;color:var(--text-muted)">planilha do contador (' + esc(R.arquivo || '') + ', Memorando 261/2026) · FNS ' + (fns ? fmtHora(fns.em) : '—') + '</span></h3><button type="button" class="shb-btn-csv" onclick="shbExportarCsv(\'rep\')">⬇ CSV</button></div>';
+    h += '<div class="rep-kpis">' +
+      '<div class="rep-kpi"><span>Total recebido</span><b>' + rs(tFed + tEst + tNovo) + '</b><i>federal + estadual' + (tNovo ? ' + novos do FNS' : '') + '</i></div>' +
+      '<div class="rep-kpi"><span>Federal (FNS)</span><b>' + rs(tFed + tNovo) + '</b><i>' + fed.length + ' repasses' + (fns ? ' · API FNS: ' + rs(fns.total) : '') + '</i></div>' +
+      '<div class="rep-kpi"><span>Estadual (SES-RS)</span><b>' + rs(tEst) + '</b><i>' + est.length + ' repasses</i></div>' +
+      '<div class="rep-kpi' + (prz.some(function(p){ return p.dias != null && p.dias >= 0 && p.dias <= 60; }) ? ' alerta' : '') + '"><span>Prazos de portarias</span><b>' + prz.filter(function(p){ return p.dias != null && p.dias >= 0 && p.dias <= 60; }).length + ' vencendo</b><i>em até 60 dias · ' + prz.length + ' no total</i></div></div>';
+    if (novos.length) h += '<div class="rep-novo">🆕 Entraram no FNS depois da última planilha do contador: ' + novos.map(function(n){ return '<b>' + esc(n.acao.slice(0, 70)) + '</b> ' + rs(n.valor); }).join(' · ') + '</div>';
+    h += '<div class="rep-grade"><div class="rep-meses"><h4>Por mês</h4><div class="rep-barras">' + meses.map(function(x, i){ var hf = Math.round(150 * x.f / maxM), he = Math.round(150 * x.e / maxM); return '<div class="rep-col" title="' + MESES_BR[i] + ': federal ' + rs(x.f) + ' · estadual ' + rs(x.e) + '"><div class="rep-pilha"><i class="e" style="height:' + he + 'px;animation-delay:' + (i * 40) + 'ms"></i><i class="f" style="height:' + hf + 'px;animation-delay:' + (i * 40) + 'ms"></i></div><span>' + MESES_BR[i] + '</span></div>'; }).join('') + '</div><div class="rep-leg"><i class="f"></i>Federal <i class="e"></i>Estadual</div></div>' +
+      '<div class="rep-fontes"><h4>Por fonte / detalhamento</h4>' + fontes.slice(0, 9).map(function(f){ var fo = f.k.split('/')[0]; return '<div class="rep-fonte"><div><b class="cx-mono">' + esc(f.k) + '</b> <span style="color:var(--text-muted)">' + esc(NF[fo] || '') + '</span></div><div class="rep-fbar"><i style="width:' + Math.max(2, Math.round(100 * f.v / maxF)) + '%"></i></div><b class="cx-mono">' + rsShort(f.v) + '</b></div>'; }).join('') + '</div></div>';
+    h += '<div class="shb-filtros">' + chips.map(function(c){ return '<button type="button" class="shb-fchip ' + (c[2] || '') + (SHB.repF === c[0] ? ' ativo' : '') + '" data-rep-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
+      (SHB.repF === 'prz' || SHB.repF === 'mapa' ? '' : '<input class="shb-busca" id="shbRepQ" type="search" placeholder="Buscar programa, conta, fonte, competência…" value="' + esc(SHB.repQ) + '">') + '</div>';
+    if (SHB.repF === 'prz') {
+      h += '<div class="shb-tbl-wrap"><table class="shb-tbl"><thead><tr><th>Portaria SES</th><th>Prazo</th><th>Repasse</th><th class="n">Valor</th><th>Conta</th><th>Para quê</th></tr></thead><tbody>' + prz.map(function(p){
+        var lk = /^https?:/i.test(p.prorrogacao || '') ? (String(p.prorrogacao).match(/[?&]q=(https?[^&]+)/) ? decodeURIComponent(String(p.prorrogacao).match(/[?&]q=(https?[^&]+)/)[1]) : p.prorrogacao) : null;
+        var prorr = p.prorrogacao ? (lk ? '<div style="font-size:11px"><a href="' + esc(lk) + '" target="_blank" rel="noopener">📄 portaria de prorrogação</a></div>' : '<div style="font-size:11px;color:var(--text-muted)">prorrogação: ' + esc(p.prorrogacao) + '</div>') : '';
+        return '<tr><td><b>' + esc(p.portaria) + '</b>' + prorr + '</td><td style="white-space:nowrap">' + (p.prazo ? '<b>' + esc(p.prazo.split('-').reverse().join('/')) + '</b><div>' + (p.prorrogacao && p.dias != null && p.dias < 0 ? '<span class="shb-tag atn">prorrogada – conferir novo prazo</span>' : tagDias(p.dias)) + '</div>' : '<span style="color:var(--text-muted)">' + esc(p.prazoExecucao || '—') + '</span>') + '</td><td>' + esc((p.dataOB || '').split('-').reverse().join('/')) + '</td><td class="n">' + rs(p.valor) + '</td><td class="cx-mono">' + esc(p.conta || '—') + '<div style="font-size:11px;color:var(--text-muted)">' + esc(p.contaBancaria || '') + '</div></td><td style="font-size:12px">' + esc(p.descricao || '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    } else if (SHB.repF === 'mapa') {
+      h += '<div class="dica-leigo" style="margin:8px 0">Cada repasse cai numa <b>conta bancária</b> que tem fonte, detalhamento e <b>subfunção</b> próprias. Pagar um empenho pela conta de outra subfunção dá erro no MGS (alerta do contador no Memorando 4358/2026).</div>';
+      h += '<div class="shb-tbl-wrap"><table class="shb-tbl"><thead><tr><th>Conta bancária</th><th>Conta contábil</th><th>Programa</th><th>Receita</th><th>Fonte/Det</th><th>Subfunção</th><th>Despesa</th></tr></thead><tbody>' +
+        (R.mapaEstado || []).map(function(x){ return '<tr><td class="cx-mono">' + esc(x.contaBancaria || '—') + '</td><td class="cx-mono"><b>' + esc(x.conta) + '</b></td><td>' + esc(x.nomeConta || x.descricao || '') + '<div style="font-size:11px;color:var(--text-muted)">Estadual · ' + esc(x.descricao || '') + '</div></td><td class="cx-mono">' + esc(x.receita || '') + '</td><td class="cx-mono">' + esc((x.fonte || '') + '/' + (x.det || '')) + '</td><td class="cx-mono"><b>' + esc(x.sf || '—') + '</b></td><td class="cx-mono">' + esc(x.despesa && x.despesa !== '0' ? x.despesa : '—') + '</td></tr>'; }).join('') +
+        (R.mapaFederal || []).map(function(x){ return '<tr><td class="cx-mono">' + esc(x.contaBancaria || '—') + '</td><td class="cx-mono"><b>' + esc(x.conta) + '</b></td><td>' + esc(x.acao || x.descricao || '') + '<div style="font-size:11px;color:var(--text-muted)">Federal · ' + esc(x.descricao || '') + '</div></td><td class="cx-mono">' + esc(x.receita || '') + '</td><td class="cx-mono">' + esc((x.fonte || '') + '/' + (x.det || '')) + '</td><td>—</td><td>—</td></tr>'; }).join('') + '</tbody></table></div>';
+    } else {
+      var L = repLinhas();
+      h += '<div class="shb-tbl-wrap"><table class="shb-tbl"><thead><tr><th>Data</th><th>Programa</th><th>Competência</th><th class="n">Valor</th><th>Conta</th><th>Fonte/Det</th><th>Receita</th></tr></thead><tbody>' + L.slice(0, 200).map(function(x){
+        return '<tr><td style="white-space:nowrap">' + esc((x.data || '').split('-').reverse().join('/')) + '<div><span class="shb-tag ' + (x.origem === 'Federal' ? 'ok' : 'atn') + '">' + x.origem + '</span></div></td><td>' + esc(x.prog || '') + '<div style="font-size:11px;color:var(--text-muted)">' + esc(x.sub || '') + '</div></td><td style="white-space:nowrap">' + esc(x.comp || '') + '</td><td class="n">' + rs(x.valor) + (x.retido ? '<div style="font-size:11px;color:#b45309">retido ' + rs(x.retido) + '</div>' : '') + '</td><td class="cx-mono">' + esc(x.conta || '—') + '</td><td class="cx-mono">' + esc((x.fonte || '—') + '/' + (x.det || '—')) + '</td><td class="cx-mono">' + esc(x.receita || '—') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' + (L.length > 200 ? '<div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:8px">Mostrando 200 de ' + L.length + ' (use a busca ou o CSV).</div>' : '');
+    }
+    box.innerHTML = h;
+    box.querySelectorAll('[data-rep-f]').forEach(function(b){ b.addEventListener('click', function(){ SHB.repF = b.dataset.repF; renderRep(); }); });
+    var inp = document.getElementById('shbRepQ');
+    if (inp) inp.addEventListener('input', function(){ SHB.repQ = inp.value; renderRep(); var n = document.getElementById('shbRepQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+  }
+
   function baixarCsv(nome, linhas){
     var csv = '\uFEFF' + linhas.map(function(r){ return r.map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
     var a = document.createElement('a');
@@ -16415,6 +16527,11 @@ function imprimir(){
       var rows = [['Desdobrada','Principal','Fonte','Aplicacao','Nome_Aplicacao','Acao','Codigo_Natureza','Detalhamento','Saldo_Disponivel']];
       LD.forEach(function(x){ rows.push([x.d, x.p || '', x.fonte, x.aplic, x.nmAplic, x.acao, x.cnat, x.det || x.nat, (x.dispCent/100).toFixed(2).replace('.',',')]); });
       baixarCsv('despesas_desdobradas_saude', rows);
+    } else if (qual === 'rep') {
+      var LR = repLinhas();
+      var rows = [['Data','Origem','Programa','Competencia','Valor','Conta_Contabil','Fonte','Detalhamento','Receita','Detalhe']];
+      LR.forEach(function(x){ rows.push([x.data, x.origem, x.prog, x.comp, (x.valor || 0).toFixed(2).replace('.',','), x.conta, x.fonte, x.det, x.receita, x.sub]); });
+      baixarCsv('repasses_saude', rows);
     } else if (qual === 'contratos') {
       var L = filtrarContratos();
       var rows = [['Contrato','Processo','Modalidade','Fornecedor','Objeto','Valor','Vencimento','Dias','Aditivos']];
@@ -16428,7 +16545,7 @@ function imprimir(){
     if (SHB.carregado && !forcar) { renderTopo(); return; }
     SHB.carregando = true;
     var get = function(ac){ return sgdFetch(SGD_WORKER_URL + '?action=' + ac, { method:'GET' }).then(function(r){ return r.json(); }).catch(function(){ return null; }); };
-    Promise.all([get('cp-gestao-listar'), get('lc-saldo-atas-listar'), get('lc-contratos-listar'), get('cp-despesas-desdobradas-listar')]).then(function(res){
+    Promise.all([get('cp-gestao-listar'), get('lc-saldo-atas-listar'), get('lc-contratos-listar'), get('cp-despesas-desdobradas-listar'), get('receitas-saude-listar')]).then(function(res){
       SHB.carregando = false; SHB.carregado = true;
       if (res[0] && res[0].ok) SHB.gest = res[0];
       if (res[1] && res[1].ok && !res[1].vazio) SHB.atas = res[1];
@@ -16438,7 +16555,13 @@ function imprimir(){
         var bD = document.getElementById('shbTabDespBdg');
         if (bD) { bD.style.display = ''; bD.textContent = res[3].itens.filter(function(x){ return !!x.p; }).length; }
       }
+      if (res[4] && res[4].ok) {
+        SHB.rep = res[4];
+        var nPz = (res[4].prazosEstado || []).filter(function(p){ var d = diasParaIso(p.prazo); return d != null && d >= 0 && d <= 60; }).length;
+        var bR = document.getElementById('shbTabRepBdg'); if (bR && nPz) { bR.style.display = ''; bR.textContent = nPz; }
+      }
       renderTopo();
+      if (SHB.tab === 'rep') renderRep();
       if (SHB.tab === 'desp') renderDesp();
       if (SHB.tab === 'exec') renderExec();
       if (SHB.tab === 'atas') renderAtas();
