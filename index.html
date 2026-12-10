@@ -2687,6 +2687,14 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 .shb-fresh{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-muted); background:var(--surface2,rgba(0,0,0,.04)); border:1px solid var(--border); padding:4px 10px; border-radius:999px; font-family:'IBM Plex Mono',monospace; }
 .shb-alertas{ display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 15px; border-radius:14px; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); border:1px solid rgba(214,69,69,.28); border-left:4px solid var(--danger); margin:0 0 12px; font-size:12.5px; }
 .shb-alertas.on{ display:flex; }
+/* 10/12/2026: sub-aba Fornecedores */
+.forn-busca{ display:flex; gap:8px; margin:6px 0 12px; } .forn-busca input{ flex:1; font-size:15px; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:rgba(255,255,255,.9); }
+.forn-vazio{ padding:18px; text-align:center; color:var(--text-muted); font-size:13px; }
+.forn-cred{ border:1px solid var(--border); border-radius:14px; background:rgba(255,255,255,.75); margin-bottom:12px; overflow:hidden; animation:repSobe .45s ease both; }
+.forn-cab{ padding:12px 14px; display:flex; flex-direction:column; gap:6px; border-bottom:1px solid var(--border); }
+.forn-tots{ display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--text-muted); } .forn-tots b{ font-family:'IBM Plex Mono',monospace; color:var(--text); font-weight:600; } .forn-tots .alerta b{ color:#b45309; }
+.forn-barra{ position:relative; height:5px; border-radius:4px; background:rgba(148,163,184,.25); margin-top:5px; overflow:hidden; max-width:180px; } .forn-barra i{ position:absolute; left:0; top:0; height:100%; border-radius:4px; } .forn-barra i.l{ background:#fbbf24; } .forn-barra i.p{ background:#16a34a; }
+.shb-tag.neu{ background:rgba(148,163,184,.18); color:#475569; }
 /* 09/12/2026: sub-aba Repasses */
 .rep-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:10px 0 12px; }
 .rep-kpi{ padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.75); border:1px solid var(--border); display:flex; flex-direction:column; gap:2px; animation:repSobe .45s ease both; }
@@ -3139,7 +3147,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.39.1</span>
+    <span class="header-version">v1.40.0</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -3982,6 +3990,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
         <button type="button" class="shb-tab" data-tab="exec">📈 Execução, ASPS &amp; Restos</button>
         <button type="button" class="shb-tab" data-tab="atas">📦 Atas (LC) <span class="shb-bdg" id="shbTabAtasBdg" style="display:none"></span></button>
         <button type="button" class="shb-tab" data-tab="contratos">📜 Contratos (LC) <span class="shb-bdg atn" id="shbTabCtrBdg" style="display:none"></span></button>
+        <button type="button" class="shb-tab" data-tab="forn">🔎 Fornecedores</button>
         <button type="button" class="shb-tab" data-tab="rep">💸 Repasses <span class="shb-bdg atn" id="shbTabRepBdg" style="display:none"></span></button>
         <button type="button" class="shb-tab" data-tab="emg">🚑 Modo Emergência</button>
       </div>
@@ -4060,6 +4069,11 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 
       <div class="shb-pane" id="shb-pane-contratos">
         <div class="shb-card" id="shbCtrCorpo"><div style="color:var(--text-muted)">Carregando contratos e aditivos do LC…</div></div>
+      </div>
+
+      <!-- 10/12/2026: CONSULTA DE FORNECEDOR (Empenhos a Pagar por Credor, relatorio de tela, banco proprio D1) -->
+      <div class="shb-pane" id="shb-pane-forn">
+        <div class="shb-card" id="shbFornCorpo"></div>
       </div>
 
       <!-- 09/12/2026: REPASSES RECEBIDOS (planilha do contador, Memorando 261/2026 DGAF + API do FNS) -->
@@ -15814,6 +15828,7 @@ function imprimir(){
     ataF: 'todas', ataQ: '',
     ctrF: 'v60', ctrQ: '',
     rep: null, repF: 'todos', repQ: '',
+    forn: null, fornQ: '', fornCarregando: false,
     despF: 'todas', despQ: '', despSoDesd: true, despComSaldo: true,
     fontesCache: [], alertasCache: []
   };
@@ -15878,6 +15893,7 @@ function imprimir(){
     if (tab === 'atas') renderAtas();
     if (tab === 'contratos') renderContratos();
     if (tab === 'rep') renderRep();
+    if (tab === 'forn') renderForn();
   }
   window.shbIrTab = ativarTab;
 
@@ -16418,6 +16434,56 @@ function imprimir(){
     box.innerHTML = h;
     var inp = document.getElementById('shbCtrQ');
     if (inp) { inp.addEventListener('input', function(){ SHB.ctrQ = inp.value; renderContratos(); var n = document.getElementById('shbCtrQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }
+  }
+
+  /* ===== 10/12/2026: CONSULTA DE FORNECEDOR ===== */
+  function fornBuscar(q){
+    q = String(q || '').trim(); SHB.fornQ = q;
+    if (q.length < 3) { SHB.forn = { ok: false, error: 'Digite pelo menos 3 caracteres.' }; renderForn(); return; }
+    SHB.fornCarregando = true; renderForn();
+    sgdFetch(SGD_WORKER_URL + '?action=fornecedor-consulta&q=' + encodeURIComponent(q), { method: 'GET' }).then(function(r){ return r.json(); }).then(function(j){ SHB.forn = j; SHB.fornCarregando = false; renderForn(); }).catch(function(e){ SHB.forn = { ok: false, error: 'Falha na consulta: ' + e.message }; SHB.fornCarregando = false; renderForn(); });
+  }
+  function fornSituacao(l){
+    var hoje = new Date(Date.now() - 3 * 3600000);
+    if (l.saiu_em) return { k: 'ok', t: 'Quitado', d: 'saiu da lista de a pagar em ' + fmtHora(l.saiu_em) };
+    if ((l.total_a_pagar || 0) <= 0) return { k: 'ok', t: 'Pago', d: '' };
+    var liq = (l.eventos || []).filter(function(e){ return e.tipo === 'liquidou'; }).pop();
+    if ((l.a_pagar_liq || 0) > 0) { var desde = liq ? liq.em : null; var dias = desde ? Math.floor((Date.now() - desde) / 86400000) : null; return { k: dias != null && dias > 30 ? 'urg' : 'atn', t: 'Liquidado – aguardando pagamento', d: (desde ? 'liquidado em ' + fmtHora(desde) + ' (' + dias + ' dia' + (dias === 1 ? '' : 's') + ')' : 'liquidado antes do início do acompanhamento') }; }
+    if ((l.a_liquidar || 0) > 0) return { k: 'neu', t: 'A liquidar', d: 'empenhado, aguardando nota/liquidação' };
+    return { k: 'neu', t: 'Em andamento', d: '' };
+  }
+  function renderForn(){
+    var box = document.getElementById('shbFornCorpo'); if (!box) return;
+    var R = SHB.forn, h = '';
+    h += '<div class="shb-card-head"><h3>🔎 Consulta de fornecedor <span style="font-size:12px;font-weight:500;color:var(--text-muted)">empenhos, liquidações e pagamentos (relatório Empenhos a Pagar por Credor do CP, atualizado toda madrugada)</span></h3></div>';
+    h += '<div class="forn-busca"><input id="fornQ" type="search" placeholder="CNPJ, nome do fornecedor, nº do empenho, código do credor ou processo (ex.: 9713/2026)" value="' + esc(SHB.fornQ) + '"><button type="button" class="cx-bt pri" id="fornIr">Consultar</button></div>';
+    if (SHB.fornCarregando) h += '<div class="forn-vazio">Consultando…</div>';
+    else if (!R) h += '<div class="forn-vazio">Digite e aperte Enter. Exemplo: uma empresa reclamou de pagamento → digite o CNPJ dela e veja se o empenho já foi liquidado, se está aguardando pagamento e há quantos dias.</div>';
+    else if (!R.ok) h += '<div class="forn-vazio" style="color:#b91c1c">' + esc(R.error || 'Erro') + '</div>';
+    else if (!R.linhas.length) h += '<div class="forn-vazio">Nada encontrado para "' + esc(R.q) + '".' + (R.ultimaLeitura ? ' Última leitura do CP: ' + fmtHora(R.ultimaLeitura.em) + (R.ultimaLeitura.anoCompleto ? ' (ano inteiro).' : ' (só ' + esc(R.ultimaLeitura.dataIni || '') + ').') : ' O relatório ainda não foi lido.') + '</div>';
+    else {
+      var grupos = {}; R.linhas.forEach(function(l){ var k = l.credor_cod + '|' + l.credor_nome; (grupos[k] = grupos[k] || []).push(l); });
+      if (R.ultimaLeitura) h += '<div style="font-size:12px;color:var(--text-muted);margin:6px 0 10px">Última leitura do CP: <b>' + fmtHora(R.ultimaLeitura.em) + '</b>' + (R.ultimaLeitura.anoCompleto ? ' · ano inteiro' : ' · período ' + esc(R.ultimaLeitura.dataIni || '') + ' a ' + esc(R.ultimaLeitura.dataFim || '')) + '</div>';
+      Object.keys(grupos).forEach(function(k, gi){
+        var L = grupos[k], c = L[0];
+        var tot = L.reduce(function(a, l){ a.e += l.empenhado || 0; a.l += l.liquidado || 0; a.p += l.pago || 0; a.ap += (l.saiu_em ? 0 : (l.total_a_pagar || 0)); a.apl += (l.saiu_em ? 0 : (l.a_pagar_liq || 0)); return a; }, { e: 0, l: 0, p: 0, ap: 0, apl: 0 });
+        h += '<div class="forn-cred" style="animation-delay:' + (gi * 60) + 'ms"><div class="forn-cab"><div><b>' + esc(c.credor_nome) + '</b> <span class="cx-mono" style="color:var(--text-muted)">' + esc(c.credor_doc || '') + ' · credor ' + esc(c.credor_cod) + '</span></div>' +
+          '<div class="forn-tots"><span>Empenhado <b>' + rsCent(tot.e) + '</b></span><span>Liquidado <b>' + rsCent(tot.l) + '</b></span><span>Pago <b style="color:#15803d">' + rsCent(tot.p) + '</b></span><span class="' + (tot.apl > 0 ? 'alerta' : '') + '">Liquidado a pagar <b>' + rsCent(tot.apl) + '</b></span><span>Total a pagar <b>' + rsCent(tot.ap) + '</b></span></div></div>';
+        h += '<div class="shb-tbl-wrap" style="border:none"><table class="shb-tbl"><thead><tr><th>Empenho</th><th>Situação</th><th class="n">Empenhado</th><th class="n">Liquidado</th><th class="n">Pago</th><th class="n">A pagar</th><th>Processo (1Doc)</th></tr></thead><tbody>' +
+          L.map(function(l){
+            var sit = fornSituacao(l), pct = l.empenhado ? Math.round(100 * (l.pago || 0) / l.empenhado) : 0, pl = l.empenhado ? Math.round(100 * (l.liquidado || 0) / l.empenhado) : 0;
+            var pr = l.processo1doc;
+            return '<tr><td><b class="cx-mono">' + esc(l.empenho) + '/' + esc(l.ano) + '</b><div style="font-size:11px;color:var(--text-muted)">' + esc(l.data || '') + (l.tipo ? ' · ' + esc(l.tipo) : '') + '</div></td>' +
+              '<td><span class="shb-tag ' + sit.k + '">' + esc(sit.t) + '</span><div style="font-size:11px;color:var(--text-muted);margin-top:3px">' + esc(sit.d) + '</div><div class="forn-barra" title="liquidado ' + pl + '% · pago ' + pct + '%"><i class="l" style="width:' + pl + '%"></i><i class="p" style="width:' + pct + '%"></i></div></td>' +
+              '<td class="n">' + rsCent(l.empenhado) + '</td><td class="n">' + rsCent(l.liquidado) + '</td><td class="n">' + rsCent(l.pago) + '</td><td class="n"><b>' + rsCent(l.saiu_em ? 0 : l.total_a_pagar) + '</b></td>' +
+              '<td>' + (pr ? (pr.hash ? '<a href="https://tupancireta.1doc.com.br/?pg=doc/ver&hash=' + encodeURIComponent(pr.hash) + '" target="_blank" rel="noopener">' + esc(pr.processo) + '</a>' : esc(pr.processo)) + (pr.objeto ? '<div style="font-size:11px;color:var(--text-muted)">' + esc(String(pr.objeto).slice(0, 70)) + '</div>' : '') : '<span style="color:var(--text-muted)">—</span>') + '</td></tr>';
+          }).join('') + '</tbody></table></div></div>';
+      });
+    }
+    box.innerHTML = h;
+    var inp = document.getElementById('fornQ'), bt = document.getElementById('fornIr');
+    if (inp) { inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') fornBuscar(inp.value); }); if (!R) setTimeout(function(){ inp.focus(); }, 50); }
+    if (bt) bt.addEventListener('click', function(){ fornBuscar(inp.value); });
   }
 
   /* ===== 09/12/2026: REPASSES RECEBIDOS ===== */
