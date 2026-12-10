@@ -3148,7 +3148,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.41.0</span>
+    <span class="header-version">v1.41.1</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -16446,6 +16446,7 @@ function imprimir(){
   }
   function fornSituacao(l){
     var hoje = new Date(Date.now() - 3 * 3600000);
+    if (l.soHistorico) return { k: 'neu', t: 'Fora da lista de a pagar', d: 'já pago, anulado ou emitido depois da última leitura do CP' };
     if (l.saiu_em) return { k: 'ok', t: 'Quitado', d: 'saiu da lista de a pagar em ' + fmtHora(l.saiu_em) };
     if ((l.total_a_pagar || 0) <= 0) return { k: 'ok', t: 'Pago', d: '' };
     var liq = (l.eventos || []).filter(function(e){ return e.tipo === 'liquidou'; }).pop();
@@ -16476,7 +16477,7 @@ function imprimir(){
             var pr = l.processo1doc;
             return '<tr><td><b class="cx-mono">' + esc(l.empenho) + '/' + esc(l.ano) + '</b><div style="font-size:11px;color:var(--text-muted)">' + esc(l.data || '') + (l.tipo ? ' · ' + esc(l.tipo) : '') + (l.historico && l.historico.despesa ? ' · desp. ' + esc(l.historico.despesa) : '') + '</div>' + (l.historico && l.historico.descricao ? '<div class="forn-hist" title="' + esc(l.historico.descricao) + '">' + esc(String(l.historico.descricao).slice(0, 150)) + (String(l.historico.descricao).length > 150 ? '…' : '') + '</div>' : '') + '</td>' +
               '<td><span class="shb-tag ' + sit.k + '">' + esc(sit.t) + '</span><div style="font-size:11px;color:var(--text-muted);margin-top:3px">' + esc(sit.d) + '</div><div class="forn-barra" title="liquidado ' + pl + '% · pago ' + pct + '%"><i class="l" style="width:' + pl + '%"></i><i class="p" style="width:' + pct + '%"></i></div></td>' +
-              '<td class="n">' + rsCent(l.empenhado) + '</td><td class="n">' + rsCent(l.liquidado) + '</td><td class="n">' + rsCent(l.pago) + '</td><td class="n"><b>' + rsCent(l.saiu_em ? 0 : l.total_a_pagar) + '</b></td>' +
+              '<td class="n">' + rsCent(l.empenhado) + '</td><td class="n">' + (l.soHistorico ? '—' : rsCent(l.liquidado)) + '</td><td class="n">' + (l.soHistorico ? '—' : rsCent(l.pago)) + '</td><td class="n"><b>' + (l.soHistorico ? '—' : rsCent(l.saiu_em ? 0 : l.total_a_pagar)) + '</b></td>' +
               '<td>' + (pr ? (pr.hash ? '<a href="https://tupancireta.1doc.com.br/?pg=doc/ver&hash=' + encodeURIComponent(pr.hash) + '" target="_blank" rel="noopener">' + esc(pr.processo) + ' ↗</a>' : '<b class="cx-mono">' + esc(pr.processo) + '</b>') + (pr.origem === 'historico-cp' ? '<div style="font-size:11px;color:var(--text-muted)">citado no histórico do empenho</div>' : (/^arquivados/.test(pr.origem || '') ? '<div style="font-size:11px;color:var(--text-muted)">achado nos despachos do 1Doc</div>' : '')) + (pr.objeto ? '<div style="font-size:11px;color:var(--text-muted)">' + esc(String(pr.objeto).slice(0, 70)) + '</div>' : '') : '<span style="color:var(--text-muted)">—</span>') + '</td></tr>';
           }).join('') + '</tbody></table></div></div>';
       });
