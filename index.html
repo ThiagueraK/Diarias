@@ -3177,7 +3177,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.43.0</span>
+    <span class="header-version">v1.43.1</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -16798,13 +16798,18 @@ function pmacCarregar(){
   sgdFetch(SGD_WORKER_URL+'?action=mac-arquivos-listar',{method:'GET'}).then(function(r){return r.json();}).then(function(res){
     if(!res||!res.ok)return;
     var box=document.getElementById('pasta-mac'); if(!box)return;
-    var notas=(res.notas||[]).filter(function(n){return n.situacao!=='enviada'||Date.now()-(n.confirmadaEm||0)<86400000;});
+    var notas=(res.notas||[]).filter(function(n){return !/^(enviada|saude_enviada)$/.test(n.situacao)||Date.now()-(n.confirmadaEm||n.resultadoEm||0)<86400000;});
     var log=(res.log||[]).slice(0,8);
     box.style.display=(notas.length||log.length)?'':'none';
     document.getElementById('pmac-notas').innerHTML=notas.map(function(n){
-      var cls=n.situacao==='aguardando'?'':(n.situacao==='enviada'||n.situacao==='ja_no_1doc'?'ok':'fora');
+      var podeEnviar=n.situacao==='aguardando'||n.situacao==='saude_conferir'||n.situacao==='saude_erro';
+      var cls=podeEnviar?'':(/enviada|ja_no_1doc|saude_enviada/.test(n.situacao)?'ok':/saude_enviando/.test(n.situacao)?'':'fora');
       var det='Proc. '+pmacEsc(n.processo||'?')+' · '+pmacEsc(n.servidor||'')+' · R$ '+pmacEsc(n.valor||'?')+' · '+pmacEsc(n.dataEmpenho||'');
-      var acao=n.situacao==='aguardando'
+      if(n.tipo==='saude'){det='Proc. '+pmacEsc(n.processo||'?')+' · R$ '+pmacEsc(n.valor||'?')+(n.siglaPedido?' · pedido por '+pmacEsc(n.siglaPedido):'')+(n.destino?' · '+pmacEsc(n.destino):'')+((n.conferencia||[]).length?'<br><span style="color:#b45309">⚠ '+pmacEsc(n.conferencia.join('; '))+'</span>':'')+(n.detalhe&&!/enviada/.test(n.situacao)?'<br><span style="opacity:.75">'+pmacEsc(n.detalhe)+'</span>':'');}
+      var acao=podeEnviar&&n.tipo==='saude'
+        ?'<button class="pmac-btn" onclick="pmacConfirmar(\''+n.numero+'\',this)">✓ Enviar ao 1Doc</button> <button class="pmac-btn sec" onclick="pmacDescartar(\''+n.numero+'\',this)">Descartar</button>'
+        :n.tipo==='saude'?'<span>'+({saude_enviando:'⏳ enviando ao 1Doc…',saude_enviada:'✅ enviado e assinado',saude_sem_assinatura:'✍️ encaminhado, assine no 1Doc (não reenviar)',fora_da_caixa:'✋ fazer à mão no 1Doc'}[n.situacao]||pmacEsc(n.situacao))+'</span>'
+        :n.situacao==='aguardando'
         ?'<button class="pmac-btn" onclick="pmacConfirmar(\''+n.numero+'\',this)">✓ Enviar ao 1Doc</button> <button class="pmac-btn sec" onclick="pmacDescartar(\''+n.numero+'\',this)">Descartar</button>'
         :'<span>'+({enviada:'✅ indo para o 1Doc',ja_no_1doc:'✅ já estava indo',auto:'✅ enviado sozinho',fora_da_caixa:'✋ fazer à mão no 1Doc'}[n.situacao]||pmacEsc(n.situacao))+'</span>'+(n.situacao==='fora_da_caixa'?' <button class="pmac-btn sec" onclick="pmacDescartar(\''+n.numero+'\',this)">Ok</button>':'');
       return '<div class="pmac-nota '+cls+'"><b>Empenho '+pmacEsc(n.numero)+'</b><span class="pmac-det">'+det+'</span>'+acao+'</div>';
