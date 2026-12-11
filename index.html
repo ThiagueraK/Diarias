@@ -3166,7 +3166,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.42.0</span>
+    <span class="header-version">v1.42.1</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -7147,6 +7147,9 @@ function copiarDescricaoProcesso(idx) {
   var p = processosCaixaAtual[idx];
   var texto = p && (p.descricaoCompletaFinal || p.descricaoCompletaBase);
   if (!texto) return;
+  // 11/12/2026 (plano B): o número do processo vai no fim da descrição - a nota salva na pasta CP do Mac sai com ele
+  // e o SGD liga a nota ao processo certo sozinho (sem adivinhar por nome/data)
+  if (p.numeroProcesso && !/PROC\.?\s*1\s?DOC/i.test(texto)) texto = texto.replace(/\s*$/, '') + ' PROC. 1DOC ' + p.numeroProcesso + '.';
   // 30/08/2026: FILA em vez de um valor único — o usuário sempre clica "Copiar" antes de
   // empenhar (precisa do texto pra colar no CP), em sequência, então os PDFs de empenho vão
   // aparecer na MESMA ORDEM que os cliques em Copiar. Cada clique entra no fim da fila; quem
@@ -16766,7 +16769,7 @@ function pmacCarregar(){
       var det='Proc. '+pmacEsc(n.processo||'?')+' · '+pmacEsc(n.servidor||'')+' · R$ '+pmacEsc(n.valor||'?')+' · '+pmacEsc(n.dataEmpenho||'');
       var acao=n.situacao==='aguardando'
         ?'<button class="pmac-btn" onclick="pmacConfirmar(\''+n.numero+'\',this)">✓ Enviar ao 1Doc</button> <button class="pmac-btn sec" onclick="pmacDescartar(\''+n.numero+'\',this)">Descartar</button>'
-        :'<span>'+({enviada:'✅ indo para o 1Doc',ja_no_1doc:'✅ já estava indo',fora_da_caixa:'✋ fazer à mão no 1Doc'}[n.situacao]||pmacEsc(n.situacao))+'</span>'+(n.situacao==='fora_da_caixa'?' <button class="pmac-btn sec" onclick="pmacDescartar(\''+n.numero+'\',this)">Ok</button>':'');
+        :'<span>'+({enviada:'✅ indo para o 1Doc',ja_no_1doc:'✅ já estava indo',auto:'✅ enviado sozinho',fora_da_caixa:'✋ fazer à mão no 1Doc'}[n.situacao]||pmacEsc(n.situacao))+'</span>'+(n.situacao==='fora_da_caixa'?' <button class="pmac-btn sec" onclick="pmacDescartar(\''+n.numero+'\',this)">Ok</button>':'');
       return '<div class="pmac-nota '+cls+'"><b>Empenho '+pmacEsc(n.numero)+'</b><span class="pmac-det">'+det+'</span>'+acao+'</div>';
     }).join('');
     document.getElementById('pmac-log').innerHTML=log.map(function(l){return '<div><span class="t">'+pmacHora(l.em)+'</span>'+(l.ok?'✅ ':'⚠️ ')+pmacEsc(l.nome)+' — '+pmacEsc(l.resumo)+'</div>';}).join('');
