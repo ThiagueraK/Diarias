@@ -3111,6 +3111,17 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
 .pmac-log{font-size:12px;opacity:.85;margin-top:6px}
 .pmac-log div{padding:4px 0;border-top:1px dashed rgba(0,0,0,.08)}
 .pmac-log .t{opacity:.6;margin-right:6px}
+
+/* 11/12/2026: Relatório para empenho */
+.esr{margin:12px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(16,185,129,.09),rgba(59,130,246,.07));border:1px solid rgba(16,185,129,.28);animation:pmacEntra .4s ease both}
+.esr-t{font-weight:700;font-size:14px;margin-bottom:10px}.esr-t span{font-weight:400;font-size:11.5px;opacity:.65;margin-left:6px}
+.esr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.esr-l{background:var(--surface,#fff);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.esr-l span{font-size:11px;text-transform:uppercase;letter-spacing:.04em;opacity:.6}.esr-l b{font-size:13.5px}.esr-l em{font-size:11.5px;opacity:.7;font-style:normal}
+.esr-l.esr-a{border-left:3px solid #f59e0b}.esr-l i{opacity:.55;font-weight:400}
+.esr-h{margin-top:10px;background:var(--surface,#fff);border-radius:10px;padding:10px 12px}
+.esr-ht{font-size:12px;font-weight:600;margin-bottom:6px}.esr-ht span{font-weight:400;opacity:.6}
+.esr-hx{font:12.5px/1.5 var(--mono,monospace);white-space:pre-wrap;word-break:break-word}
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="assets/proc-comparar.js?v=20261108"></script>
@@ -3166,7 +3177,7 @@ background:none;border:1px solid var(--border);border-radius:5px;cursor:pointer;
       </button>
       <div id="painelDivergencias" style="display:none;position:absolute;top:36px;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;z-index:9999;"></div>
     </div>
-    <span class="header-version">v1.42.1</span>
+    <span class="header-version">v1.43.0</span>
     <button class="header-sair" onclick="sgdLogout()" title="Sair da sessão">Sair</button>
   </header>
 
@@ -5558,6 +5569,8 @@ function esDetalhe(p, animar) {
   if (p.situacao !== 'usa_empenho_existente' && p.empenhosPorDespesa && p.empenhosPorDespesa.length) h += '<div class="es-sec">Empenhos a lançar (' + p.empenhosPorDespesa.length + ')</div><div class="ec-emps">' + p.empenhosPorDespesa.map(function(e, i) { var d = (typeof EC !== 'undefined' && EC.desp[e.despesa]) || {}; return '<div class="ec-emp" style="--dc:' + (d.cor || 'var(--accent)') + '"><div class="ec-d">Despesa ' + esH(e.despesa) + (e.rotulo ? ' · ' + esH(e.rotulo) : '') + '</div><div class="ec-v" data-v="' + (e.valor == null ? '' : e.valor) + '">' + esBRL(e.valor) + '</div><div class="ec-c">' + (e.centroCusto != null ? 'Centro de custo ' + esH(e.centroCusto) : 'centro a definir') + '</div>' +
       // 07/11/2026 (Thiago, 10.437): cada empenho com a sua descrição (peças / mão de obra)
       (e.descricao ? '<div class="es-par-d-t" style="margin-top:8px">Descrição deste empenho <button class="es-btn" style="padding:2px 8px;font-size:11.5px" onclick="esCopiarDescricao(' + p.idEmissao + ',' + i + ')">📋 Copiar</button></div><div class="es-par-d-x" style="font-size:12.5px">' + esH(e.descricao) + '</div>' : '') + '</div>'; }).join('') + '</div>';
+  // 11/12/2026 (Thiago): RELATÓRIO PARA EMPENHO - montado pelo robô do processo inteiro (despachos + anexos)
+  if (p.relatorioEmpenho) h += esRelatorioEmpenhoHtml(p);
   if (p.situacao !== 'usa_empenho_existente') h += '<div class="es-sec">Para lançar no LC / CP</div><div class="es-campos">' +
     esCampo(dt.despesas && dt.despesas.length > 1 ? 'Despesas (reduzido)' : 'Despesa (reduzido)', dt.despesa) + esCampo('Fonte', dt.fonte ? dt.fonte + (dt.fonteNome ? ' – ' + dt.fonteNome : '') : null) + esCampo('Detalhamento', dt.detalhamento ? dt.detalhamento + (dt.detalhamentoNome ? ' – ' + dt.detalhamentoNome : '') : null) +
     esCampo('Fornecedor' + (p.fornecedorDe ? ' (' + p.fornecedorDe + ')' : ''), p.fornecedor) + (p.credorCP ? esCampo('Credor no CP (último empenho)', p.credorCP.codigo + ' — ' + (p.credorCP.nome || '') + (p.credorCP.cnpj ? ' · CNPJ ' + p.credorCP.cnpj : '') + ' · empenho ' + p.credorCP.empenho + (p.credorCP.emissao ? ' de ' + p.credorCP.emissao : '')) : p.credorCadastro ? esCampo('Credor no CP (cadastro, pelo ' + p.credorCadastro.como + ')', p.credorCadastro.codigo + ' — ' + p.credorCadastro.nome + (p.credorCadastro.cnpj ? ' · CNPJ ' + p.credorCadastro.cnpj : '') + (p.credorCadastro.conferir ? ' · ❓ conferir' + (p.credorCadastro.alternativas && p.credorCadastro.alternativas.length ? ' (outros: ' + p.credorCadastro.alternativas.join('; ') + ')' : '') : '')) : '') + esCampo('Pregão', p.pregao) + esCampo('Ata RP', p.ata) +
@@ -5727,6 +5740,30 @@ function esDesfazerAjuste(id) {
   sgdFetch(SGD_WORKER_URL + '?action=empenhos-saude-ajustar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ numero: p.numero, remover: true }) })
     .then(function(r) { return r.json(); }).then(function(d) { if (!d.ok) throw new Error(d.error || 'falha'); esCarregar(true); }).catch(function(e) { alert('Não desfiz: ' + e.message); });
 }
+// 11/12/2026 (Thiago): quadro "Relatório para empenho" (credor, valor, dotação, centro de custo, base legal, histórico pronto)
+function esRelatorioEmpenhoHtml(p) {
+  var r = p.relatorioEmpenho, c = r.credor || {};
+  function lin(rot, val, obs, alerta) { return '<div class="esr-l' + (alerta ? ' esr-a' : '') + '"><span>' + esH(rot) + '</span><b>' + (val == null || val === '' ? '<i>não achei</i>' : esH(val)) + '</b>' + (obs ? '<em>' + esH(obs) + '</em>' : '') + '</div>'; }
+  var h = '<div class="esr"><div class="esr-t">📋 Relatório para empenho <span>lido do processo inteiro (despachos e anexos)</span></div><div class="esr-g">';
+  h += lin('Credor', (c.codigoCP ? c.codigoCP + ' – ' : '') + (c.nome || ''), c.codigoCP ? (c.comoAchou || '') + (c.conferir ? ' · conferir' : '') : (c.nome ? 'não está no cadastro de credores do CP: cadastrar?' : ''), !c.codigoCP);
+  h += lin('CNPJ', c.cnpj);
+  h += lin('Valor', r.valor != null ? esBRL(r.valor) : null, r.orcamento ? r.orcamento.nome + (r.orcamento.escolhidoPor ? ' (anexado ao ' + r.orcamento.escolhidoPor + ')' : '') : (r.valorDe || ''), r.valor == null);
+  h += lin('Despesa', r.despesa ? r.despesa + (r.despesaNome ? ' – ' + r.despesaNome : '') : null, r.dotacaoDe ? 'do anexo ' + r.dotacaoDe : '', !r.despesa);
+  h += lin('Fonte', r.fonte ? r.fonte + (r.fonteNome ? ' – ' + r.fonteNome : '') : null, '', !r.fonte);
+  h += lin('Natureza / atividade', [r.natureza, r.atividade].filter(Boolean).join(' · ') || null);
+  h += lin('Centro de custo', r.centroCusto ? r.centroCusto.codigo + ' – ' + (r.centroCusto.nome || '') : null, r.centroCusto && r.centroCusto.duvida ? 'sugestão: conferir' : '', r.centroCusto && r.centroCusto.duvida);
+  h += lin('Tipo de licitação', r.tipoLicitacao);
+  if (r.baseLegal && r.baseLegal.length) h += lin('Base legal', r.baseLegal.join(' · '), r.calamidade ? 'calamidade/emergência' : '');
+  h += '</div><div class="esr-h"><div class="esr-ht">Histórico <button class="es-btn" style="padding:2px 8px;font-size:11.5px" onclick="esCopiarHistoricoRel(' + p.idEmissao + ')">📋 Copiar</button> <span>' + (r.historico || '').length + ' caracteres</span></div><div class="esr-hx">' + esH(r.historico || '') + '</div></div>';
+  if (r.faltando && r.faltando.length) h += '<div class="es-alerta">⚠ Falta conferir: ' + esH(r.faltando.join(', ')) + '</div>';
+  return h + '</div>';
+}
+function esCopiarHistoricoRel(id) {
+  var p = esTodos().find(function(x) { return x.idEmissao === id; });
+  var t = p && p.relatorioEmpenho && p.relatorioEmpenho.historico;
+  if (t) navigator.clipboard.writeText(t).then(function() { if (typeof mostrarToast === 'function') mostrarToast('Histórico copiado'); });
+}
+window.esCopiarHistoricoRel = esCopiarHistoricoRel;
 function esCopiarDescricao(id, i) {
   var p = esTodos().find(function(x) { return x.idEmissao === id; });
   var t = p && (i != null ? p.empenhosPorDespesa && p.empenhosPorDespesa[i] && p.empenhosPorDespesa[i].descricao : p.parecer && p.parecer.descricaoEmpenho);
